@@ -10,8 +10,9 @@ One unreadable journal fails its own pair and nothing else.
 
 - `eval/score.py`:
   - A journal whose frontmatter cannot be read as YAML is a failed pair, not an input error. Unreadable
-    means: the frontmatter is not YAML, the fences are missing or unclosed (what a file the harness
-    truncated looks like), or the frontmatter is not a mapping. `load_journal` stops raising `InputError`
+    means: the text is not valid UTF-8 (a file cut inside a character), the frontmatter is not YAML,
+    the fences are missing or unclosed (what a file the harness truncated looks like), or the frontmatter
+    is not a mapping. `load_journal` stops raising `InputError`
     for these; it reports them as a failed read (the way is the developer's: a distinct exception caught
     per pair, or a return value), and `main` turns it into a row.
   - The row of a failed pair is a failing row of the same record as any other row: `passed` false,
@@ -54,28 +55,29 @@ new column in the table of scenarios: the failed pair is a row of the existing c
    indentation inside a block scalar) is a failed pair: `main` over two pairs, one good and one such
    journal, writes a scorecard with both scenarios, the good one passed, the bad one failed with the
    first line of the parser's message in the failure detail, and exits 1, not 2.
-   test: eval/tests.py, the pin for #92 "unreadable journal fails its pair"
-2. A truncated journal (the file cut inside the frontmatter, no closing fence) and a file with no fences
-   or with a frontmatter that is a list are failed pairs by the same rule, each with its reason.
-   test: eval/tests.py, the pin for #92 "truncated and shapeless journals"
+   test: `eval/tests.py`, the pin for #92 "unreadable journal fails its pair"
+2. A truncated journal (the file cut inside the frontmatter, no closing fence), a file with no fences,
+   a file with a frontmatter that is a list, and a file cut inside a multibyte character are failed pairs
+   by the same rule, each with its reason.
+   test: `eval/tests.py`, the pin for #92 "truncated and shapeless journals"
 3. The model of a failed pair is the name of the folder of the journal: a journal at
    `<tmp>/<model>/<scenario>-r1.md` shows `<model>` in the Model column and in the model list of the
    header; a readable journal still shows `usage.model`.
-   test: eval/tests.py, the pin for #92 "model of a failed pair from the path"
+   test: `eval/tests.py`, the pin for #92 "model of a failed pair from the path"
 4. The failed pair counts as a miss and adds nothing else: the summary of a batch of N pairs with one
    failed one reads `N` scored, passed less one, citation compliance less one, false attributions 0 from
    it, the root-cause denominator without it, tokens and wall clock without it; the verdict cell is not
    a verdict string.
-   test: eval/tests.py, the pin for #92 "failed pair in the summary"
+   test: `eval/tests.py`, the pin for #92 "failed pair in the summary"
 5. The refusals that stay: a fixture that fails its schema, a missing journal file, and a journal with an
    unknown contract version each still exit 2 with no scorecard written (the existing pins 10 and 23 and
    the pin of the fixture keep passing, and one new pin covers the missing journal file in `main`).
-   test: eval/tests.py, the pin for #92 "refusals that stay"
+   test: `eval/tests.py`, the pin for #92 "refusals that stay"
 6. A scorecard of a batch with no failed pair is byte-equal to what it was before, but for the line of
    generation time: the pin compares the rendering of a fixed set of rows with the earlier text.
-   test: eval/tests.py, the pin for #92 "scorecard unchanged without a failed pair"
+   test: `eval/tests.py`, the pin for #92 "scorecard unchanged without a failed pair"
 7. The README and the docstring state the new rule and its two costs.
-   command: `grep -q 'truncated' eval/README.md && grep -q 'path' eval/README.md && ! grep -q 'unreadable journal is a broken harness' eval/score.py`
+   command: `grep -q 'harness truncated' eval/README.md && grep -q 'the model of a failed pair comes from the path' eval/README.md && grep -q 'FAILED PAIR' eval/score.py && ! grep -q 'journal is a broken harness' eval/score.py`
 8. The quality commands and the contract checks pass.
    command: `charter-check all charter.toml && charter-gate quality --contract charter.toml`
 

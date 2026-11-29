@@ -137,8 +137,9 @@ uv run eval/score.py --pair eval/scenarios/<id>.yaml journals/<id>.md [--pair ..
   regex, cause), a journal file that is missing or cannot be opened, or a journal of an
   unknown contract version is a broken harness (refused, nothing rendered). A
   schema-invalid **journal** is a failing report (scored, citation-noncompliant). A
-  journal that cannot be read as a journal at all — frontmatter that is not YAML,
-  fences missing or unclosed, frontmatter that is not a mapping — is a **failed pair**
+  journal that cannot be read as a journal at all — text that is not valid UTF-8,
+  frontmatter that is not YAML, fences missing or unclosed, frontmatter that is not a
+  mapping — is a **failed pair**
   (#92): one row of the same table (verdict cell `✗ no journal`, never a verdict
   string), the first line of the parser's message in the failure detail, and the
   scorecard is still written, exit `1`. The failed pair counts in the number scored, as

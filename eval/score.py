@@ -9,8 +9,8 @@ ground-truth fixtures, rendered as scorecard.md.
 Implements eval/README.md's scoring semantics exactly: regex and equality only,
 no interpretation. A journal that violates the report contract is a FAILING
 REPORT (scored, citation-noncompliant). A journal that cannot be read as a
-journal (frontmatter not YAML, fences missing or unclosed, frontmatter not a
-mapping) is a FAILED PAIR (#92): its own row, with the first line of the reason,
+journal (text not valid UTF-8, frontmatter not YAML, fences missing or unclosed,
+frontmatter not a mapping) is a FAILED PAIR (#92): its own row, with the first line of the reason,
 and the scorecard is still written. Two costs: a file the harness truncated is not
 YAML either and counts as failed; and the model of a failed pair comes from the
 path (the name of the folder that holds the journal), not from the journal. A
@@ -96,12 +96,14 @@ _StrTimestampLoader.yaml_implicit_resolvers = {
 
 def load_journal(path):
     """Parse frontmatter into the machine core. Raises JournalUnreadable (an
-    InputError) when the text is not a journal: no or unclosed fences, frontmatter
-    not YAML, not a mapping. Raises plain InputError when the file cannot be opened
+    InputError) when the text is not a journal: not valid UTF-8 (a file cut inside
+    a character), no or unclosed fences, frontmatter not YAML, not a mapping. Raises plain InputError when the file cannot be opened
     or its contract version is unknown — the contract says a scorer refuses versions
     it does not know."""
     try:
-        text = Path(path).read_text()
+        text = Path(path).read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        raise JournalUnreadable("text is not valid UTF-8")
     except OSError as e:
         raise InputError(f"journal {path}: unreadable ({e})")
     if not text.startswith("---\n") or "\n---\n" not in text:

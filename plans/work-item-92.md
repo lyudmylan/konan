@@ -9,7 +9,7 @@ Intent: `intents/work-item-92.md`, checks 1 to 9.
 3. `main` loads the fixture first (broken fixture still exits 2), catches `JournalUnreadable` per pair and appends the row; exit 1 follows from the failed row.
 4. `render_scorecard`: verdict cell `✗ no journal (want …)` and a failure-detail line for such a row; other rows render as before.
 5. Docstring and `eval/README.md` ("Scoring a run"): the rule and the two costs.
-6. `eval/tests.py`: pins 25 to 29.
+6. `eval/tests.py`: pins 25 to 30. Pin 26 holds also a journal that is not valid UTF-8, which `load_journal` reports as `JournalUnreadable`.
 
 ## Files
 

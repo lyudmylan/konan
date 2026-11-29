@@ -608,6 +608,17 @@ def run():
                 assert reason in str(e), (name, str(e))
             assert run_main([(str(fx_path), p)], out) == 1, name
             assert reason in out.read_text(), name
+        # A file cut inside a multibyte character is not valid UTF-8: a failed pair by the same rule,
+        # not a traceback that takes the scorecard of the batch with it.
+        cut = Path(journal("m-cut", "test-scenario-r1.md", ""))
+        cut.write_bytes(good_text.encode("utf-8") + "\u2713".encode("utf-8")[:-1])
+        try:
+            score.load_journal(str(cut))
+            raise AssertionError("a journal that is not valid UTF-8 was read")
+        except score.JournalUnreadable as e:
+            assert "not valid UTF-8" in str(e), str(e)
+        assert run_main([(str(fx_path), good), (str(fx_path), str(cut))], out) == 1
+        assert "not valid UTF-8" in out.read_text() and "Scenarios passed: 1/2" in out.read_text()
 
         # 27. check 3: the model of a failed pair is the folder; a readable one shows usage.model.
         assert "| bad-model |" in card and "| test-model |" in card, card
