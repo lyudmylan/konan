@@ -1,7 +1,8 @@
 # Plan: this repo moves to Charter 0.3.29 (#131)
 
-Intent: `intents/charter-upgrade-0-3-29.md`, checks 1 to 6 (automatic); check 7 (manual, the leader) is done
-on the code host after the merge.
+Intent: `intents/charter-upgrade-0-3-29.md`, checks 1 to 6 (automatic). The two manual checks are done on
+the code host after the merge: check 7 by the leader, and check 8 by the engineer on the first run on an
+issue that names no intent.
 The intent, the plan, and the change are in one change request; the merge of the leader approves the three.
 
 ## Steps

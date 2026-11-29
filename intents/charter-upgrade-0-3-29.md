@@ -58,8 +58,9 @@ Each command is the one of Charter 0.3.29.
    command: `sh -c 'charter-update --check | grep -q "nothing to change"'`
 5. The workflow of a milestone is in the repo.
    command: `test -f .github/workflows/milestone.yml`
-6. The rules file cites the new rule.
-   command: `grep -q '\[tools.issue_tracker\]' AGENTS.md`
+6. The rules file holds the rules that 0.3.29 adds: the new rule with its identifier, the tier of the intent
+   of a planned run, the planner, the small points, and the start of a run by the workflow `milestone`.
+   command: `grep -q '\[tools.issue_tracker\]' AGENTS.md && grep -q 'The intent of a planned run takes the tier' AGENTS.md && grep -q 'the planner of a run writes the intent' AGENTS.md && grep -q 'each small point' AGENTS.md && grep -q 'the workflow .milestone. starts it' AGENTS.md`
 
 This work item does not change the behaviour of the product. The contract names no product test.
 
@@ -68,3 +69,9 @@ This work item does not change the behaviour of the product. The contract names 
 7. After the merge, the code host lists the workflow `milestone` among the workflows of the repo, with the
    button that starts it by hand. who: the leader. Not automatic: the code host shows the button only when
    the file is on the main branch.
+8. The first run on an issue that names no intent, after the merge, plans and builds it: the run writes
+   `intents/work-item-<number>.md` from the title of the issue, and its one change request holds that
+   intent, the plan and the change, with a text that begins with `Done: <title>`. who: the engineer reads
+   the change request of that run. Not automatic: such a run works with the model on a machine of the code
+   host, and the workflow that starts it exists there only after this merge. If that run fails at this
+   point, the failure goes to Charter as a defect of the generated workflow.
