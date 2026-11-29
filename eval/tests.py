@@ -596,6 +596,18 @@ def run():
         assert first in card.split("## Failure detail", 1)[1], card
         assert "✗ no journal" in card
 
+        # 25b. bench.collect names the journal in the status of an unreadable one (the status
+        #      is a free-text cell of the benchmark table).
+        rd = td / "bench-u"
+        (rd / "m").mkdir(parents=True)
+        (rd / "m" / f"{SCENARIO_IDS[0]}-r1.md").write_text(bad_yaml)
+        (rd / "m" / f"{SCENARIO_IDS[0]}-r1.meta.json").write_text(json.dumps(
+            {"model": "m", "scenario": SCENARIO_IDS[0], "rep": 1, "status": "ok", "quota_error": False}))
+        jv_b = Draft202012Validator(json.loads((EVAL.parent / "skills/investigate/journal.schema.json").read_text()))
+        rows_b = bench.collect([rd], bench.load_fixtures(), jv_b)
+        assert len(rows_b) == 1 and rows_b[0]["status"].startswith("unscorable: journal "), rows_b
+        assert f"{SCENARIO_IDS[0]}-r1.md: " in rows_b[0]["status"] and first in rows_b[0]["status"], rows_b
+
         # 26. check 2: truncated (no closing fence), no fences, a list as frontmatter.
         cases = {
             "truncated": (good_text.split("\n---\n", 1)[0] + "\nverdict: root-ca", "no frontmatter fences"),

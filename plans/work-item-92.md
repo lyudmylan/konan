@@ -4,7 +4,7 @@ Intent: `intents/work-item-92.md`, checks 1 to 9.
 
 ## Steps
 
-1. `eval/score.py`: add `JournalUnreadable`, a subclass of `InputError`, raised by `load_journal` for missing or unclosed fences, frontmatter that is not YAML (first line of the parser's message), and frontmatter that is not a mapping. A missing file and an unknown version stay plain `InputError`. As a subclass, it keeps `bench.py` (which catches `InputError`) working.
+1. `eval/score.py`: add `JournalUnreadable`, a subclass of `InputError`, raised by `load_journal` for missing or unclosed fences, frontmatter that is not YAML (first line of the parser's message), and frontmatter that is not a mapping. A missing file and an unknown version stay plain `InputError`. As a subclass, it keeps `bench.py` (which catches `InputError`) working; `bench.py` names the journal path in its `unscorable:` status when the error is a `JournalUnreadable` (one line, pin 25).
 2. Add `failed_pair`: a failing row of the same record, `read_error` set, `verdict_got` None, `rc_hit` None, no tokens, model from the folder of the journal.
 3. `main` loads the fixture first (broken fixture still exits 2), catches `JournalUnreadable` per pair and appends the row; exit 1 follows from the failed row.
 4. `render_scorecard`: verdict cell `✗ no journal (want …)` and a failure-detail line for such a row; other rows render as before.
@@ -13,7 +13,7 @@ Intent: `intents/work-item-92.md`, checks 1 to 9.
 
 ## Files
 
-- `eval/score.py`, `eval/tests.py`, `eval/README.md`, this plan.
+- `eval/score.py`, `eval/bench.py` (one line), `eval/tests.py`, `eval/README.md`, this plan.
 
 ## Tests
 
