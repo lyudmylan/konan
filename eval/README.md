@@ -133,9 +133,22 @@ uv run eval/score.py --pair eval/scenarios/<id>.yaml journals/<id>.md [--pair ..
 - Pairs are explicit: journals are blind to scenarios (blinding contract), so the
   journal→fixture mapping is the run's knowledge, never the journal's.
 - Exit codes: `0` all scenarios passed; `1` scored, with failures — the CI-gate
-  signal; `2` broken input, refused. The line matters: an invalid **fixture** or an
-  unreadable/unknown-version journal is a broken harness (refused, nothing rendered);
-  a schema-invalid **journal** is a failing report (scored, citation-noncompliant).
+  signal; `2` broken input, refused. The line matters: an invalid **fixture** (schema,
+  regex, cause), a journal file that is missing or cannot be opened, or a journal of an
+  unknown contract version is a broken harness (refused, nothing rendered). A
+  schema-invalid **journal** is a failing report (scored, citation-noncompliant). A
+  journal that cannot be read as a journal at all — text that is not valid UTF-8,
+  frontmatter that is not YAML, fences missing or unclosed, frontmatter that is not a
+  mapping — is a **failed pair**
+  (#92): one row of the same table (verdict cell `✗ no journal`, never a verdict
+  string), the first line of the parser's message in the failure detail, and the
+  scorecard is still written, exit `1`. The failed pair counts in the number scored, as
+  a miss in "Scenarios passed" and in citation compliance; it adds no false
+  attribution, no root-cause hit or miss, no tokens, no wall clock. Two costs: a file
+  the harness truncated is not YAML either (no closing fence) and counts as failed; and
+  the model of a failed pair comes from the path, the name of the folder that holds the
+  journal (the runner's layout `<run-id>/<model>/<scenario>-r<n>.md` gives the model),
+  not from the journal, so a journal moved out of that layout shows the name of its folder.
 - A scenario passes when the verdict matches, the class matches (when one is
   expected), every `must_claim` entry hits, no false attribution is scored (v2: the
   cause id equals the expected one; v1: no `must_not_claim` fires), and the

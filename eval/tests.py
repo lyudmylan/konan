@@ -552,7 +552,144 @@ def run():
         ("bench-v1/claude-fable-5/t2-healthy-after-chaos-window-r3.md", "spread"),
     }, gains
 
-    print("OK: 24 semantics pins hold")
+    # A journal directly under the root has no folder name: the model falls back to "?".
+    assert score.failed_pair(base_fx(), "/x.md", "r")["model"] == "?"
+
+    # 25-30. A journal the scorer cannot read fails its own pair (#92). Checks 1 to 6 of
+    #     intents/work-item-92.md.
+    import contextlib
+    import io
+
+    def run_main(pairs, out):
+        argv = [a for pair in pairs for a in ("--pair", *pair)] + ["-o", str(out)]
+        with contextlib.redirect_stderr(io.StringIO()):
+            return score.main(argv)
+
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        fx_path = td / "fx.yaml"
+        fx_path.write_text(yaml.safe_dump(base_fx()))
+        good_text = "---\n" + yaml.safe_dump(base_core_v2(), sort_keys=False) + "---\n\nbody\n"
+
+        def journal(model, name, text):
+            p = td / model
+            p.mkdir(exist_ok=True)
+            (p / name).write_text(text)
+            return str(p / name)
+
+        good = journal("good-model", "test-scenario-r1.md", good_text)
+        # The shape of bench-v2: a traceback quoted with uneven indentation inside a block scalar.
+        bad_yaml = ("---\nkonan_journal: 2\nnote: |\n    Traceback (most recent call last):\n"
+                    "  File \"x.py\", line 1\n      boom\n   bad: [unclosed\n---\n\nbody\n")
+        try:
+            yaml.safe_load(bad_yaml.split("\n---\n", 1)[0][4:])
+            raise AssertionError("the fixture text is YAML after all")
+        except yaml.YAMLError as e:
+            first = str(e).strip().splitlines()[0]
+
+        # 25. check 1: one such journal fails its pair, the scorecard is written, exit 1.
+        bad = journal("bad-model", "test-scenario-r1.md", bad_yaml)
+        out = td / "card.md"
+        assert run_main([(str(fx_path), good), (str(fx_path), bad)], out) == 1
+        card = out.read_text()
+        assert "2 scenario(s) scored" in card and "Scenarios passed: 1/2" in card, card
+        assert first in card.split("## Failure detail", 1)[1], card
+        assert "✗ no journal" in card
+
+        # 25b. bench.collect names the journal in the status of an unreadable one (the status
+        #      is a free-text cell of the benchmark table).
+        rd = td / "bench-u"
+        (rd / "m").mkdir(parents=True)
+        (rd / "m" / f"{SCENARIO_IDS[0]}-r1.md").write_text(bad_yaml)
+        (rd / "m" / f"{SCENARIO_IDS[0]}-r1.meta.json").write_text(json.dumps(
+            {"model": "m", "scenario": SCENARIO_IDS[0], "rep": 1, "status": "ok", "quota_error": False}))
+        jv_b = Draft202012Validator(json.loads((EVAL.parent / "skills/investigate/journal.schema.json").read_text()))
+        rows_b = bench.collect([rd], bench.load_fixtures(), jv_b)
+        assert len(rows_b) == 1 and rows_b[0]["status"].startswith("unscorable: journal "), rows_b
+        assert f"{SCENARIO_IDS[0]}-r1.md: " in rows_b[0]["status"] and first in rows_b[0]["status"], rows_b
+
+        # 26. check 2: truncated (no closing fence), no fences, a list as frontmatter.
+        cases = {
+            "truncated": (good_text.split("\n---\n", 1)[0] + "\nverdict: root-ca", "no frontmatter fences"),
+            "nofences": ("just prose\n", "no frontmatter fences"),
+            "list": ("---\n- a\n- b\n---\nbody\n", "frontmatter is not a mapping"),
+        }
+        for name, (text, reason) in cases.items():
+            p = journal("m-" + name, "test-scenario-r1.md", text)
+            try:
+                score.load_journal(p)
+                raise AssertionError(f"{name} was read")
+            except score.JournalUnreadable as e:
+                assert reason in str(e), (name, str(e))
+            assert run_main([(str(fx_path), p)], out) == 1, name
+            assert reason in out.read_text(), name
+        # A file cut inside a multibyte character is not valid UTF-8: a failed pair by the same rule,
+        # not a traceback that takes the scorecard of the batch with it.
+        cut = Path(journal("m-cut", "test-scenario-r1.md", ""))
+        cut.write_bytes(good_text.encode("utf-8") + "\u2713".encode("utf-8")[:-1])
+        try:
+            score.load_journal(str(cut))
+            raise AssertionError("a journal that is not valid UTF-8 was read")
+        except score.JournalUnreadable as e:
+            assert "not valid UTF-8" in str(e), str(e)
+        assert run_main([(str(fx_path), good), (str(fx_path), str(cut))], out) == 1
+        assert "not valid UTF-8" in out.read_text() and "Scenarios passed: 1/2" in out.read_text()
+
+        # 27. check 3: the model of a failed pair is the folder; a readable one shows usage.model.
+        assert "| bad-model |" in card and "| test-model |" in card, card
+        assert "model(s): bad-model, test-model." in card, card
+        assert "good-model" not in card
+
+        # 28. check 4: the summary of N pairs with one failed.
+        rows = [score.score_pair(base_fx(), base_core_v2(), JV) for _ in range(2)]
+        rows.append(score.failed_pair(base_fx(), bad, first))
+        r = rows[-1]
+        assert r["passed"] is False and r["citations_ok"] is False and r["rc_hit"] is None
+        assert r["false_attributions"] == [] and r["tokens"] is None and r["wall_clock_seconds"] is None
+        assert r["verdict_got"] is None and r["model"] == "bad-model"
+        summary = score.render_scorecard(rows)
+        assert "3 scenario(s) scored" in summary and "Scenarios passed: 2/3" in summary
+        assert "Root-cause accuracy: 2/2" in summary and "False attributions: 0" in summary
+        assert "Evidence-citation compliance: 2/3" in summary
+        assert "Tokens: 2000" in summary and "Wall clock: 1200s total" in summary
+        assert "| ✗ no journal (want root-cause-identified) |" in summary
+        assert f"journal unreadable, no verdict: {first}" in summary
+
+        # 29. check 5: the refusals that stay exit 2 with no scorecard written.
+        out.unlink()
+        assert run_main([(str(fx_path), str(td / "missing.md"))], out) == 2 and not out.exists()
+        v3 = journal("v3", "test-scenario-r1.md", "---\nkonan_journal: 3\n---\nbody\n")
+        assert run_main([(str(fx_path), v3)], out) == 2 and not out.exists()
+        broken_fx = td / "broken.yaml"
+        broken_fx.write_text("konan_fixture: 2\n")
+        assert run_main([(str(broken_fx), good)], out) == 2 and not out.exists()
+        assert run_main([(str(fx_path), good)], out) == 0   # and a clean batch still exits 0
+
+    # 30. check 6: a batch with no failed pair renders as before (the text of the earlier scorer, but
+    #     for the line of generation time).
+    c = base_core_v2()
+    c["root_cause"]["cause"] = "made-up"
+    card = score.render_scorecard([score.score_pair(base_fx(), base_core_v2(), JV),
+                                   score.score_pair(base_fx(), c, JV)])
+    got = [ln for ln in card.split("\n") if not ln.startswith("Generated")]
+    want_head = [
+        "# konan scorecard", "", "Deterministic scoring (regex + equality only); semantics: `eval/README.md`.",
+        "", "## Summary", "", "- **Scenarios passed: 1/2**",
+        "- Root-cause accuracy: 2/2 (scenarios expecting a root cause)", "- False attributions: 1",
+        "- Evidence-citation compliance: 1/2", "- Tokens: 2000", "- Wall clock: 1200s total", "",
+        "## Scenarios", "",
+        "| Scenario | Model | Verdict | Class | Root cause | False attr | Citations | Tokens | Wall (s) |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| test-scenario | test-model | ✓ root-cause-identified | ✓ | ✓ | 0 | ✓ | 1000 | 600 |",
+        "| test-scenario | test-model | ✓ root-cause-identified | ✓ | ✓ | 1 | ✗ | 1000 | 600 |",
+        "", "## Failure detail", "", "### test-scenario", "",
+        "- cause: got `made-up`, want `unhandled-exception` — false attribution",
+    ]
+    assert got[:len(want_head)] == want_head, got
+    assert got[len(want_head)].startswith("- citation: root_cause/cause: 'made-up' is not one of [")
+    assert got[len(want_head) + 1:] == [""], got
+
+    print("OK: 30 semantics pins hold")
 
 
 # --- runner (eval/run.py) — the pure pieces ---------------------------------------------

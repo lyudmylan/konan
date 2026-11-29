@@ -8,8 +8,14 @@ ground-truth fixtures, rendered as scorecard.md.
 
 Implements eval/README.md's scoring semantics exactly: regex and equality only,
 no interpretation. A journal that violates the report contract is a FAILING
-REPORT (scored, citation-noncompliant); a broken fixture or an unreadable
-journal is a broken harness (refused, exit 2).
+REPORT (scored, citation-noncompliant). A journal that cannot be read as a
+journal (text not valid UTF-8, frontmatter not YAML, fences missing or unclosed,
+frontmatter not a mapping) is a FAILED PAIR (#92): its own row, with the first line of the reason,
+and the scorecard is still written. Two costs: a file the harness truncated is not
+YAML either and counts as failed; and the model of a failed pair comes from the
+path (the name of the folder that holds the journal), not from the journal. A
+broken fixture, a missing journal file, or an unknown contract version is a broken
+harness (refused, exit 2, nothing rendered).
 
 Journal contract versions 1 and 2 are scored. On a version 2 journal a false
 attribution is an inequality of cause ids (`root_cause.cause` against the fixture's
@@ -19,7 +25,8 @@ surface. The cause list is read from the journal schema, the one machine copy.
 Usage:
     uv run eval/score.py --pair <fixture.yaml> <journal.md> [--pair ...] [-o scorecard.md]
 
-Exit codes: 0 = all scenarios passed; 1 = scored, with failures; 2 = input error.
+Exit codes: 0 = all scenarios passed; 1 = scored, with failures (a failed pair among them);
+2 = broken harness input.
 """
 import argparse
 import json
@@ -40,6 +47,15 @@ CAUSE_IDS = frozenset(json.loads(JOURNAL_SCHEMA.read_text())["$defs"]["cause"]["
 
 class InputError(Exception):
     """Broken harness input — refuse to score rather than render a lie."""
+
+
+class JournalUnreadable(InputError):
+    """The journal file cannot be read as a journal: a failed pair, not a broken harness.
+    `main` turns it into a row; other callers that catch InputError still see it."""
+
+
+def _first_line(e):
+    return (str(e).strip().splitlines() or [type(e).__name__])[0]
 
 
 def load_fixture(path, validator):
@@ -79,21 +95,25 @@ _StrTimestampLoader.yaml_implicit_resolvers = {
 
 
 def load_journal(path):
-    """Parse frontmatter into the machine core. Raises InputError only when the
-    file cannot be read as a journal at all, or its contract version is unknown
-    — the contract says a scorer refuses versions it does not know."""
+    """Parse frontmatter into the machine core. Raises JournalUnreadable (an
+    InputError) when the text is not a journal: not valid UTF-8 (a file cut inside
+    a character), no or unclosed fences, frontmatter not YAML, not a mapping. Raises plain InputError when the file cannot be opened
+    or its contract version is unknown — the contract says a scorer refuses versions
+    it does not know."""
     try:
-        text = Path(path).read_text()
+        text = Path(path).read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        raise JournalUnreadable("text is not valid UTF-8")
     except OSError as e:
         raise InputError(f"journal {path}: unreadable ({e})")
     if not text.startswith("---\n") or "\n---\n" not in text:
-        raise InputError(f"journal {path}: no frontmatter fences")
+        raise JournalUnreadable("no frontmatter fences (missing or unclosed)")
     try:
         core = yaml.load(text.split("\n---\n", 1)[0][4:], Loader=_StrTimestampLoader)
     except yaml.YAMLError as e:
-        raise InputError(f"journal {path}: frontmatter is not YAML ({e})")
+        raise JournalUnreadable(f"frontmatter is not YAML: {_first_line(e)}")
     if not isinstance(core, dict):
-        raise InputError(f"journal {path}: frontmatter is not a mapping")
+        raise JournalUnreadable("frontmatter is not a mapping")
     if core.get("konan_journal") not in JOURNAL_VERSIONS:
         raise InputError(
             f"journal {path}: contract version {core.get('konan_journal')!r} "
@@ -233,6 +253,31 @@ def score_pair(fixture, core, journal_validator):
     }
 
 
+def failed_pair(fixture, journal_path, reason):
+    """The row of a pair whose journal cannot be read: a failing row of the same record.
+    Model from the path (the folder that holds the journal); no verdict, no tokens."""
+    return {
+        "scenario": fixture["scenario"]["id"],
+        "model": Path(journal_path).resolve().parent.name or "?",
+        "passed": False,
+        "verdict_ok": False,
+        "verdict_got": None,
+        "verdict_expected": fixture["expected"]["verdict"],
+        "class_ok": None,
+        "class_got": None,
+        "cause_got": None,
+        "cause_expected": fixture["expected"].get("cause"),
+        "rc_hit": None,
+        "claim_misses": [],
+        "false_attributions": [],
+        "citations_ok": False,
+        "citation_errors": [],
+        "tokens": None,
+        "wall_clock_seconds": None,
+        "read_error": reason,
+    }
+
+
 def _mark(ok):
     return {True: "✓", False: "✗", None: "—"}[ok]
 
@@ -272,9 +317,12 @@ def render_scorecard(rows):
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for r in rows:
-        verdict_cell = f"{_mark(r['verdict_ok'])} {r['verdict_got']}" + (
-            "" if r["verdict_ok"] else f" (want {r['verdict_expected']})"
-        )
+        if r.get("read_error"):
+            verdict_cell = f"✗ no journal (want {r['verdict_expected']})"
+        else:
+            verdict_cell = f"{_mark(r['verdict_ok'])} {r['verdict_got']}" + (
+                "" if r["verdict_ok"] else f" (want {r['verdict_expected']})"
+            )
         lines.append(
             f"| {r['scenario']} | {r['model']} | {verdict_cell} "
             f"| {_mark(r['class_ok'])} | {_mark(r['rc_hit'])} "
@@ -288,7 +336,9 @@ def render_scorecard(rows):
         for r in failing:
             lines.append(f"### {r['scenario']}")
             lines.append("")
-            if not r["verdict_ok"]:
+            if r.get("read_error"):
+                lines.append(f"- journal unreadable, no verdict: {r['read_error']}")
+            elif not r["verdict_ok"]:
                 lines.append(
                     f"- verdict: got `{r['verdict_got']}`, want `{r['verdict_expected']}`"
                 )
@@ -325,10 +375,15 @@ def main(argv=None):
     try:
         fixture_validator = Draft202012Validator(json.loads(FIXTURE_SCHEMA.read_text()))
         journal_validator = Draft202012Validator(json.loads(JOURNAL_SCHEMA.read_text()))
-        rows = [
-            score_pair(load_fixture(f, fixture_validator), load_journal(j), journal_validator)
-            for f, j in args.pair
-        ]
+        rows = []
+        for f, j in args.pair:
+            fx = load_fixture(f, fixture_validator)
+            try:
+                core = load_journal(j)
+            except JournalUnreadable as e:
+                rows.append(failed_pair(fx, j, str(e)))
+                continue
+            rows.append(score_pair(fx, core, journal_validator))
     except InputError as e:
         print(f"score.py: {e}", file=sys.stderr)
         return 2
