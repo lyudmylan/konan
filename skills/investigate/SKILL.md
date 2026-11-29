@@ -24,9 +24,11 @@ Prime directives, in force for every step:
 
 1. Read the target surface contract — the document defining what you may probe, where
    logs live, and what metrics exist. The adapter in use is named by the environment
-   variable `KONAN_ADAPTER` (read it with `printenv KONAN_ADAPTER`; it holds the path of an adapter
-   document under `docs/adapters/`); when it is unset, the contract is this repo's lab,
-   `docs/lab.md`. Under an adapter document the lab's files and probes are out of bounds,
+   variable `KONAN_ADAPTER`; it holds the path of an adapter document under `docs/adapters/`.
+   Read it with exactly one command, `printenv KONAN_ADAPTER`, and chain nothing to it (no `;`,
+   `&&`, `||`, pipe, or `echo "exit=$?"` after it): a chained command is outside the pre-approved
+   surface and is refused. No output means the variable is unset; then the contract is this
+   repo's lab, `docs/lab.md`. Under an adapter document the lab's files and probes are out of bounds,
    and the journal's `surface_contract` field names the document in use. Touch
    nothing outside that contract.
 2. Record the complaint verbatim (who reports what, since when — as given).
