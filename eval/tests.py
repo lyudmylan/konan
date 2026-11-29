@@ -552,6 +552,9 @@ def run():
         ("bench-v1/claude-fable-5/t2-healthy-after-chaos-window-r3.md", "spread"),
     }, gains
 
+    # A journal directly under the root has no folder name: the model falls back to "?".
+    assert score.failed_pair(base_fx(), "/x.md", "r")["model"] == "?"
+
     # 25-30. A journal the scorer cannot read fails its own pair (#92). Checks 1 to 6 of
     #     intents/work-item-92.md.
     import contextlib
