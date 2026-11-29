@@ -27,7 +27,7 @@ Prime directives, in force for every step:
    variable `KONAN_ADAPTER`; it holds the path of an adapter document under `docs/adapters/`.
    Read it with exactly one command, `printenv KONAN_ADAPTER`, and chain nothing to it (no `;`,
    `&&`, `||`, pipe, or `echo "exit=$?"` after it): a chained command is outside the pre-approved
-   surface and is refused. No output means the variable is unset; then the contract is this
+   surface and is refused. No output means the variable is unset or empty; then the contract is this
    repo's lab, `docs/lab.md`. Under an adapter document the lab's files and probes are out of bounds,
    and the journal's `surface_contract` field names the document in use. Touch
    nothing outside that contract.

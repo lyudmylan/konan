@@ -10,7 +10,7 @@ Intent: `intents/work-item-119.md`, checks 1, 2, 3 (check 4 is manual, in the ne
    is `docs/lab.md`. The rest of the item keeps its meaning.
 2. Check that `docs/product.md` does not describe step 0 or the reading of the variable;
    if so, the change request carries `No document change: <reason>`.
-3. Run the grep of check 1, the diff of check 2, and the three quality commands.
+3. Run the grep of check 1, the diff of check 2, and the three quality commands of `checks.quality` (check 3 runs them through `charter-gate quality`).
 
 ## Files
 
