@@ -5,8 +5,9 @@ at once — the report a human reads and a machine-checkable record — as two l
 the same file, so the two can never drift:
 
 - **Machine core** — YAML frontmatter, shape-enforced by
-  [`journal.schema.json`](journal.schema.json). Everything that is checked mechanically: verdict,
-  hypotheses with states, evidence with verbatim quotes, gaps, usage.
+  [`journal.schema.json`](journal.schema.json). Everything that is checked
+  mechanically: verdict, hypotheses with states, evidence with verbatim quotes, gaps,
+  usage.
 - **Human body** — markdown narrative: summary, timeline, the investigation as it
   unfolded, hypothesis discussion, safe next steps.
 
@@ -202,5 +203,6 @@ Breaking changes bump `konan_journal`. Two versions exist, 1 and 2; any other ve
 is refused.
 
 - **v2**: `root_cause.cause`, one id of the list under "Causes, defined", required
-  when the verdict is `root-cause-identified`. A version 1 journal stays valid against version 1: the schema
-  validates both versions, and a version 1 journal carries no `cause`.
+  when the verdict is `root-cause-identified`. A version 1 journal stays valid against
+  version 1: the schema validates both versions, and a version 1 journal carries no
+  `cause`.

@@ -61,14 +61,16 @@ the change removes a known pattern and a gap in the blinding contract.
    dates: they are values of a sample journal, not history.)
    command: `! grep -qiE '#[0-9]+|benchmark|finding 20' skills/investigate/report-contract.md`
 3. The note of `usage.tokens` says that a session writes `null`, and the phrase "eval runs must fill" is gone.
-   command: `grep -q 'usage.tokens' skills/investigate/report-contract.md && ! grep -qi 'eval runs must' skills/investigate/report-contract.md`
+   command: `grep -q 'usage.tokens' skills/investigate/report-contract.md && grep -qi 'session writes .null' skills/investigate/report-contract.md && ! grep -qi 'eval runs must' skills/investigate/report-contract.md`
 4. The versioning rule stays: both versions and the requirement of version 2 are in the contract.
    command: `grep -q 'konan_journal' skills/investigate/report-contract.md && grep -q 'root_cause.cause' skills/investigate/report-contract.md && grep -qi 'version 1' skills/investigate/report-contract.md`
-5. The moved sentences are in `eval/README.md`: the ground-truth comparison, the miss of an invented class, and the
-   rule that prose is never scored.
-   command: `grep -q 'must_not_claim' eval/README.md && grep -qi 'never scored' eval/README.md && grep -qi 'invented class' eval/README.md`
-6. The schema, the scorer and the fixtures are unchanged by this work item.
-   command: `git diff --quiet origin/main -- skills/investigate/journal.schema.json eval/score.py eval/scenarios/ eval/fixture.schema.json`
+5. The moved sentences are in `eval/README.md`: the ground-truth comparison, the miss of an invented class, the
+   rule that prose is never scored, the false attribution as an inequality of ids, the rule that the scorer parses
+   and compares and never interprets, and the rule that the in-loop judge never fills the scorecard.
+   command: `grep -q 'must_not_claim' eval/README.md && grep -qi 'never scored' eval/README.md && grep -qi 'invented class' eval/README.md && grep -qi 'inequality of ids' eval/README.md && grep -qi 'never interprets' eval/README.md && grep -qi 'never fills the scorecard' eval/README.md`
+6. The schema, the scorer and the fixtures are unchanged by this work item, and no committed round is edited
+   (`eval/runs/`, the results of `eval/BENCHMARK.md`).
+   command: `git diff --quiet origin/main -- skills/investigate/journal.schema.json eval/score.py eval/scenarios/ eval/fixture.schema.json eval/runs/ eval/BENCHMARK.md`
 7. The table of causes still equals the list of the scorer and the schema (the test parses the contract), and the
    other pins of the scorer and the boundary hook hold.
    test: `eval/tests.py`, the pin of the cause list ("One list, four copies"), run with
