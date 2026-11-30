@@ -275,6 +275,7 @@ def failed_pair(fixture, journal_path, reason):
         "tokens": None,
         "wall_clock_seconds": None,
         "read_error": reason,
+        "journal_path": str(journal_path),
     }
 
 
@@ -318,15 +319,16 @@ def render_scorecard(rows):
     ]
     for r in rows:
         if r.get("read_error"):
-            verdict_cell = f"✗ no journal (want {r['verdict_expected']})"
+            verdict_cell = f"✗ unreadable journal, expected {r['verdict_expected']}"
         else:
             verdict_cell = f"{_mark(r['verdict_ok'])} {r['verdict_got']}" + (
-                "" if r["verdict_ok"] else f" (want {r['verdict_expected']})"
+                "" if r["verdict_ok"] else f", expected {r['verdict_expected']}"
             )
         lines.append(
             f"| {r['scenario']} | {r['model']} | {verdict_cell} "
             f"| {_mark(r['class_ok'])} | {_mark(r['rc_hit'])} "
-            f"| {len(r['false_attributions'])} | {_mark(r['citations_ok'])} "
+            f"| {'—' if r.get('read_error') else len(r['false_attributions'])} "
+            f"| {_mark(r['citations_ok'])} "
             f"| {r['tokens'] if r['tokens'] is not None else '—'} "
             f"| {r['wall_clock_seconds'] if r['wall_clock_seconds'] is not None else '—'} |"
         )
@@ -337,7 +339,7 @@ def render_scorecard(rows):
             lines.append(f"### {r['scenario']}")
             lines.append("")
             if r.get("read_error"):
-                lines.append(f"- journal unreadable, no verdict: {r['read_error']}")
+                lines.append(f"- unreadable journal, no verdict: {r['read_error']} (journal: {r['journal_path']})")
             elif not r["verdict_ok"]:
                 lines.append(
                     f"- verdict: got `{r['verdict_got']}`, want `{r['verdict_expected']}`"

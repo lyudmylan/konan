@@ -194,9 +194,6 @@ After the frontmatter, these sections in order:
    resolves, `root_cause.hypothesis` names a `validated` hypothesis,
    `wall_clock_seconds` equals `concluded` minus `started`.
 
-These checks parse and compare; they never interpret prose. That separation is why the
-machine core exists.
-
 ## Versioning
 
 Breaking changes bump `konan_journal`. Two versions exist, 1 and 2; any other version

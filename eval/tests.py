@@ -594,7 +594,7 @@ def run():
         card = out.read_text()
         assert "2 scenario(s) scored" in card and "Scenarios passed: 1/2" in card, card
         assert first in card.split("## Failure detail", 1)[1], card
-        assert "✗ no journal" in card
+        assert "✗ unreadable journal, expected " in card and f"(journal: {bad})" in card
 
         # 25b. bench.collect names the journal in the status of an unreadable one (the status
         #      is a free-text cell of the benchmark table).
@@ -652,8 +652,8 @@ def run():
         assert "Root-cause accuracy: 2/2" in summary and "False attributions: 0" in summary
         assert "Evidence-citation compliance: 2/3" in summary
         assert "Tokens: 2000" in summary and "Wall clock: 1200s total" in summary
-        assert "| ✗ no journal (want root-cause-identified) |" in summary
-        assert f"journal unreadable, no verdict: {first}" in summary
+        assert "| ✗ unreadable journal, expected root-cause-identified | — | — | — | ✗ |" in summary
+        assert f"unreadable journal, no verdict: {first} (journal: {bad})" in summary
 
         # 29. check 5: the refusals that stay exit 2 with no scorecard written.
         out.unlink()
