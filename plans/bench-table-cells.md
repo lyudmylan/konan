@@ -1,7 +1,7 @@
 # Plan: the benchmark table renders whole (#93)
 
-Intent: `intents/bench-table-cells.md`, checks 1-7. The manual check 8 (the page on the code host) is done by a
-person or a session before the merge.
+Intent: `intents/bench-table-cells.md`, checks 1-7. The manual check 8 (the page on the code host) is done by the
+engineer before the merge.
 
 ## Steps
 

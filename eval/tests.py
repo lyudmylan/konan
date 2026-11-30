@@ -1032,6 +1032,8 @@ def test_bench_table_status_is_one_line():
             "---\nkonan_journal: 1\nitems:\n  - id: E1\n    x: |\n  bad: [\n---\nbody\n")
         rows_j, table_j, cov_j, md = bench.build([run_dir])
         # The rows are what `--json` writes: the same one-line status, and a `|` is not escaped there.
+        # `main` writes them with an inline `json.dumps` and has no function to call, so the pin uses the
+        # rows of `bench.build` and `json.dumps` itself; the entry point of the command is not run here.
         assert rows_j[0]["status"].startswith("unscorable: ") and "\n" not in rows_j[0]["status"], rows_j
         rows_j[0]["status"] = "a|b"
         assert "| a\\|b |" in bench.render(rows_j, table_j, [run_dir.name], cov_j)
@@ -1053,6 +1055,7 @@ def test_bench_table_quota_section():
     assert "## Quota: runs between quota stops (per model)" in md, md
     sec = md.split("## Quota:", 1)[1].split("## Every run", 1)[0].lower()
     assert "window" not in sec and "5-hour" not in sec, sec
+    assert "weekly" in sec, sec
 
 
 if __name__ == "__main__":
