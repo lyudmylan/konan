@@ -253,6 +253,17 @@ def score_pair(fixture, core, journal_validator):
     }
 
 
+def shown_path(journal_path):
+    """The path of a journal as a scorecard shows it: from the root of the repo when the journal
+    is under it, else the folder of the journal and its name. A scorecard is a file of the repo,
+    so it holds no full path of the computer that scored, wherever the operator stood."""
+    p = Path(journal_path).resolve()
+    try:
+        return p.relative_to(EVAL_DIR.parent).as_posix()
+    except ValueError:
+        return f"{p.parent.name}/{p.name}"
+
+
 def failed_pair(fixture, journal_path, reason):
     """The row of a pair whose journal cannot be read: a failing row of the same record.
     Model from the path (the folder that holds the journal); no verdict, no tokens."""
@@ -275,6 +286,7 @@ def failed_pair(fixture, journal_path, reason):
         "tokens": None,
         "wall_clock_seconds": None,
         "read_error": reason,
+        "journal_path": shown_path(journal_path),
     }
 
 
@@ -318,15 +330,16 @@ def render_scorecard(rows):
     ]
     for r in rows:
         if r.get("read_error"):
-            verdict_cell = f"✗ no journal (want {r['verdict_expected']})"
+            verdict_cell = f"✗ unreadable journal, expected {r['verdict_expected']}"
         else:
             verdict_cell = f"{_mark(r['verdict_ok'])} {r['verdict_got']}" + (
-                "" if r["verdict_ok"] else f" (want {r['verdict_expected']})"
+                "" if r["verdict_ok"] else f", expected {r['verdict_expected']}"
             )
         lines.append(
             f"| {r['scenario']} | {r['model']} | {verdict_cell} "
             f"| {_mark(r['class_ok'])} | {_mark(r['rc_hit'])} "
-            f"| {len(r['false_attributions'])} | {_mark(r['citations_ok'])} "
+            f"| {'—' if r.get('read_error') else len(r['false_attributions'])} "
+            f"| {_mark(r['citations_ok'])} "
             f"| {r['tokens'] if r['tokens'] is not None else '—'} "
             f"| {r['wall_clock_seconds'] if r['wall_clock_seconds'] is not None else '—'} |"
         )
@@ -334,10 +347,12 @@ def render_scorecard(rows):
     if failing:
         lines += ["", "## Failure detail", ""]
         for r in failing:
-            lines.append(f"### {r['scenario']}")
+            # The heading names the journal, so two failing rows of one scenario can be told apart.
+            where = f" (journal: {r['journal_path']})" if r.get("journal_path") else ""
+            lines.append(f"### {r['scenario']}{where}")
             lines.append("")
             if r.get("read_error"):
-                lines.append(f"- journal unreadable, no verdict: {r['read_error']}")
+                lines.append(f"- unreadable journal, no verdict: {r['read_error']}")
             elif not r["verdict_ok"]:
                 lines.append(
                     f"- verdict: got `{r['verdict_got']}`, want `{r['verdict_expected']}`"
@@ -383,7 +398,7 @@ def main(argv=None):
             except JournalUnreadable as e:
                 rows.append(failed_pair(fx, j, str(e)))
                 continue
-            rows.append(score_pair(fx, core, journal_validator))
+            rows.append({**score_pair(fx, core, journal_validator), "journal_path": shown_path(j)})
     except InputError as e:
         print(f"score.py: {e}", file=sys.stderr)
         return 2

@@ -87,7 +87,7 @@ def collect(run_dirs, fixtures, jv):
                                     "false_attr": len(r["false_attributions"]),
                                     "citations_ok": r["citations_ok"], "verdict_got": r["verdict_got"]})
                     except score.InputError as e:
-                        where = f"journal {journal}: " if isinstance(e, score.JournalUnreadable) else ""
+                        where = f"journal {score.shown_path(journal)}: " if isinstance(e, score.JournalUnreadable) else ""
                         row["status"] = f"unscorable: {where}{e}"
                 elif not fx:
                     row["status"] = f"unknown scenario {sid!r}"

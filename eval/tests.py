@@ -311,6 +311,8 @@ def run():
     assert "- cause: got `unhandled-exception`, want `wrong-result` — false attribution" in score.render_scorecard([r])
     r = score.score_pair(base_fx("no-active-incident"), base_core_v2(), JV)
     assert not r["verdict_ok"] and r["false_attributions"] == ["cause:unhandled-exception"], r
+    # The cell of a wrong-verdict row (check 1 of #135).
+    assert f"✗ {r['verdict_got']}, expected no-active-incident" in score.render_scorecard([r])
     r = score.score_pair(score.load_fixture(EVAL / "scenarios/healthy-baseline.yaml", FV), base_core_v2(), JV)
     assert not r["verdict_ok"] and r["false_attributions"] == ["cause:unhandled-exception"], r
 
@@ -594,7 +596,18 @@ def run():
         card = out.read_text()
         assert "2 scenario(s) scored" in card and "Scenarios passed: 1/2" in card, card
         assert first in card.split("## Failure detail", 1)[1], card
-        assert "✗ no journal" in card
+        assert "✗ unreadable journal, expected " in card
+        # The heading of each failing row names its journal: by its folder and its name, never by
+        # the full path of the computer; a journal under the repo shows its path from the root.
+        detail = card.split("## Failure detail", 1)[1]
+        assert "### test-scenario (journal: bad-model/test-scenario-r1.md)" in detail, card
+        assert str(td) not in card, card
+        assert score.shown_path(EVAL / "runs/r/m/s-r1.md") == "eval/runs/r/m/s-r1.md"
+        # A failing row whose journal was read names its journal too.
+        wrong_fx = td / "wrong.yaml"
+        wrong_fx.write_text(yaml.safe_dump(base_fx("no-active-incident")))
+        assert run_main([(str(wrong_fx), good)], out) == 1
+        assert "### test-scenario (journal: good-model/test-scenario-r1.md)" in out.read_text(), out.read_text()
 
         # 25b. bench.collect names the journal in the status of an unreadable one (the status
         #      is a free-text cell of the benchmark table).
@@ -607,6 +620,7 @@ def run():
         rows_b = bench.collect([rd], bench.load_fixtures(), jv_b)
         assert len(rows_b) == 1 and rows_b[0]["status"].startswith("unscorable: journal "), rows_b
         assert f"{SCENARIO_IDS[0]}-r1.md: " in rows_b[0]["status"] and first in rows_b[0]["status"], rows_b
+        assert f"journal m/{SCENARIO_IDS[0]}-r1.md: " in rows_b[0]["status"] and str(td) not in rows_b[0]["status"], rows_b
 
         # 26. check 2: truncated (no closing fence), no fences, a list as frontmatter.
         cases = {
@@ -652,8 +666,9 @@ def run():
         assert "Root-cause accuracy: 2/2" in summary and "False attributions: 0" in summary
         assert "Evidence-citation compliance: 2/3" in summary
         assert "Tokens: 2000" in summary and "Wall clock: 1200s total" in summary
-        assert "| ✗ no journal (want root-cause-identified) |" in summary
-        assert f"journal unreadable, no verdict: {first}" in summary
+        assert "| ✗ unreadable journal, expected root-cause-identified | — | — | — | ✗ |" in summary
+        assert f"- unreadable journal, no verdict: {first}" in summary
+        assert "### test-scenario (journal: bad-model/test-scenario-r1.md)" in summary
 
         # 29. check 5: the refusals that stay exit 2 with no scorecard written.
         out.unlink()
@@ -663,6 +678,19 @@ def run():
         broken_fx = td / "broken.yaml"
         broken_fx.write_text("konan_fixture: 2\n")
         assert run_main([(str(broken_fx), good)], out) == 2 and not out.exists()
+        bad_regex = base_fx()
+        bad_regex["expected"]["must_claim"][0]["all_of"] = ["("]
+        regex_fx = td / "regex.yaml"
+        regex_fx.write_text(yaml.safe_dump(bad_regex))
+        assert run_main([(str(regex_fx), good)], out) == 2 and not out.exists()
+        bad_cause = base_fx()
+        bad_cause["expected"]["cause"] = "no-such-cause"
+        cause_fx = td / "cause.yaml"
+        cause_fx.write_text(yaml.safe_dump(bad_cause))
+        assert run_main([(str(cause_fx), good)], out) == 2 and not out.exists()
+        folder = td / "folder.md"   # a journal file that exists and cannot be opened as a file
+        folder.mkdir()
+        assert run_main([(str(fx_path), str(folder))], out) == 2 and not out.exists()
         assert run_main([(str(fx_path), good)], out) == 0   # and a clean batch still exits 0
 
     # 30. check 6: a batch with no failed pair renders as before (the text of the earlier scorer, but

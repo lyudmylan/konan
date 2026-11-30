@@ -155,11 +155,16 @@ uv run eval/score.py --pair eval/scenarios/<id>.yaml journals/<id>.md [--pair ..
   journal that cannot be read as a journal at all — text that is not valid UTF-8,
   frontmatter that is not YAML, fences missing or unclosed, frontmatter that is not a
   mapping — is a **failed pair**
-  (#92): one row of the same table (verdict cell `✗ no journal`, never a verdict
-  string), the first line of the parser's message in the failure detail, and the
-  scorecard is still written, exit `1`. The failed pair counts in the number scored, as
+  (#92): one row of the same table (verdict cell `✗ unreadable journal, expected <verdict>`, never a verdict
+  of the journal), the first line of the parser's message in the failure detail, and the
+  scorecard is still written, exit `1`. A row with a wrong verdict reads
+  `✗ <got>, expected <verdict>`. In the failure detail, the heading of each failing row names
+  its journal: the path from the root of the repo when the journal is under it, else the folder
+  and the name of the file, never a full path of the computer. The benchmark table names an
+  unreadable journal by the same rule. The failed pair counts in the number scored, as
   a miss in "Scenarios passed" and in citation compliance; it adds no false
-  attribution, no root-cause hit or miss, no tokens, no wall clock. Two costs: a file
+  attribution (its cell shows a dash, like class and root cause), no root-cause hit or
+  miss, no tokens, no wall clock. Two costs: a file
   the harness truncated is not YAML either (no closing fence) and counts as failed; and
   the model of a failed pair comes from the path, the name of the folder that holds the
   journal (the runner's layout `<run-id>/<model>/<scenario>-r<n>.md` gives the model),
