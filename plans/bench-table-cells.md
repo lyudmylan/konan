@@ -1,6 +1,7 @@
 # Plan: the benchmark table renders whole (#93)
 
-Intent: `intents/bench-table-cells.md`, checks 1-7.
+Intent: `intents/bench-table-cells.md`, checks 1-7. The manual check 8 (the page on the code host) is done by a
+person or a session before the merge.
 
 ## Steps
 
@@ -10,7 +11,7 @@ Intent: `intents/bench-table-cells.md`, checks 1-7.
    no "window" left in the file.
 3. `eval/tests.py`: two pins in the coverage group, added to the runner list.
 4. Run the changed generator over `eval/runs/bench-v2` into a temp file; copy only the quota section and
-   the row of the refused run into `eval/BENCHMARK-results.md`. No other row changes.
+   the row of the refused run into `eval/BENCHMARK-results.md`. No other row changes (checks 4 and 5).
 5. `eval/BENCHMARK.md`: measure (a) of "Quota share" names the section and the weekly meter; the point
    "Table" of bench-v2 gets one sentence on #93.
 

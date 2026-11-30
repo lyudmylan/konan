@@ -71,7 +71,8 @@ limit that exists today.
 ## Automatic checks
 
 1. A run that the scorer refuses is one row with 16 cells in the table "Every run", and its status starts
-   with `unscorable: `.
+   with `unscorable: `. The rows of the `--json` output carry the same status on one line, and a `|` in a
+   status is not escaped there.
    test: `eval/tests.py`, the pin "table, a status is one line".
 2. The quota section of a rendered table has the title "Quota: runs between quota stops (per model)", and
    its text holds neither "window" nor "5-hour".
@@ -104,7 +105,8 @@ limit that exists today.
 6. The protocol names the window only where it tells the history of a round: "5-hour" stands once in
    `eval/BENCHMARK.md` (in the results of bench-v1), and the point "Table" of the results of bench-v2 names
    this work item.
-   command: `test "$(grep -c '5-hour' eval/BENCHMARK.md)" -eq 1 && grep -q '#93' eval/BENCHMARK.md`
+   Measure (a) of "Quota share" says that a stop is a stop at a weekly meter.
+   command: `test "$(grep -c '5-hour' eval/BENCHMARK.md)" -eq 1 && grep -q '#93' eval/BENCHMARK.md && grep -q 'a stop is a stop at a weekly meter' eval/BENCHMARK.md`
 7. The quality checks of the contract pass.
    command: `charter-gate quality --contract charter.toml`
 

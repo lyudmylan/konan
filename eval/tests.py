@@ -1030,7 +1030,12 @@ def test_bench_table_status_is_one_line():
             {"model": "test-model", "scenario": sid, "rep": 1, "status": "ok", "quota_error": False}))
         (run_dir / "test-model" / f"{sid}-r1.md").write_text(
             "---\nkonan_journal: 1\nitems:\n  - id: E1\n    x: |\n  bad: [\n---\nbody\n")
-        md = _render(run_dir)
+        rows_j, table_j, cov_j, md = bench.build([run_dir])
+        # The rows are what `--json` writes: the same one-line status, and a `|` is not escaped there.
+        assert rows_j[0]["status"].startswith("unscorable: ") and "\n" not in rows_j[0]["status"], rows_j
+        rows_j[0]["status"] = "a|b"
+        assert "| a\\|b |" in bench.render(rows_j, table_j, [run_dir.name], cov_j)
+        assert '"status": "a|b"' in json.dumps({"rows": rows_j})
     lines = md.split("## Every run", 1)[1].splitlines()
     rows = [l for l in lines if l.strip() and not l.startswith("| ---")][1:]
     assert len(rows) == 1, md
