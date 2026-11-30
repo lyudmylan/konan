@@ -60,8 +60,10 @@ Each check proves one sentence of the goal or of the scope.
 ## Automatic checks
 
 1. The scorecard of a failed pair says "unreadable journal" and `expected <verdict>`, names the path of the journal
-   in the failure detail, and shows a dash in the column of false attributions.
-   test: `eval/tests.py`, the pins 25 and 28 (the scorecard and the summary of a failed pair), run with
+   in the failure detail, and shows a dash in the column of false attributions. The row of a wrong verdict reads
+   `✗ <got>, expected <verdict>`.
+   test: `eval/tests.py`, the pins 25 and 28 (the scorecard and the summary of a failed pair), plus an assert for the
+   cell of a wrong-verdict row in pin 25 or 28 or in a new pin, run with
    `uv run --offline --cache-dir .uv-cache eval/tests.py`
 2. The old wording is gone from the scorer.
    command: `! grep -nE '\(want |no journal' eval/score.py`
