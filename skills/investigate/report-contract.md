@@ -150,7 +150,7 @@ Three rules keep neighbouring ids apart:
 | data-db | `data-inconsistency` | a record or a state is wrong, missing, duplicated, corrupt, or out of sync |
 | data-db | `schema-mismatch` | the schema of the database and the code disagree, after a migration or before one |
 
-The list is target-generic: no name of a target, an endpoint, or a seeded defect. A change
+The list is target-generic: no name of a target or an endpoint. A change
 to the list is a change to this contract, through its own change request.
 
 ## Citation discipline
