@@ -17,12 +17,20 @@ The leader gave each decision to the run on 2026-11-30, so no point waits for a 
     `expected <verdict>` in place of `(want <verdict>)`, in each failed row (a wrong verdict and a failed pair).
   - The word is "unreadable journal" in both places: the verdict cell of a failed pair reads
     `✗ unreadable journal, expected <verdict>`, and the failure detail reads `unreadable journal, no verdict: <reason>`.
-  - The failure detail of a failed pair names the path of the journal (`failed_pair` keeps `journal_path` in the row),
-    so two rows of one scenario can be told apart.
+  - In the failure detail, the heading of each failing row names its journal, `### <scenario> (journal: <path>)`,
+    so two rows of one scenario can be told apart: a failed pair, and a row whose journal was read. The path is
+    the one from the root of the repo when the journal is under it, else the folder of the journal and its name.
+    A scorecard is a file of the repo, and it holds no full path of the computer that scored. The eval runner
+    gives the scorer full paths, so the path as given is not shown. The benchmark table (`eval/bench.py`) names an
+    unreadable journal by the same rule.
+  - The detail lines of a wrong verdict and of a wrong cause keep the words "got ..., want ...". The committed
+    rounds and the error analysis of `eval/BENCHMARK.md` use these words, and the lines name both values.
   - The column "False attr" of a failed pair shows a dash (the journal was not read), like the columns of class and
     root cause. The summary line "False attributions" keeps counting the rows that have a number.
   - The pins 25 and 28 of `eval/tests.py` and the line of `eval/README.md` on the verdict cell `✗ no journal` follow
     the new text.
+- #134, check 5 of its intent tries no bad regex, no bad cause, and no journal file that cannot be opened: pin 29 of
+  `eval/tests.py` gets one case for each. The intent of #134 stays as it is: it is merged and closed.
 - #139, manual check 9: the sentence "These checks parse and compare; they never interpret prose. That separation is
   why the machine core exists." leaves `skills/investigate/report-contract.md`. It gives a reason and no requirement,
   and it tells the investigator that the prose goes unchecked. `eval/README.md` already holds the rule ("parses and
@@ -31,19 +39,20 @@ The leader gave each decision to the run on 2026-11-30, so no point waits for a 
 
 **Dropped, with the reason (one line each in the change request):**
 
-- #134: check 5 does not try a bad regex or an unopenable journal; the empty heading "Acceptance checks"; pins named
-  by title while the pins carry numbers 25 to 30; "stops raising `InputError`" against `JournalUnreadable`. #136: the
-  empty heading, and check 2 resting on `git status`. Each is a wording of an intent that is merged and closed. The
-  empty heading is the form of `intents/_template.md`. The checks themselves are sound, and no later work depends on
-  the wording.
-- #139: check 1 lists no word of the evaluation: check 9 and automatic check 1 of the intent of #120 cover it. No
+- #134: the empty heading "Acceptance checks"; pins named by title while the pins carry numbers 25 to 30; "stops
+  raising `InputError`" against `JournalUnreadable`. #136: the empty heading, and check 2 resting on `git status`.
+  Each is a wording of an intent that is merged and closed. The empty heading was the form of `intents/_template.md`
+  when those intents were written. The checks themselves are sound, and no later work depends on the wording.
+- #139: check 1 lists no word of the evaluation: manual check 9 of the intent of #120 covers it, and the contract
+  holds none of the four words today. No
   automatic pin of "No semantic changes" for the moved text: a grep cannot tell a changed meaning from a moved one,
   so only a reader can judge it, and manual check 9 does. The other disagreements of check 9 and the unconfirmed
   manual check 9: the leader gave the decision to the run, and each disagreement is one point of this list, corrected
   or dropped here. Check 8 (`charter-check`, `charter-gate`) cannot run on the machine of the reviewer; the host
   runs it.
 - #139, "A runner that has the totals writes them after the session.": the intent of #120 requires the sentence
-  (scope and check 3), and it is the rule for the runner.
+  (scope and check 3). It tells the investigator why `null` is the right value, and that it must not guess the
+  totals.
 - #139, "however confident the prose sounds" and "enforced by schema, not by review": rated low by the reader, older
   than #120, and they state the rule that a claim outside the machine core was not concluded.
 
@@ -59,11 +68,13 @@ Each check proves one sentence of the goal or of the scope.
 
 ## Automatic checks
 
-1. The scorecard of a failed pair says "unreadable journal" and `expected <verdict>`, names the path of the journal
-   in the failure detail, and shows a dash in the column of false attributions. The row of a wrong verdict reads
+1. The scorecard of a failed pair says "unreadable journal" and `expected <verdict>`, and shows a dash in the
+   column of false attributions. The heading of each failing row in the failure detail names its journal, and no
+   scorecard and no status of the benchmark table holds the full path of the computer. The row of a wrong verdict reads
    `✗ <got>, expected <verdict>`.
-   test: `eval/tests.py`, the pins 25 and 28 (the scorecard and the summary of a failed pair), plus an assert for the
-   cell of a wrong-verdict row in pin 25 or 28 or in a new pin, run with
+   test: `eval/tests.py`, the pins 25 and 28 (the scorecard and the summary of a failed pair, the headings, and
+   the path of the journal), pin 25b (the status of the benchmark table), pin 20 (the cell of a wrong-verdict row),
+   and pin 29 (a bad regex, a bad cause, and a journal that cannot be opened are refused), run with
    `uv run --offline --cache-dir .uv-cache eval/tests.py`
 2. The old wording is gone from the scorer.
    command: `! grep -nE '\(want |no journal' eval/score.py`
