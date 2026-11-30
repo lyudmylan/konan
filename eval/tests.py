@@ -311,6 +311,7 @@ def run():
     assert "- cause: got `unhandled-exception`, want `wrong-result` — false attribution" in score.render_scorecard([r])
     r = score.score_pair(base_fx("no-active-incident"), base_core_v2(), JV)
     assert not r["verdict_ok"] and r["false_attributions"] == ["cause:unhandled-exception"], r
+    # The cell of a wrong-verdict row (check 1 of #135).
     assert f"✗ {r['verdict_got']}, expected no-active-incident" in score.render_scorecard([r])
     r = score.score_pair(score.load_fixture(EVAL / "scenarios/healthy-baseline.yaml", FV), base_core_v2(), JV)
     assert not r["verdict_ok"] and r["false_attributions"] == ["cause:unhandled-exception"], r

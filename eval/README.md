@@ -157,7 +157,7 @@ uv run eval/score.py --pair eval/scenarios/<id>.yaml journals/<id>.md [--pair ..
   mapping — is a **failed pair**
   (#92): one row of the same table (verdict cell `✗ unreadable journal, expected <verdict>`, never a verdict
   string), the first line of the parser's message and the path of the journal in the failure
-  detail, and the scorecard is still written, exit `1`. The failed pair counts in the number scored, as
+  detail, and the scorecard is still written, exit `1`. A row with a wrong verdict reads `✗ <got>, expected <verdict>`. The failed pair counts in the number scored, as
   a miss in "Scenarios passed" and in citation compliance; it adds no false
   attribution (its cell shows a dash, like class and root cause), no root-cause hit or
   miss, no tokens, no wall clock. Two costs: a file
