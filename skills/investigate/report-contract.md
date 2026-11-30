@@ -1,34 +1,35 @@
 # Investigation journal — the report contract
 
 Every investigation ends in exactly one file: the **journal**. It is both deliverables
-at once — the report a human reads and the record the eval scorer consumes — as two
-layers of the same file, so the two can never drift:
+at once — the report a human reads and a machine-checkable record — as two layers of
+the same file, so the two can never drift:
 
 - **Machine core** — YAML frontmatter, shape-enforced by
-  [`journal.schema.json`](journal.schema.json). Everything scoring needs: verdict,
-  hypotheses with states, evidence with verbatim quotes, gaps, usage.
+  [`journal.schema.json`](journal.schema.json). Everything that is checked
+  mechanically: verdict, hypotheses with states, evidence with verbatim quotes, gaps,
+  usage.
 - **Human body** — markdown narrative: summary, timeline, the investigation as it
   unfolded, hypothesis discussion, safe next steps.
 
-The scorer reads the machine core only; prose is never scored. A claim that is not in
-the machine core was not concluded, however confident the prose sounds — and a claim
-in the machine core without evidence references does not validate against the schema.
+A claim that is not in the machine core was not concluded, however confident the prose
+sounds — and a claim in the machine core without evidence references does not validate
+against the schema.
 That is the contract's teeth: evidence citation is enforced by schema, not by review.
 
 ## File
 
 `journals/<id>.md`, where `id` is `YYYY-MM-DD-<slug>` — start date plus a short
-incident slug. Eval runs may write the same format elsewhere; the contract is the
-content, not the location.
+incident slug. The contract is the content, not the location: the same format may be
+written elsewhere.
 
 ## Machine core
 
 ```yaml
-konan_journal: 2                # contract version (1 or 2); scorers refuse versions they don't know
+konan_journal: 2                # contract version (1 or 2); any other version is refused
 investigation:
   id: 2026-07-30-example        # matches the filename
   trigger: manual               # what started this, as text: manual | alert-inbox (profile,
-                                #   delivery facts). Fields arrive with contract v2 (#24)
+                                #   delivery facts)
   complaint: "..."              # verbatim, as reported — never normalized
   started: 2026-07-30T10:00:00+03:00
   concluded: 2026-07-30T10:12:00+03:00
@@ -60,7 +61,7 @@ gaps:                           # what could not be checked, and why; [] must be
   - "..."                       #   deliberate statement that nothing was out of reach
 usage:
   model: claude-fable-5         # the model that ran the investigation
-  tokens: null                  # total tokens, or null when the run couldn't capture them
+  tokens: null                  # null: a session does not know its token total
   wall_clock_seconds: 720       # must equal concluded − started
 ```
 
@@ -70,10 +71,8 @@ Field notes:
   verdict and still requires evidence — the checks performed are the citations. Latent
   findings ride along without changing the verdict.
 - **`hypotheses`** is the complete list considered seriously enough to test, including
-  the invalidated and inconclusive ones — killed hypotheses are results, and false
-  attributions are scored from this list.
-- **Incident classes, defined** (benchmark finding 2026-08-19, #63: models split on
-  injected degradation — the definitions below make the call explicit):
+  the invalidated and inconclusive ones — killed hypotheses are results.
+- **Incident classes, defined:**
   - `software-defect` — the target's own code produces a wrong result or an unhandled
     error for some input; deterministic per-input is the classic shape.
   - `load-saturation` — demand exceeds capacity: queues, resource exhaustion, gradual
@@ -90,21 +89,19 @@ Field notes:
     `interfaces`.
   - `data-db` — the data layer: corrupt/missing/inconsistent data, database failures.
 - **`incident_class`** comes from the taxonomy: `software-defect`, `load-saturation`,
-  `infra-process`, `third-party`, `interfaces`, `data-db`. A new lens may extend the
-  taxonomy; scenario fixtures pin the expected class per scenario, so an invented class
-  scores as a miss. Under contract v2 the root cause also names its `cause` (the list
+  `infra-process`, `third-party`, `interfaces`, `data-db`. A class outside the
+  taxonomy is invalid. Under contract v2 the root cause also names its `cause` (the list
   under "Causes, defined", below).
-- **`usage.tokens`** is `null` only when the run genuinely could not capture totals
-  (interactive sessions); eval runs must fill it — cost-per-investigation is a
-  first-class output.
+- **`usage.tokens`** — a session writes `null`: it does not know its token total. Say so
+  in `gaps`, for example "usage.tokens is null: the session could not capture the
+  orchestrator totals". A runner that has the totals writes them after the session.
 
 ### Causes, defined
 
-Contract v2 (#78). `root_cause.cause` names the mechanism of the root cause with one id of
+Contract v2. `root_cause.cause` names the mechanism of the root cause with one id of
 the list below, in the class of the root cause: the schema rejects a cause outside its
-class, and the eval scorer compares the id with the fixture's expected cause by equality —
-a false attribution is an inequality of ids, never a reading of prose, so a report may deny
-a cause in words freely. The id states the mechanism; the statement states the instance.
+class. This field is the one statement of the cause: the prose may discuss other causes
+and deny them. The id states the mechanism; the statement states the instance.
 
 The two fields have two dimensions. The incident class is the discipline that finds and
 fixes the cause: one class per lens (a software engineer, an SRE, an integration engineer,
@@ -153,7 +150,7 @@ Three rules keep neighbouring ids apart:
 | data-db | `data-inconsistency` | a record or a state is wrong, missing, duplicated, corrupt, or out of sync |
 | data-db | `schema-mismatch` | the schema of the database and the code disagree, after a migration or before one |
 
-The list is target-generic: no name of a target, an endpoint, or a seeded defect. A change
+The list is target-generic: no name of a target or an endpoint. A change
 to the list is a change to this contract, through its own change request.
 
 ## Citation discipline
@@ -168,8 +165,8 @@ Every evidence entry is one observed fact, quoted verbatim:
   response body or trailer line, verbatim.
 
 Hypotheses cite by reference (`E<n>`), never by restating. The schema enforces shape
-(every hypothesis carries at least one reference); the scorer enforces resolution
-(every reference names an existing entry). Between them: no citation, no claim.
+(every hypothesis carries at least one reference); a journal is invalid unless every
+reference names an existing entry. Between them: no citation, no claim.
 
 ## Body
 
@@ -193,23 +190,16 @@ After the frontmatter, these sections in order:
 1. **Schema** (`journal.schema.json`, JSON Schema 2020-12, strict — unknown fields are
    errors): field shapes, enums, id patterns, at-least-one-citation per hypothesis,
    `root_cause` required exactly when the verdict claims one.
-2. **Scorer** (deterministic, eval-side): referential integrity — every `E<n>`
-   reference resolves, `root_cause.hypothesis` names a `validated` hypothesis,
-   `wall_clock_seconds` matches the timestamps — then ground-truth comparison against
-   the scenario fixture's expected class, expected cause (v2: equality of ids),
-   must-claim list, and must-not-claim list (v1 only), applied to the machine core only.
-
-The in-loop judge is part of the system being measured; it never fills the scorecard.
-The scorer never interprets; it parses and compares. That separation is why the
-machine core exists.
+2. **Referential checks** (deterministic, on the machine core): every `E<n>` reference
+   resolves, `root_cause.hypothesis` names a `validated` hypothesis,
+   `wall_clock_seconds` equals `concluded` minus `started`.
 
 ## Versioning
 
-Breaking changes bump `konan_journal`. A scorer refuses a version it does not know —
-a wrong score is worse than no score.
+Breaking changes bump `konan_journal`. Two versions exist, 1 and 2; any other version
+is refused.
 
-- **v2** (#78): `root_cause.cause`, one id of the list under "Causes, defined", required
-  when the verdict is `root-cause-identified`. The reason: the benchmark cannot score a
-  false attribution from prose — a correct report that denied a cause in words was scored
-  as if it had claimed it. A version 1 journal stays valid against version 1: the schema
-  validates both versions, and a version 1 journal carries no `cause`.
+- **v2**: `root_cause.cause`, one id of the list under "Causes, defined", required
+  when the verdict is `root-cause-identified`. A version 1 journal stays valid against
+  version 1: the schema validates both versions, and a version 1 journal carries no
+  `cause`.

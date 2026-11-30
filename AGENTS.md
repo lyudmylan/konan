@@ -69,8 +69,11 @@ this repo on top of them.
   package header of `eval/tests.py`: `uv sync --script eval/tests.py --cache-dir .uv-cache`. Skill changes are
   validated by re-running scenarios with the eval runner (`eval/README.md` → Running
   the corpus with the runner); wiring that into CI is still open (#34).
-- A run of an agent: the label `charter-run` on an issue whose intent is on the main
-  branch starts the workflow `run`. An agent builds the work item on a machine of the
+- A run of an agent: the label `charter-run` on an issue starts the workflow `run`, and
+  the workflow `milestone` starts it for each work item of a milestone that the leader
+  started. For an issue that names an intent on the main branch, an agent builds to that
+  intent. For an issue that names none, a planner agent writes the intent first, from the
+  title of the issue. An agent builds the work item on a machine of the
   code host with no person present, and a script opens the change request from the
   branch `run/<number>`. The shell of a run has no network and writes only in the folder
   of the repo and in the temp folder, so the quality commands must pass under those two
@@ -129,7 +132,8 @@ enabled.
   [tiers.high.approver]
 - The author of a change is not its reviewer. [change.author_not_reviewer]
 - The contract, this file, the intents, and the workflows are in the high risk tier: a deep review, and
-  the leader approves. [tiers.high.paths]
+  the leader approves. The intent of a planned run takes the tier of the other files of its change request.
+  [tiers.high.paths]
 - A person approves each change to a contract. [change.person_approves_contract]
 - A run of an agent without a person does not change the files that the contract closes to it. A person
   makes such a change, in its own change request. [boundary.no_write]
@@ -140,6 +144,10 @@ enabled.
 
 ### Plan before the code
 
+The plan of a milestone is the milestone of the tracker. The title of each issue is its "done" line: one
+sentence that says what a user can do when the work item is finished. The leader approves and starts a
+milestone with one start of the workflow `milestone`, which starts its work items one at a time.
+[tools.issue_tracker]
 A work item has an intent in `intents/<part>.md`: the goal, what is in scope, what is out of scope, and
 the acceptance checks. `intents/_template.md` is the form. A person approves the intent through a change
 request before the work starts. The skill `tracker` writes the issue and the intent; the issue names the
@@ -152,6 +160,8 @@ the plan comes with the code, and its acceptance follows: the review in such a t
 person. The verdict checks that the plan exists; a change request that changes only intents needs no
 plan. A plan of an earlier work item stays at its old place, `intents/<part>.plan.md`, and the verdict
 reads both places. [build.plan_before_code]
+For an issue that names no intent, the planner of a run writes the intent, and the developer builds it in
+the same change request; the merge by the approver of the tier approves both. [build.plan_before_code]
 
 ### Before a push
 
@@ -181,9 +191,14 @@ In a review, look also for broken contracts between parts of the system, and for
 change made stale. [documents.necessary]
 Stop and ask a person after the limits of the contract: failed runs of the acceptance checks, review
 rounds, or refusals in sequence. [limits.acceptance_loop] [limits.review_loop] [limits.refusals]
-The intent reviewer gives each finding a severity. A finding at the threshold or above keeps the
-author-reviewer loop open; below it, or at the limit, the loop ends and a person decides. The author side
-is the skill `review-loop`. [review.threshold] [limits.review_loop]
+The intent reviewer answers a closed list of questions for each intent; a question that does not hold is a
+finding, with the severity of the list, and each other thing is a note. A finding at the threshold or
+above keeps the author-reviewer loop open; below it, or at the limit, the loop ends and a person decides.
+The author side is the skill `review-loop`.
+After the loop, each small point, a finding below the threshold or a note, is corrected, dropped with a
+reason, or moved to the issue of the small points of the milestone, one time.
+One question checks the intent against the "done" line of its work item. An intent with no open finding at
+the end of the loop needs no read by the leader. [review.threshold] [limits.review_loop]
 The reviewer of the code, the workflow `review-code`, reviews each change of a file outside `intents/` and
 `plans/` with the skill `change-review`, under the same loop; while the contract leaves the flag false,
 its findings block nothing. [review.code_blocks]

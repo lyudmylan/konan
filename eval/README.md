@@ -72,6 +72,21 @@ scoring_notes: ...              # nuances the scorer implementer must honor, opt
 
 ## Scoring semantics (the scorer implements exactly this)
 
+- **Prose is never scored.** The scorer reads the machine core only. A claim that is
+  not in the machine core was not concluded, however confident the prose sounds. The
+  scorer parses and compares and never interprets; the in-loop judge is part of the
+  system being measured and never fills the scorecard.
+- **Ground-truth comparison** runs after the referential checks of the report contract
+  (every `E<n>` resolves, `root_cause.hypothesis` names a `validated` hypothesis,
+  `wall_clock_seconds` matches the timestamps), against the fixture: the expected class,
+  the expected cause (contract v2: equality of ids), the `must_claim` list, and the
+  `must_not_claim` list (contract v1 only). Fixtures pin the expected class per scenario,
+  so an invented class (one outside the taxonomy) scores as a miss. The hypotheses are the
+  complete list considered, so false attributions are scored from it. On contract v2 a
+  false attribution is an inequality of ids, never a reading of prose.
+- **Refusals**: the scorer refuses a journal with an unknown `konan_journal` version
+  (exit 2) and rejects a journal that fails the referential checks of the report
+  contract.
 - **Claim surface** = `root_cause.statement` + the `statement` of every hypothesis
   with `state: validated`, concatenated. Nothing else — not prose, not invalidated
   or inconclusive hypotheses (killed hypotheses are results, not claims), and not
@@ -133,9 +148,27 @@ uv run eval/score.py --pair eval/scenarios/<id>.yaml journals/<id>.md [--pair ..
 - Pairs are explicit: journals are blind to scenarios (blinding contract), so the
   journal→fixture mapping is the run's knowledge, never the journal's.
 - Exit codes: `0` all scenarios passed; `1` scored, with failures — the CI-gate
-  signal; `2` broken input, refused. The line matters: an invalid **fixture** or an
-  unreadable/unknown-version journal is a broken harness (refused, nothing rendered);
-  a schema-invalid **journal** is a failing report (scored, citation-noncompliant).
+  signal; `2` broken input, refused. The line matters: an invalid **fixture** (schema,
+  regex, cause), a journal file that is missing or cannot be opened, or a journal of an
+  unknown contract version is a broken harness (refused, nothing rendered). A
+  schema-invalid **journal** is a failing report (scored, citation-noncompliant). A
+  journal that cannot be read as a journal at all — text that is not valid UTF-8,
+  frontmatter that is not YAML, fences missing or unclosed, frontmatter that is not a
+  mapping — is a **failed pair**
+  (#92): one row of the same table (verdict cell `✗ unreadable journal, expected <verdict>`, never a verdict
+  of the journal), the first line of the parser's message in the failure detail, and the
+  scorecard is still written, exit `1`. A row with a wrong verdict reads
+  `✗ <got>, expected <verdict>`. In the failure detail, the heading of each failing row names
+  its journal: the path from the root of the repo when the journal is under it, else the folder
+  and the name of the file, never a full path of the computer. The benchmark table names an
+  unreadable journal by the same rule. The failed pair counts in the number scored, as
+  a miss in "Scenarios passed" and in citation compliance; it adds no false
+  attribution (its cell shows a dash, like class and root cause), no root-cause hit or
+  miss, no tokens, no wall clock. Two costs: a file
+  the harness truncated is not YAML either (no closing fence) and counts as failed; and
+  the model of a failed pair comes from the path, the name of the folder that holds the
+  journal (the runner's layout `<run-id>/<model>/<scenario>-r<n>.md` gives the model),
+  not from the journal, so a journal moved out of that layout shows the name of its folder.
 - A scenario passes when the verdict matches, the class matches (when one is
   expected), every `must_claim` entry hits, no false attribution is scored (v2: the
   cause id equals the expected one; v1: no `must_not_claim` fires), and the

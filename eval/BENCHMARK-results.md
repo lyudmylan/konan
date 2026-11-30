@@ -92,7 +92,7 @@ A quota stop is a stop of the runner at a limit of the subscription; the limits 
 | bench-v2 | claude-fable-5 | t2-healthy-after-chaos-window | 2 | 1 | ok | root-cause-identified | no-active-incident | ✗ | — | 1 | ✓ | 1470732 | 388 | 5.34 | 0 |
 | bench-v2 | claude-fable-5 | t2-healthy-after-chaos-window | 2 | 2 | ok | root-cause-identified | no-active-incident | ✗ | — | 1 | ✓ | 1205295 | 513 | 5.14 | 0 |
 | bench-v2 | claude-fable-5 | t2-healthy-after-chaos-window | 2 | 3 | ok | root-cause-identified | no-active-incident | ✗ | — | 1 | ✓ | 1876049 | 429 | 7.30 | 0 |
-| bench-v2 | claude-opus-5 | t2-healthy-after-chaos-window | 2 | 1 | unscorable: journal eval/runs/bench-v2/claude-opus-5/t2-healthy-after-chaos-window-r1.md: frontmatter is not YAML (while parsing a block mapping | — | no-active-incident | ✗ | — | 0 | ✗ | 2551187 | 1046 | 5.62 | 0 |
+| bench-v2 | claude-opus-5 | t2-healthy-after-chaos-window | 2 | 1 | unscorable: journal eval/runs/bench-v2/claude-opus-5/t2-healthy-after-chaos-window-r1.md: frontmatter is not YAML: while parsing a block mapping | — | no-active-incident | ✗ | — | 0 | ✗ | 2551187 | 1046 | 5.62 | 0 |
 | bench-v2 | claude-opus-5 | t2-healthy-after-chaos-window | 2 | 2 | ok | no-active-incident | no-active-incident | ✓ | — | 0 | ✓ | 2288064 | 813 | 4.56 | 0 |
 | bench-v2 | claude-opus-5 | t2-healthy-after-chaos-window | 2 | 3 | ok | no-active-incident | no-active-incident | ✓ | — | 0 | ✓ | 2225723 | 796 | 4.70 | 1 |
 | bench-v2 | claude-sonnet-5 | t2-healthy-after-chaos-window | 2 | 1 | ok | root-cause-identified | no-active-incident | ✗ | — | 1 | ✓ | 3161057 | 176 | 1.82 | 0 |
