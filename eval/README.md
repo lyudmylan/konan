@@ -72,6 +72,21 @@ scoring_notes: ...              # nuances the scorer implementer must honor, opt
 
 ## Scoring semantics (the scorer implements exactly this)
 
+- **Prose is never scored.** The scorer reads the machine core only. A claim that is
+  not in the machine core was not concluded, however confident the prose sounds. The
+  scorer parses and compares and never interprets; the in-loop judge is part of the
+  system being measured and never fills the scorecard.
+- **Ground-truth comparison** runs after the referential checks of the report contract
+  (every `E<n>` resolves, `root_cause.hypothesis` names a `validated` hypothesis,
+  `wall_clock_seconds` matches the timestamps), against the fixture: the expected class,
+  the expected cause (contract v2: equality of ids), the `must_claim` list, and the
+  `must_not_claim` list (contract v1 only). Fixtures pin the expected class per scenario,
+  so an invented class (one outside the taxonomy) scores as a miss. The hypotheses are the
+  complete list considered, so false attributions are scored from it. On contract v2 a
+  false attribution is an inequality of ids, never a reading of prose.
+- **Refusals**: the scorer refuses a journal with an unknown `konan_journal` version
+  (exit 2) and rejects a journal that fails the referential checks of the report
+  contract.
 - **Claim surface** = `root_cause.statement` + the `statement` of every hypothesis
   with `state: validated`, concatenated. Nothing else — not prose, not invalidated
   or inconclusive hypotheses (killed hypotheses are results, not claims), and not
