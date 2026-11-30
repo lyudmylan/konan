@@ -82,8 +82,8 @@ scoring_notes: ...              # nuances the scorer implementer must honor, opt
   the expected cause (contract v2: equality of ids), the `must_claim` list, and the
   `must_not_claim` list (contract v1 only). Fixtures pin the expected class per scenario,
   so an invented class (one outside the taxonomy) scores as a miss. The hypotheses are the
-  complete list considered, so false attributions are scored from it. On contract v2 a false attribution is an
-  inequality of ids, never a reading of prose.
+  complete list considered, so false attributions are scored from it. On contract v2 a
+  false attribution is an inequality of ids, never a reading of prose.
 - **Refusals**: the scorer refuses a journal with an unknown `konan_journal` version
   (exit 2) and rejects a journal that fails the referential checks of the report
   contract.

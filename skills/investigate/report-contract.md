@@ -100,8 +100,8 @@ Field notes:
 
 Contract v2. `root_cause.cause` names the mechanism of the root cause with one id of
 the list below, in the class of the root cause: the schema rejects a cause outside its
-class. The cause is read from this field, never from prose, so a report may deny a cause
-in words freely. The id states the mechanism; the statement states the instance.
+class. This field is the one statement of the cause: the prose may discuss other causes
+and deny them. The id states the mechanism; the statement states the instance.
 
 The two fields have two dimensions. The incident class is the discipline that finds and
 fixes the cause: one class per lens (a software engineer, an SRE, an integration engineer,

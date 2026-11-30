@@ -65,9 +65,9 @@ the change removes a known pattern and a gap in the blinding contract.
 4. The versioning rule stays: both versions and the requirement of version 2 are in the contract.
    command: `grep -q 'konan_journal' skills/investigate/report-contract.md && grep -q 'root_cause.cause' skills/investigate/report-contract.md && grep -qi 'version 1' skills/investigate/report-contract.md`
 5. The moved sentences are in `eval/README.md`: the ground-truth comparison, the miss of an invented class, the
-   rule that prose is never scored, the false attribution by equality of ids (the README holds it already), the rule that the scorer parses
-   and compares and never interprets, and the rule that the in-loop judge never fills the scorecard.
-   command: `grep -q 'must_not_claim' eval/README.md && grep -qi 'never scored' eval/README.md && grep -qi 'invented class' eval/README.md && grep -qi 'equality of ids' eval/README.md && grep -qi 'never interprets' eval/README.md && grep -qi 'never fills the scorecard' eval/README.md`
+   rule that prose is never scored, the false attribution as an inequality of ids, the rule that the scorer
+   parses and compares and never interprets, and the rule that the in-loop judge never fills the scorecard.
+   command: `grep -q 'must_not_claim' eval/README.md && grep -qi 'never scored' eval/README.md && grep -qi 'invented class' eval/README.md && grep -qi 'inequality of ids' eval/README.md && grep -qi 'never interprets' eval/README.md && grep -qi 'never fills the scorecard' eval/README.md`
 6. The schema, the scorer and the fixtures are unchanged by this work item, and no committed round is edited
    (`eval/runs/`, the results of `eval/BENCHMARK.md`).
    command: `git diff --quiet origin/main -- skills/investigate/journal.schema.json eval/score.py eval/scenarios/ eval/fixture.schema.json eval/runs/ eval/BENCHMARK.md`
