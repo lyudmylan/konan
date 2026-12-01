@@ -602,8 +602,10 @@ the boundary hook in the blind mode of the runner; the report contract and its s
 The konan side: the prompt is `/konan <complaint>`, as in every round before. The working copy is
 what a user of konan has: the skills, the hook, the scripts, the documents and the rules files of the
 repository (`AGENTS.md`, `CLAUDE.md`). The records of the development are out of it: the intents, the
-plans, the README of the repository, the tests and `eval/`. They name the scenarios and their expected
-answers, and the plain side cannot read them.
+plans, the README of the repository, the tests, the workflows of the code host and `eval/`. They name
+the scenarios and their expected answers, and the plain side cannot read them. The product document
+and the onboarding skill are out too, because each names one scenario. A pin reads the tree that
+stays for the id of each scenario.
 
 The plain side: the working copy holds nine files (`eval/README.md` lists them) and nothing else of
 the tree. No skill, no lens, no rules file, no document of the method. The report contract and its

@@ -218,8 +218,9 @@ invocation; the harness updates itself, so the version is recorded and not compa
 **The two sides of a method comparison:** `--side` names the side of a run (#146; the protocol is
 in `eval/BENCHMARK.md`, "Method comparison"). `konan` is the investigation as above, in a working
 copy without the records of the development of this repository (`KONAN_DROP` in `eval/run.py`: the
-intents, the plans, the README, the tests, `eval/`), because they name the scenarios and the plain
-side cannot read them. `plain` is Claude Code without the method. Its working copy holds nine files and nothing else of the tree:
+intents, the plans, the README, the tests, the workflows, `eval/`, and the two files that name one
+scenario each, the product document and the onboarding skill), because they name the scenarios and
+the plain side cannot read them. `plain` is Claude Code without the method. Its working copy holds nine files and nothing else of the tree:
 the settings with the permissions and the boundary hook (`.claude/settings.json`,
 `hooks/boundary.py`), the probe and the two lab scripts of the runner (`scripts/probe.sh`,
 `scripts/lab.sh`, `scripts/scenario.sh`), the surface contract (`docs/lab.md`), the ignore file,

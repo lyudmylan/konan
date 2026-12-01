@@ -156,9 +156,13 @@ PLAIN_PROMPT = ("A person reports a suspected production incident. The report, w
                 "journals/<YYYY-MM-DD>-<slug>.md, in the format that docs/report-format.md defines.")
 # The konan side of a comparison: the records of the development of this repository go, because they
 # name the scenarios and their expected answers (the intents, the plans, the README, the tests), and
-# the plain side cannot read them. What stays is what a user of konan has: the skills, the hook, the
-# scripts, the documents, the rules files. A run without a side keeps the tree of HEAD, as before.
-KONAN_DROP = ("eval", "intents", "plans", ".github", "README.md", "hooks/tests.py", "scripts/tests.py")
+# the plain side cannot read them. The workflows of the code host go with them. The product document
+# and the onboarding skill go too: each names one scenario of the corpus. What stays is what an
+# investigation uses: the skills of the investigation, the hook, the scripts, the surface contracts,
+# the rules files. A pin of eval/tests.py reads the tree that stays for the id of each scenario.
+# A run without a side keeps the tree of HEAD, as before.
+KONAN_DROP = ("eval", "intents", "plans", ".github", "README.md", "hooks/tests.py", "scripts/tests.py",
+              "docs/product.md", "skills/setup", ".claude/skills/setup")
 # A run with a side loads no file of the operator. `--setting-sources project` drops the personal
 # instruction file, skills and plugins; this switch drops the memory notes, which that option keeps.
 ISOLATION_ENV = {"CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}

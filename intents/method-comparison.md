@@ -9,14 +9,17 @@ konan run, and one table compares the two sides.
 
 ## In scope
 
-- Why: the benchmark holds the method constant and compares models. It has no run without the method, so it
-  cannot say what the method adds to the model.
+- Why: the benchmark holds the method constant and compares models ("skills constant, model swapped" in
+  `docs/product.md`). It has no run without the method, so it cannot say what the method adds to the model.
+  This work item adds the other axis: the model constant, the method swapped.
 - `eval/run.py`, the option `--side konan|plain`. The konan side is the investigation as it is, with the
   prompt `/konan <complaint>`. Its working copy is what a user of konan has: the skills, the hook, the
   scripts, the documents, the rules files.
 - Decision: the konan side of a comparison loses the records of the development of this repository: the
-  intents, the plans, the README, the tests, `eval/`. They name the scenarios and their expected answers,
-  and the plain side cannot read them.
+  intents, the plans, the README, the tests, `eval/`, and the workflows of the code host (`.github/`). They
+  name the scenarios and their expected answers, and the plain side cannot read them. The product document
+  and the onboarding skill go too, because each names one scenario. A pin reads the tree that stays for the
+  id of each scenario.
 - The plain side. Its working copy holds nine files and nothing else of the tree: `.claude/settings.json`,
   `.gitignore`, `hooks/boundary.py`, `scripts/probe.sh`, `scripts/lab.sh`, `scripts/scenario.sh`,
   `docs/lab.md`, and the report contract with its schema, byte for byte, as `docs/report-format.md` and
@@ -79,10 +82,12 @@ Each check proves one sentence of the goal or of the scope.
 1. The working copy of the plain side holds the nine files and no file of the method, it is one clean
    commit, and the boundary hook governs it in the blind mode of the runner. A path of the keep list that
    HEAD does not hold stops the run. The konan side of a comparison keeps the method and the rules files and
-   loses the records of the development. A run without a side keeps the tree of HEAD without the journals.
+   loses the records of the development, and no file that stays in the tree of this repository holds the id
+   of a scenario. A run without a side keeps the tree of HEAD without the journals.
    test: `eval/tests.py`, `test_runner_plain_working_copy_holds_no_method`
-2. The prompt of the plain side is the fixed text with the complaint verbatim, it names no word of the
-   method, and the protocol quotes it word for word. The konan side keeps its prompt.
+2. The prompt of the plain side is the fixed text with the complaint verbatim. It states the three facts of
+   the environment, it names no word of the method, and the protocol quotes it word for word. The konan
+   side keeps its prompt.
    test: `eval/tests.py`, `test_runner_plain_prompt_names_no_method`
 3. A run with a side reads the settings of the working copy only, with the switch for the memory notes in
    the environment of the session. A run without a side is the command of before.
@@ -102,8 +107,8 @@ Each check proves one sentence of the goal or of the scope.
    command: `s=$(awk '/^## Method comparison/{f=1;next} f&&/^## /{f=0} f' eval/BENCHMARK.md); echo "$s" | grep -q 'method-1-konan' && echo "$s" | grep -q 'method-1-plain' && echo "$s" | grep -q 'false-fail' && echo "$s" | grep -q 'favours the plain side' && echo "$s" | grep -q 'favours the konan side'`
 7. Each of the two smoke directories holds two runs of its side that the scorer reads, with no file of the
    operator loaded: the generator accepts the pair, counts two runs and no run without a score on each side,
-   and finds the same conditions on both sides.
-   command: `m=$(uv run --offline --cache-dir .uv-cache eval/compare.py --konan eval/runs/smoke-146-konan --plain eval/runs/smoke-146-plain); echo "$m" | grep -qE '^\| konan \| 2 \| 0 \| ' && echo "$m" | grep -qE '^\| plain \| 2 \| 0 \| ' && echo "$m" | grep -q 'the same on both sides: model claude-haiku-5-5' && ! echo "$m" | grep -q 'Incomplete'`
+   and finds the same conditions on both sides. The pair holds the scenario that expects a root cause.
+   command: `m=$(uv run --offline --cache-dir .uv-cache eval/compare.py --konan eval/runs/smoke-146-konan --plain eval/runs/smoke-146-plain); echo "$m" | grep -qE '^\| konan \| 2 \| 0 \| ' && echo "$m" | grep -qE '^\| plain \| 2 \| 0 \| ' && echo "$m" | grep -q 'the same on both sides: model claude-haiku-5-5' && ! echo "$m" | grep -q 'Incomplete' && echo "$m" | grep -qE '^\| [a-z]+-latency \| 1 \| root-cause-identified \| '`
 8. No file of the two smoke directories carries a home-directory path of macOS, Linux or Windows.
    command: `! grep -rIqE '/Users/|/home/[a-z]|/root/|[A-Za-z]:\\Users' eval/runs/smoke-146-plain eval/runs/smoke-146-konan`
 9. The quality checks and the contract checks pass.
@@ -119,5 +124,6 @@ This work item does not change the behaviour of the product. The contract names 
     automatic: the session records are on the computer of the operator, outside the repository.
 11. The two sides are a fair comparison: the plain side lost the method and nothing that an investigation
     needs, and the protocol names each condition that favours a side. drafted by the agent, reviewed by an
-    agent that is not the author, confirmed by the leader with the merge. Not automatic: whether a
-    comparison is fair is a reading.
+    agent that is not the author, confirmed by the leader with the merge. Each reading that stays open is
+    in the change request under `## Disagreements`. Not automatic: whether a comparison is fair is a
+    reading.

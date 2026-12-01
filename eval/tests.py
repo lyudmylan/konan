@@ -1133,14 +1133,32 @@ def test_runner_plain_working_copy_holds_no_method():
         base_k = runner.make_working_copy(repo, wt_k, "konan")
         kept = _git(wt_k, "ls-files").split()
         for m in ("skills/investigate/SKILL.md", "skills/investigate/lenses/software-defect.md", "skills/konan/SKILL.md",
-                  "AGENTS.md", "CLAUDE.md", "docs/product.md", "docs/triggers.md", ".claude/skills/investigate",
+                  "AGENTS.md", "CLAUDE.md", "docs/triggers.md", ".claude/skills/investigate",
                   *runner.PLAIN_KEEP):
             assert m in kept, (m, kept)
-        gone = ("eval/scenarios/a.yaml", "intents/x.md", "README.md", "journals/2026-01-01-first-defect.md")
+        gone = ("eval/scenarios/a.yaml", "intents/x.md", "README.md", "docs/product.md",
+                "journals/2026-01-01-first-defect.md")
         assert not [g for g in gone if g in kept or (wt_k / g).exists()], kept
         assert _git(wt_k, "status", "--porcelain") == "" and _git(wt_k, "rev-parse", "HEAD").strip() == base_k
         assert set(runner.KONAN_DROP) >= {"eval", "intents", "plans", "README.md"}
-        assert not [d for d in runner.KONAN_DROP if d in runner.PLAIN_KEEP or d.startswith(("skills", "docs"))]
+        assert not [d for d in runner.KONAN_DROP if d in runner.PLAIN_KEEP or d.startswith("skills/investigate")]
+    # The real tree of this repository, as the konan side of a comparison keeps it, names no scenario:
+    # no file that stays holds the id of a fixture. A new file that names one fails here.
+    tracked = [t for t in runner.sh(["git", "ls-files", "-z"], EVAL.parent).stdout.split("\0") if t]
+    stays = [t for t in tracked if not t.startswith("journals/")
+             and not any(t == d or t.startswith(d + "/") for d in runner.KONAN_DROP)]
+    assert "skills/investigate/SKILL.md" in stays and "AGENTS.md" in stays and "docs/lab.md" in stays
+    named = []
+    for rel in stays:
+        f = EVAL.parent / rel
+        if f.is_symlink() or not f.is_file():
+            continue
+        try:
+            text = f.read_text()
+        except UnicodeDecodeError:
+            continue
+        named += [(rel, sid) for sid in SCENARIO_IDS if sid in text]
+    assert not named, named
     # A path of the keep list that HEAD does not hold stops the run, and no working copy stays behind.
     with tempfile.TemporaryDirectory() as tmp:
         repo = _method_repo(tmp, leave_out="hooks/boundary.py")
@@ -1164,6 +1182,9 @@ def test_runner_plain_prompt_names_no_method():
     plain = runner.session_prompt("plain", complaint)
     assert plain == runner.PLAIN_PROMPT.replace("<complaint>", complaint) and plain.count(complaint) == 1
     assert "docs/lab.md" in plain and "docs/report-format.md" in plain and "journals/" in plain
+    # The three facts of the environment that the konan side reads in its rules files.
+    for fact in ("No person is present in this session", "is refused", "after the second such refusal no further command runs"):
+        assert fact in runner.PLAIN_PROMPT, fact
     low = runner.PLAIN_PROMPT.lower()
     for word in ("konan", "skill", "lens", "judge", "baseline", "hypothes", "triage", "subagent", "latent"):
         assert word not in low, word
