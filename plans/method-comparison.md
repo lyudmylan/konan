@@ -11,7 +11,7 @@ The intent, the plan, and the change are in one change request; the merge of the
    notes. The boundary hook and the skills of the repository must stay.
 2. `eval/run.py`: the option `--side`; `strip_method` reduces the working copy of the plain side to the
    keep list and the two copies of the report contract; the konan side of a comparison loses the paths of
-   `KONAN_DROP`; `session_prompt` gives the prompt of a side; `session_command` takes the setting sources of
+   `KONAN_DROP` (the development records, the workflows, the product document, the onboarding skill); `session_prompt` gives the prompt of a side; `session_command` takes the setting sources of
    a run with a side; `side_record` gives the two fields of the plan and of each sidecar; `register_plan`
    refuses another side and records the commit.
 3. `eval/bench.py`: the fields `side`, `verdict_ok`, `cause_ok`, `claims_ok`, `ids_right`,

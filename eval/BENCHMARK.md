@@ -706,5 +706,8 @@ the scorer cannot read is read as text. A matcher is not changed during the comp
 - The plain side is Claude Code under the conditions of this eval: the read-only boundary, one
   prompt, no person in the session. It is not a measure of a person who works with Claude Code by
   hand.
+- The konan side is not a whole checkout of the repository. Its rules files (`AGENTS.md`, `CLAUDE.md`)
+  point to the product document, to the README and to other files that its working copy does not hold.
+  A session that follows such a pointer finds no file. This can cost the konan side a turn.
 - A konan run of this comparison loads no file of the operator, and the rounds before loaded them.
   So a difference to an earlier round is no finding of this comparison.

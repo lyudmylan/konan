@@ -19,7 +19,8 @@ konan run, and one table compares the two sides.
   intents, the plans, the README, the tests, `eval/`, and the workflows of the code host (`.github/`). They
   name the scenarios and their expected answers, and the plain side cannot read them. The product document
   and the onboarding skill go too, because each names one scenario. A pin reads the tree that stays for the
-  id of each scenario.
+  id of each scenario. The rules files that stay point to some of these files; the protocol states this as
+  a limit.
 - The plain side. Its working copy holds nine files and nothing else of the tree: `.claude/settings.json`,
   `.gitignore`, `hooks/boundary.py`, `scripts/probe.sh`, `scripts/lab.sh`, `scripts/scenario.sh`,
   `docs/lab.md`, and the report contract with its schema, byte for byte, as `docs/report-format.md` and
