@@ -1,0 +1,39 @@
+{
+  "session_id": "1ea4ec03-23e1-41ac-9405-7db849be1a6f",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 7,
+  "duration_ms": 67021,
+  "duration_api_ms": 168283,
+  "total_cost_usd": 0.05007955,
+  "tokens_total": 1123126,
+  "model_usage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 58,
+      "outputTokens": 34016,
+      "cacheReadInputTokens": 943560,
+      "cacheCreationInputTokens": 145492,
+      "costUSD": 0.05007955
+    }
+  },
+  "permission_denials": [],
+  "result_tail": "e interfaces lens had one piped command denied, and that denial is in its own session. I'm avoiding further denied commands because the boundary treats a second denial in a session as a freeze.\n- **Gaps are listed in the journal.** The main ones: the order path is untested, there are no CPU, thread, or percentile metrics, and the chaos and 5xx paths are outside the probe surface.\n\nSuggested next step (read-only): ask the catalog owner whether product 4 should have a null price. If it should not, someone with ordering access should check the order path for product 4 in a non-production setting.",
+  "run_id": "smoke-146-konan",
+  "model": "claude-haiku-5-5",
+  "scenario": "healthy-baseline",
+  "rep": 1,
+  "fixture": "eval/scenarios/healthy-baseline.yaml",
+  "started_at": "2026-12-01T19:04:32Z",
+  "ended_at": "2026-12-01T19:06:34Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.333 (Claude Code)",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "79b2c0a5da0f723a8ee846e92c765908b4dae5b0",
+  "wall_seconds_runner": 123,
+  "journal_source_name": "2026-12-01-shop-handover-check.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

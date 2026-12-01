@@ -55,7 +55,8 @@ konan run, and one table compares the two sides.
   sides, what is compared, the runs, the limits. `eval/README.md`: the option and the generator.
 - `eval/runs/smoke-146-plain/` and `eval/runs/smoke-146-konan/`: two investigations for each side on
   `claude-haiku-5-5`, the healthy baseline and the latency scenario, which expects a root cause. Committed
-  as they ran, the sides in turn. They show that each side runs from its prompt to a journal that the scorer
+  as they ran, the sides in turn, except the redaction of a home-directory prefix to `<checkout>` by the
+  rule of `eval/BENCHMARK.md`; the change request names each redacted file. They show that each side runs from its prompt to a journal that the scorer
   reads. They are no part of the comparison, and they say nothing on which side is better.
 
 ## Out of scope
