@@ -6,6 +6,8 @@ The intent, the plan, and the change are in one change request; the merge of the
 
 ## Steps
 
+Steps 1 to 5 ran before the change request was opened; they are the record of how the change came to be.
+
 1. Run the twenty investigations of the protocol, the sides in turn (run ids `method-1-konan`,
    `method-1-plain`).
 2. Count the marks in the session records. The count finds the calls of the skills on the plain side.

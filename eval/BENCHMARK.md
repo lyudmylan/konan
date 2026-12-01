@@ -630,7 +630,7 @@ the session. It states nothing on how to investigate.
 The plain side keeps what Claude Code has with no addition, its built-in subagents included.
 
 The working copy of each side is a repository of its own, with no link to this repository (added on
-2026-12-02, after the first runs; see the results below). In a worktree the harness finds the skills
+2026-12-01 at 21:41 UTC, after the first runs; see the results below). In a worktree the harness finds the skills
 of the main checkout, whatever the files of the worktree are.
 
 ### What is compared
@@ -764,7 +764,12 @@ What the step shows, and no more:
   as the protocol says. Their working copy was a worktree of the repository, and the harness finds the
   skills of a project through the main checkout of a worktree. Each of the ten sessions listed the
   skills of konan, called the skills `konan` and `investigate`, and got their text. The count of the
-  session records that the protocol asks for found it. The runs are committed whole in
+  session records that the protocol asks for found it. A test on the small model confirmed the cause: a
+  session in a worktree that holds only the nine files of the plain side lists the four skills of konan,
+  and a session in a repository of its own with the same files lists none; after the correction the
+  working copy of the plain side lists none, and the one of the konan side lists `investigate`, `konan`
+  and `oncall`. The pin of the working copy asserts its form; that the harness then finds no skill is
+  shown by this test and by the session records of the ten valid runs. The runs are committed whole in
   `eval/runs/method-1-plain/` with a note, and the table does not read them. Their numbers, for the
   record: 10 of 10 on the verdict and the cause, 9 of 10 passed, median 1023815 tokens and 322 s.
 - **The valid plain side ran after the konan side, not in turn with it:** 21:42 to 22:19 UTC, on the

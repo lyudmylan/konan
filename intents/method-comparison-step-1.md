@@ -18,9 +18,9 @@ of konan, and the protocol document states the result and its limits.
 - `eval/runs/method-1-plain/`: the ten plain runs that are not valid, committed whole, with a note that says
   why. The table of the comparison does not read them.
 - `eval/runs/method-1-plain-b/`: the ten plain runs after the correction, committed whole.
-- No file of a run changes on its way into the repository, except the redaction of a path of the computer of
-  the operator to `<checkout>`, `<home>` or `<tmp>` by the rule of `eval/BENCHMARK.md`; the change request
-  names each redacted file.
+- The run files carry no path of the computer of the operator: the author redacted each one to
+  `<checkout>`, `<home>` or `<tmp>` by the rule of `eval/BENCHMARK.md`, and the change request names each
+  redacted file.
 - `eval/METHOD-COMPARISON-results.md`: the table that `eval/compare.py` renders from the konan side and the
   valid plain side.
 - `eval/BENCHMARK.md`, one results section, the last section of the file: the numbers of the two sides; what
@@ -65,8 +65,9 @@ Each check proves one sentence of the goal or of the scope.
    command: `! grep -rIqE '/Users/|/home/[a-z]|/root/|/var/folders|[A-Za-z]:\\Users' eval/runs/method-1-konan eval/runs/method-1-plain eval/runs/method-1-plain-b`
 6. The results section is the last section of the protocol document. It states the runs that are not valid,
    the two commits, that the valid plain side did not run in turn, that one repetition supports no rate, and
-   it holds the false-fail table with one row.
-   command: `s=$(awk '/^## Method comparison: results of the first step/{f=1;next} f&&/^## /{f=0} f' eval/BENCHMARK.md); echo "$s" | grep -q 'are not valid' && echo "$s" | grep -q '1d2c0bf' && echo "$s" | grep -q 'not in turn' && echo "$s" | grep -q 'supports no' && test "$(grep -cE '^\| method-1-plain-b \| ' eval/BENCHMARK.md)" = 1 && test "$(grep -c '^## ' eval/BENCHMARK.md)" = "$(grep -n '^## ' eval/BENCHMARK.md | grep -n 'results of the first step' | cut -d: -f1)"`
+   it holds the false-fail table with one row. The protocol section says that the working copy of a side is a
+   repository of its own.
+   command: `awk '/^## Method comparison: with the method/{f=1;next} f&&/^## /{f=0} f' eval/BENCHMARK.md | grep -q 'repository of its own' && s=$(awk '/^## Method comparison: results of the first step/{f=1;next} f&&/^## /{f=0} f' eval/BENCHMARK.md); echo "$s" | grep -q 'are not valid' && echo "$s" | grep -q '1d2c0bf' && echo "$s" | grep -q 'not in turn' && echo "$s" | grep -q 'supports no' && test "$(grep -cE '^\| method-1-plain-b \| ' eval/BENCHMARK.md)" = 1 && test "$(grep -c '^## ' eval/BENCHMARK.md)" = "$(grep -n '^## ' eval/BENCHMARK.md | grep -n 'results of the first step' | cut -d: -f1)"`
 7. The quality checks and the contract checks pass.
    command: `charter-gate quality --contract charter.toml && charter-check all charter.toml`
 

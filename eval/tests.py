@@ -1109,6 +1109,8 @@ def test_runner_plain_working_copy_holds_no_method():
         assert len(_git(repo, "worktree", "list").splitlines()) == 1, _git(repo, "worktree", "list")
         assert str(repo) not in _git(wt, "config", "--list") + (wt / ".git" / "HEAD").read_text()
         assert not list((wt / ".git").glob("objects/info/alternates"))
+        assert Path(_git(wt, "rev-parse", "--show-toplevel").strip()).resolve() == wt.resolve()
+        assert not (wt / ".git" / "commondir").exists() and not (wt / ".git" / "gitdir").exists()
         want = sorted([*runner.PLAIN_KEEP, *[dst for _, dst in runner.PLAIN_COPIES]])
         assert sorted(_git(wt, "ls-files").split()) == want, _git(wt, "ls-files")
         on_disk = sorted(f.relative_to(wt).as_posix() for f in wt.rglob("*")
