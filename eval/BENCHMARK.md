@@ -647,9 +647,12 @@ of a side.
 - The pass of the scorer, and the same pass without the format condition. Both use the claim matchers.
 - The cost: tokens, seconds and API-equivalent cost as medians, and the sum of denials. The seconds are
   the clock of the runner around the session (`wall_seconds_runner` in the sidecar), not the clock of the
-  harness (`duration_ms`). The harness clock under-measures a session that works through background agents:
-  the smoke run of the plain side shows 73 s there and 213 s on the clock of the runner. The clock of the
-  runner counts a sleep of the computer, so the operator keeps the computer awake during a batch.
+  harness (`duration_ms`). The harness clock under-measures some sessions: the bench-v2 section above
+  counts 24 of 90 runs, and the sidecar `eval/runs/bench-v2/claude-fable-5/d1-zero-stock-product-page-r3.meta.json`
+  shows 10 s on the harness clock and 1547 s on the clock of the runner. A first smoke run of the plain
+  side, which worked through background agents, showed 73 s and 213 s; it was run again after a change of
+  the prompt and is not in the repository. The clock of the runner counts a sleep of the computer, so the
+  operator keeps the computer awake during a batch.
 
 The claim matchers of the fixtures (`must_claim`) were calibrated on journals of the konan side. So
 the first number uses none of them, and each run that the scorer fails, on either side, gets a row in

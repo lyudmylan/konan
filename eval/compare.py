@@ -28,10 +28,10 @@ The numbers are counts, never rates: a small round supports no percentage.
   carry that calibration; they stand beside the first number, not in its place.
 - "Format ok" measures the journal format (the schema and the references), not the investigation.
 - The time is the clock of the runner around the session (`wall_seconds_runner`), not the clock of
-  the harness (`duration_ms`). The harness clock stops with the turns of the main session and
-  under-measures a session that works through background agents: a smoke run of the plain side
-  showed 73 s there and 213 s on the clock of the runner. A comparison on the harness clock would
-  favour the side that uses such agents more.
+  the harness (`duration_ms`). The harness clock under-measures some sessions, for example one that
+  works through background agents: the sidecar of bench-v2, claude-fable-5,
+  d1-zero-stock-product-page, rep 3, shows 10 s there and 1547 s on the clock of the runner. A
+  comparison on the harness clock would favour the side whose sessions it under-measures more.
 """
 import argparse
 import json

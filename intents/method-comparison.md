@@ -51,8 +51,8 @@ konan run, and one table compares the two sides.
   matchers were calibrated on konan journals, so the pass of the scorer stands beside the first number and
   not in its place. The format is measured apart.
 - Decision: the time of the table is the clock of the runner around the session. The clock of the harness
-  under-measures a session that works through background agents: the first smoke run of the plain side
-  showed 73 s there and 213 s on the clock of the runner.
+  under-measures some sessions: the bench-v2 section of the protocol document counts 24 of 90 runs, and one
+  committed sidecar of that round shows 10 s there and 1547 s on the clock of the runner.
 - `eval/bench.py`: more fields in each row, for the table of the comparison. Its own table gets no new
   column.
 - `eval/BENCHMARK.md`: the protocol of the comparison, written before the first run: the question, the two
@@ -104,8 +104,9 @@ Each check proves one sentence of the goal or of the scope.
    and it lists a run with no score. The table of `eval/bench.py` gets no new column.
    test: `eval/tests.py`, `test_compare_table_counts_each_side`
 6. The protocol of the comparison is in the protocol document: the two run ids of the first step, the
-   false-fail table as the control of the matchers, and both directions of the limits.
-   command: `s=$(awk '/^## Method comparison/{f=1;next} f&&/^## /{f=0} f' eval/BENCHMARK.md); echo "$s" | grep -q 'method-1-konan' && echo "$s" | grep -q 'method-1-plain' && echo "$s" | grep -q 'false-fail' && echo "$s" | grep -q 'favours the plain side' && echo "$s" | grep -q 'favours the konan side'`
+   false-fail table as the control of the matchers, both directions of the limits, and the limit that the
+   rules files of the konan side point to files that its working copy does not hold.
+   command: `s=$(awk '/^## Method comparison/{f=1;next} f&&/^## /{f=0} f' eval/BENCHMARK.md); echo "$s" | grep -q 'method-1-konan' && echo "$s" | grep -q 'method-1-plain' && echo "$s" | grep -q 'false-fail' && echo "$s" | grep -q 'favours the plain side' && echo "$s" | grep -q 'favours the konan side' && echo "$s" | grep -q 'working copy does not hold'`
 7. Each of the two smoke directories holds two runs of its side that the scorer reads, with no file of the
    operator loaded: the generator accepts the pair, counts two runs and no run without a score on each side,
    and finds the same conditions on both sides. The pair holds the scenario that expects a root cause.
