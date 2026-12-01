@@ -67,14 +67,25 @@ def collect(run_dirs, fixtures, jv):
                               # it feeds quota_segments via metas/quota-stops.jsonl, never the table
                 sid, rep = meta.get("scenario"), meta.get("rep")
                 fx = fixtures.get(sid)
-                row = {"run": rd.name, "model": meta.get("model", model_dir.name), "scenario": sid,
+                expects_cause = bool(fx and fx["expected"].get("cause"))
+                expects_claims = bool(fx and fx["expected"].get("must_claim"))
+                row = {"run": rd.name, "side": meta.get("side", "konan"),
+                       "model": meta.get("model", model_dir.name), "scenario": sid,
                        "tier": tier_of(sid or ""), "rep": rep, "status": meta.get("status"),
                        "tokens": meta.get("tokens_total"), "duration_s": (meta.get("duration_ms") or 0) / 1000
                        if meta.get("duration_ms") is not None else None,
                        "cost_usd": meta.get("total_cost_usd"),
                        "denials": len(meta.get("permission_denials") or []),
                        "passed": False, "passed_class_agnostic": False, "rc_hit": None, "false_attr": 0, "citations_ok": False,
-                       "verdict_got": None, "verdict_expected": fx["expected"]["verdict"] if fx else None}
+                       "verdict_got": None, "verdict_expected": fx["expected"]["verdict"] if fx else None,
+                       # eval/compare.py (#146) reads the fields below; the table of this file does not.
+                       # `cause_ok` is None when the fixture expects no cause, and `claims_ok` is None
+                       # when it has no claim matcher. `ids_right` uses no matcher and no format rule:
+                       # the verdict, the cause id when one is expected, and no false attribution.
+                       "verdict_ok": False, "cause_ok": False if expects_cause else None,
+                       "claims_ok": False if expects_claims else None, "ids_right": False,
+                       "passed_format_apart": False, "runner_s": meta.get("wall_seconds_runner"),
+                       "harness_version": meta.get("harness_version"), "commit": meta.get("commit")}
                 journal = meta_path.with_name(meta_path.name.replace(".meta.json", ".md"))
                 if fx and meta.get("status") == "ok" and journal.exists():
                     try:
@@ -82,7 +93,14 @@ def collect(run_dirs, fixtures, jv):
                         r = score.score_pair(fx, core, jv)
                         class_agnostic = (r["verdict_ok"] and r["citations_ok"] and not r["claim_misses"]
                                           and not r["false_attributions"] and (r["rc_hit"] in (True, None)))
-                        row.update({"passed": r["passed"], "passed_class_agnostic": bool(class_agnostic),
+                        format_apart = (r["verdict_ok"] and r["rc_hit"] is not False
+                                        and r["class_ok"] is not False and not r["false_attributions"])
+                        cause_ok = (r["cause_got"] == r["cause_expected"]) if expects_cause else None
+                        row.update({"verdict_ok": r["verdict_ok"], "passed_format_apart": bool(format_apart),
+                                    "cause_ok": cause_ok, "claims_ok": r["rc_hit"],
+                                    "ids_right": bool(r["verdict_ok"] and cause_ok is not False
+                                                      and not r["false_attributions"]),
+                                    "passed": r["passed"], "passed_class_agnostic": bool(class_agnostic),
                                     "rc_hit": r["rc_hit"],
                                     "false_attr": len(r["false_attributions"]),
                                     "citations_ok": r["citations_ok"], "verdict_got": r["verdict_got"]})

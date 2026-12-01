@@ -184,7 +184,8 @@ uv run eval/score.py --pair eval/scenarios/<id>.yaml journals/<id>.md [--pair ..
 
 ```sh
 uv run eval/run.py --run-id 2026-08-19-bench --model claude-sonnet-5 --repeat 3 \
-  [--effort high] [--fixtures eval/scenarios/*.yaml] [--max-runs 5] [--timeout-min 30] [--dry-run]
+  [--effort high] [--side konan|plain] [--fixtures eval/scenarios/*.yaml] [--max-runs 5] \
+  [--timeout-min 30] [--dry-run]
 ```
 
 Per (fixture, repetition) the runner gives the fixture a clean lab when it says
@@ -213,6 +214,38 @@ with another level, or with none when the plan holds one, is refused; a `plan.js
 written before the field reads as `unset`. `harness_version` is the line that
 `claude --version` prints, in `plan.json` at registration and in each sidecar for its own
 invocation; the harness updates itself, so the version is recorded and not compared.
+
+**The two sides of a method comparison:** `--side` names the side of a run (#146; the protocol is
+in `eval/BENCHMARK.md`, "Method comparison"). `konan` is the investigation as above, in a working
+copy without the records of the development of this repository (`KONAN_DROP` in `eval/run.py`: the
+intents, the plans, the README, the tests, `eval/`), because they name the scenarios and the plain
+side cannot read them. `plain` is Claude Code without the method. Its working copy holds nine files and nothing else of the tree:
+the settings with the permissions and the boundary hook (`.claude/settings.json`,
+`hooks/boundary.py`), the probe and the two lab scripts of the runner (`scripts/probe.sh`,
+`scripts/lab.sh`, `scripts/scenario.sh`), the surface contract (`docs/lab.md`), the ignore file,
+and the report contract with its schema, byte for byte, as `docs/report-format.md` and
+`docs/journal.schema.json`. It holds no skill, no lens, no rules file and no document of the
+method. Its prompt is a fixed text with the complaint verbatim (`PLAIN_PROMPT` in `eval/run.py`).
+A run with a side, on either side, loads no file of the operator: the session reads the settings
+of the working copy only (`claude --setting-sources project`), and the environment turns the
+memory notes off (`CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`). So the personal instruction file, the
+personal skills and plugins, and the memory notes are out of the session. `plan.json` and each
+sidecar record `side`, `operator_files` (`excluded`, or `loaded` for a run without the
+option) and the commit of the repository. The side is part of the pre-registered plan: another side under the same run id is
+refused, and each side has its own run id.
+
+**The table of a comparison:** `uv run eval/compare.py --konan eval/runs/<id> --plain
+eval/runs/<id>` renders the two sides from their run directories: for each side, for each tier
+and for each scenario. Each number is a count. The first number, "Verdict and cause right", uses
+no matcher and no format rule: the verdict, the cause id when the fixture expects one, and no false
+attribution. "Claims hit", "Passed" and "Passed, format apart" use the claim matchers of the
+fixtures, which were calibrated on konan journals. "Format ok" measures the journal format. The seconds are the clock of the runner
+around the session (`wall_seconds_runner`): the clock of the harness under-measures a session that
+works through background agents. The generator refuses a run directory of
+the other side, and one that loaded the files of the operator. When the two sides ran under
+different conditions (the model, the effort level, the fixtures, the commit, the version of the
+harness), or a side is short of its plan, it states that at the head of the table. Its last section
+lists each run with no score and the reason.
 
 **Tokens, defined:** the runner stamps the journal's `usage.tokens: null` with the
 run's total tokens = input + output + cache-read + cache-creation across every model

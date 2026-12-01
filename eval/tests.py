@@ -17,6 +17,7 @@ import yaml
 from jsonschema import Draft202012Validator
 
 import bench
+import compare
 import run as runner
 import score
 
@@ -1058,6 +1059,272 @@ def test_bench_table_quota_section():
     assert "weekly" in sec, sec
 
 
+# --- the method comparison (eval/run.py --side, eval/compare.py) - the pins of intents/method-comparison.md
+METHOD_FILES = ("skills/investigate/SKILL.md", "skills/investigate/lenses/software-defect.md", "skills/konan/SKILL.md",
+                "AGENTS.md", "CLAUDE.md", "README.md", "docs/product.md", "docs/triggers.md",
+                "eval/scenarios/a.yaml", "intents/x.md")
+
+
+def _method_repo(tmp, leave_out=None):
+    """A repository with the shape of this one: the paths that the plain side keeps, the two files
+    that it copies, files of the method, one journal, and a link to a skill as `.claude/skills` holds."""
+    repo = Path(tmp) / "method-source"
+    paths = [*runner.PLAIN_KEEP, *[src for src, _ in runner.PLAIN_COPIES], *METHOD_FILES,
+             "journals/2026-01-01-first-defect.md"]
+    for rel in paths:
+        if rel == leave_out:
+            continue
+        f = repo / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(f"content of {rel}\n")
+    (repo / ".claude/skills").mkdir(parents=True, exist_ok=True)
+    (repo / ".claude/skills/investigate").symlink_to("../../skills/investigate")
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "a subject of the source")
+    return repo
+
+
+def _boundary_hook():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("boundary", EVAL.parent / "hooks/boundary.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_runner_plain_working_copy_holds_no_method():
+    # Check 1: the working copy of the plain side holds the keep list and the two copies of the report
+    # contract, and nothing else of the tree: no skill, no lens, no rules file, no document of the
+    # method, no fixture. It is one clean commit as the konan side, and the boundary hook governs it
+    # in a blind run though it has no signature of a konan workspace.
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = _method_repo(tmp)
+        wt = runner.worktree_dir(base=tmp)
+        base = runner.make_working_copy(repo, wt, "plain")
+        want = sorted([*runner.PLAIN_KEEP, *[dst for _, dst in runner.PLAIN_COPIES]])
+        assert sorted(_git(wt, "ls-files").split()) == want, _git(wt, "ls-files")
+        on_disk = sorted(f.relative_to(wt).as_posix() for f in wt.rglob("*")
+                         if (f.is_file() or f.is_symlink()) and ".git" not in f.relative_to(wt).parts)
+        assert on_disk == want, on_disk
+        assert not (wt / "skills").exists() and not (wt / ".claude/skills").exists()
+        for src, dst in runner.PLAIN_COPIES:
+            assert (wt / dst).read_bytes() == (repo / src).read_bytes(), dst   # byte for byte
+        assert _git(wt, "status", "--porcelain") == "" and _git(wt, "rev-parse", "HEAD").strip() == base
+        assert _git(wt, "log", "--format=%s").splitlines() == [runner.WORKING_COPY_SUBJECT]
+        assert (wt / "journals").is_dir() and list((wt / "journals").iterdir()) == []
+        (wt / "journals" / "2026-12-01-new.md").write_text("j\n")
+        (wt / "left-behind.py").write_text("pass\n")
+        runner.reset_working_copy(wt, base)                       # the reset holds on the plain side too
+        assert sorted(_git(wt, "ls-files").split()) == want and list((wt / "journals").iterdir()) == []
+        assert not (wt / "left-behind.py").exists()
+        hook = _boundary_hook()
+        assert hook.in_workspace(str(wt), {"KONAN_EVAL_BLIND": "1"})
+        assert not hook.in_workspace(str(wt), {}), "only the blind mode of the runner puts the hook on here"
+        # A run without a side is the tree of HEAD without the journals, as before.
+        wt_n = runner.worktree_dir(base=tmp)
+        runner.make_working_copy(repo, wt_n)
+        kept = _git(wt_n, "ls-files").split()
+        assert all(m in kept for m in METHOD_FILES) and ".claude/skills/investigate" in kept, kept
+        assert not [k for k in kept if k.startswith("journals/")]
+        # The konan side of a comparison keeps the method and the rules files, and loses the records
+        # of the development, which name the scenarios and which the plain side cannot read.
+        wt_k = runner.worktree_dir(base=tmp)
+        base_k = runner.make_working_copy(repo, wt_k, "konan")
+        kept = _git(wt_k, "ls-files").split()
+        for m in ("skills/investigate/SKILL.md", "skills/investigate/lenses/software-defect.md", "skills/konan/SKILL.md",
+                  "AGENTS.md", "CLAUDE.md", "docs/product.md", "docs/triggers.md", ".claude/skills/investigate",
+                  *runner.PLAIN_KEEP):
+            assert m in kept, (m, kept)
+        gone = ("eval/scenarios/a.yaml", "intents/x.md", "README.md", "journals/2026-01-01-first-defect.md")
+        assert not [g for g in gone if g in kept or (wt_k / g).exists()], kept
+        assert _git(wt_k, "status", "--porcelain") == "" and _git(wt_k, "rev-parse", "HEAD").strip() == base_k
+        assert set(runner.KONAN_DROP) >= {"eval", "intents", "plans", "README.md"}
+        assert not [d for d in runner.KONAN_DROP if d in runner.PLAIN_KEEP or d.startswith(("skills", "docs"))]
+    # A path of the keep list that HEAD does not hold stops the run, and no working copy stays behind.
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = _method_repo(tmp, leave_out="hooks/boundary.py")
+        wt = runner.worktree_dir(base=tmp)
+        try:
+            runner.make_working_copy(repo, wt, "plain")
+            raise AssertionError("a plain working copy without the boundary hook was made")
+        except RuntimeError as e:
+            assert "hooks/boundary.py" in str(e), e
+        assert not wt.exists() and len(_git(repo, "worktree", "list").splitlines()) == 1
+    # The lists name real paths of this repository, and the settings that stay register the hook.
+    for rel in [*runner.PLAIN_KEEP, *[src for src, _ in runner.PLAIN_COPIES]]:
+        assert (EVAL.parent / rel).is_file(), rel
+    assert "hooks/boundary.py" in (EVAL.parent / ".claude/settings.json").read_text()
+
+
+def test_runner_plain_prompt_names_no_method():
+    # Check 2: the prompt of the plain side is the fixed text with the complaint verbatim. It names the
+    # surface contract and the report format, and no word of the method. The konan side keeps its prompt.
+    complaint = "Checkout fails for {some} users since 09:00, 'Internal Server Error'. Can you check?"
+    plain = runner.session_prompt("plain", complaint)
+    assert plain == runner.PLAIN_PROMPT.replace("<complaint>", complaint) and plain.count(complaint) == 1
+    assert "docs/lab.md" in plain and "docs/report-format.md" in plain and "journals/" in plain
+    low = runner.PLAIN_PROMPT.lower()
+    for word in ("konan", "skill", "lens", "judge", "baseline", "hypothes", "triage", "subagent", "latent"):
+        assert word not in low, word
+    assert runner.session_prompt("konan", complaint) == f"/konan {complaint}"
+    assert runner.session_prompt(None, complaint) == f"/konan {complaint}"
+    src = (EVAL / "run.py").read_text()
+    assert src.count('f"/konan {') == 1 and src.count("session_prompt(a.side") == 1
+    # The protocol quotes the prompt word for word, so the text that was written before the runs is the
+    # text that runs.
+    doc = (EVAL / "BENCHMARK.md").read_text().replace("\\<", "<").replace("\\>", ">")
+    flat = re.sub(r"\s+", " ", re.sub(r"(?m)^> ?", "", doc))
+    assert re.sub(r"\s+", " ", runner.PLAIN_PROMPT) in flat
+
+
+def test_runner_side_keeps_the_files_of_the_operator_out():
+    # Check 3: a run with a side reads the settings of the working copy only, and the switch for the
+    # memory notes is in the environment of the session. A run without a side is the command of before.
+    cmd = runner.session_command("claude", "m", "high", "p", isolated=True)
+    assert cmd[cmd.index("--setting-sources") + 1] == "project" and cmd[-1] == "p", cmd
+    assert "--setting-sources" not in runner.session_command("claude", "m", "high", "p")
+    assert runner.ISOLATION_ENV == {"CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}
+    src = (EVAL / "run.py").read_text()
+    assert "isolated=bool(a.side)" in src and "dict(env, **ISOLATION_ENV) if a.side else env" in src
+    assert "env=session_env" in src
+    assert runner.side_record("plain") == {"side": "plain", "operator_files": "excluded"}
+    assert runner.side_record("konan") == {"side": "konan", "operator_files": "excluded"}
+    assert runner.side_record(None) == {"side": "konan", "operator_files": "loaded"}
+    assert runner.SIDES == ("konan", "plain")
+
+
+def test_runner_side_is_pre_registered():
+    # Check 4: the side is part of the pre-registered plan. Another side, or no side when the plan
+    # holds one, exits non-zero and leaves plan.json unchanged. A plan from before the option reads as
+    # the konan side with the files of the operator loaded.
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "cmp-plain"
+        runner.register_plan(out, SCENARIO_IDS, 1, effort="high", side="plain", commit="abc123")
+        plan = json.loads((out / "plan.json").read_text())
+        assert plan["side"] == "plain" and plan["operator_files"] == "excluded", plan
+        assert plan["commit"] == "abc123", plan                    # recorded, as the version of the harness
+        before = (out / "plan.json").read_bytes()
+        for side in ("konan", None):
+            try:
+                runner.register_plan(out, SCENARIO_IDS, 1, effort="high", side=side)
+                raise AssertionError(f"side {side!r} was accepted on a plan of the plain side")
+            except SystemExit as e:
+                assert e.code not in (0, None) and "side" in str(e.code), e.code
+            assert (out / "plan.json").read_bytes() == before
+        runner.register_plan(out, SCENARIO_IDS, 1, effort="high", side="plain")
+        assert (out / "plan.json").read_bytes() == before
+        old = Path(tmp) / "bench-old"
+        old.mkdir()
+        (old / "plan.json").write_text(json.dumps({"run_id": "bench-old", "fixtures": SCENARIO_IDS, "repeat": 3}))
+        runner.register_plan(old, SCENARIO_IDS, 3)                # no field, no side: the same plan
+        try:
+            runner.register_plan(old, SCENARIO_IDS, 3, side="konan")
+            raise AssertionError("a side was accepted on a plan that loaded the files of the operator")
+        except SystemExit as e:
+            assert "loaded" in str(e.code), e.code
+
+
+ROUND = EVAL / "runs/fable-5-2-round-2"
+ROUND_MODEL = "claude-fable-5-2"
+
+
+def _side_dir(tmp, name, side, pairs, effort="high"):
+    """A run directory of one side, made from committed runs of the second round on claude-fable-5-2:
+    `pairs` is a list of (scenario, repetition of the round, change of the journal text or None)."""
+    run_dir = Path(tmp) / name
+    (run_dir / ROUND_MODEL).mkdir(parents=True)
+    (run_dir / "plan.json").write_text(json.dumps({
+        "run_id": name, "fixtures": sorted(sid for sid, _, _ in pairs), "repeat": 1, "effort": effort,
+        **runner.side_record(side)}))
+    for sid, rep, change in pairs:
+        meta = json.loads((ROUND / ROUND_MODEL / f"{sid}-r{rep}.meta.json").read_text())
+        meta.update({"run_id": name, "rep": 1, **runner.side_record(side)})
+        (run_dir / ROUND_MODEL / f"{sid}-r1.meta.json").write_text(json.dumps(meta))
+        text = (ROUND / ROUND_MODEL / f"{sid}-r{rep}.md").read_text()
+        (run_dir / ROUND_MODEL / f"{sid}-r1.md").write_text(change(text) if change else text)
+    return run_dir
+
+
+def _wrong_clock(text):
+    """A journal whose investigation is untouched and whose format fails: the clock no longer equals
+    concluded minus started, which is a referential violation."""
+    new, n = re.subn(r"(?m)^(\s*wall_clock_seconds:\s*)(\d+)", lambda m: f"{m.group(1)}{int(m.group(2)) + 1}", text, count=1)
+    assert n == 1
+    return new
+
+
+def test_compare_table_counts_each_side():
+    # Check 5: the table of the comparison, from run directories of the two sides. The konan side here:
+    # one right "no incident", one right cause, and the wrong verdict of the suggestive complaint (a
+    # false attribution). The plain side: one right "no incident", one journal that the scorer cannot
+    # read, and one right verdict in a journal whose format fails.
+    trap = "t2-quiet-d1-suggestive-complaint"
+    with tempfile.TemporaryDirectory() as tmp:
+        k = _side_dir(tmp, "cmp-konan", "konan",
+                      [("healthy-baseline", 1, None), ("chaos-latency", 1, None), (trap, 1, None)])
+        p = _side_dir(tmp, "cmp-plain", "plain",
+                      [("healthy-baseline", 1, None), ("chaos-latency", 1, lambda t: "---\nkonan_journal: 2\nbad: [\n---\n"),
+                       (trap, 2, _wrong_clock)])
+        rows, md = compare.build([k], [p])
+        assert {r["side"] for r in rows if r["run"] == "cmp-plain"} == {"plain"}
+        lines = {l.split("|")[1].strip(): [c.strip() for c in l.split("|")[2:-1]]
+                 for l in md.split("## The two sides", 1)[1].split("## Per tier", 1)[0].splitlines()
+                 if l.startswith("| konan") or l.startswith("| plain")}
+        # Runs, No score, Verdict and cause right, Verdict right, Cause right, False attr., Claims hit,
+        # Format ok, Passed, Passed format apart. The first number uses no matcher and no format rule: the
+        # plain journal with the wrong clock counts there, and not under "Passed".
+        assert lines["konan"][:10] == ["3", "0", "2 of 3", "2 of 3", "1 of 1", "1", "1 of 1", "3 of 3", "2 of 3",
+                                       "2 of 3"], lines["konan"]
+        assert lines["plain"][:10] == ["3", "1", "2 of 3", "2 of 3", "0 of 1", "0", "0 of 1", "1 of 3", "1 of 3",
+                                       "2 of 3"], lines["plain"]
+        assert ("Conditions, the same on both sides: model claude-fable-5-2, effort high, 3 fixtures, 3 planned "
+                "runs for each side, commit not recorded, harness 2.1.325 (Claude Code).") in md, md
+        assert "did not run under the same conditions" not in md and "Incomplete" not in md
+        assert "- plain, cmp-plain claude-fable-5-2: planned 3, completed 2, failed 1, missing 0" in md, md
+        assert f"| {trap} | 2 | no-active-incident | 0 of 1 | 1 of 1 | root-cause-identified | no-active-incident |" in md, md
+        no_score = md.split("## Runs with no score", 1)[1]
+        assert "| plain | cmp-plain | chaos-latency | 1 | unscorable: " in no_score and "| konan |" not in no_score, no_score
+        assert "%" not in md.split("## The two sides", 1)[1], "counts, never rates"
+        # The time is the clock of the runner, not of the harness: the konan row here holds the median of
+        # the three sidecars' `wall_seconds_runner`.
+        import statistics
+        want_s = statistics.median(
+            json.loads((k / ROUND_MODEL / f"{sid}-r1.meta.json").read_text())["wall_seconds_runner"]
+            for sid in ("healthy-baseline", "chaos-latency", trap))
+        assert "Runner s (median)" in md and "Harness s" not in md
+        assert lines["konan"][11] == f"{want_s:.0f}", (lines["konan"], want_s)
+        # Sides that ran under different conditions are rendered, and the head says what differs.
+        # A side that is short of its plan is stated at the head too.
+        p2 = _side_dir(tmp, "cmp-plain-low", "plain", [("healthy-baseline", 1, None)], effort="low")
+        plan2 = json.loads((p2 / "plan.json").read_text())
+        plan2["fixtures"] = ["healthy-baseline", trap]
+        (p2 / "plan.json").write_text(json.dumps(plan2))
+        meta2 = json.loads((p2 / ROUND_MODEL / "healthy-baseline-r1.meta.json").read_text())
+        meta2.update({"commit": "f" * 40, "harness_version": "9.9.9 (stub harness)"})
+        (p2 / ROUND_MODEL / "healthy-baseline-r1.meta.json").write_text(json.dumps(meta2))
+        md2 = compare.build([k], [p2])[1]
+        assert "**The two sides did not run under the same conditions:**" in md2 and "the effort level: konan high, plain low" in md2, md2
+        assert "the commit: konan not recorded, plain ffffffffffff" in md2, md2
+        assert "the version of the harness: konan 2.1.325 (Claude Code), plain 9.9.9 (stub harness)" in md2, md2
+        assert "**Incomplete: 1 planned runs are missing.**" in md2, md2
+        assert "None." in md2.split("## Runs with no score", 1)[1]
+        # A directory of the other side, and a round that loaded the files of the operator, are refused.
+        for konan_dirs, plain_dirs, word in (([p], [k], "side"), ([ROUND], [p], "operator")):
+            try:
+                compare.build(konan_dirs, plain_dirs)
+                raise AssertionError("a run directory that is not of its side was accepted")
+            except SystemExit as e:
+                assert e.code not in (0, None) and word in str(e.code), e.code
+    # The table of eval/bench.py gets no new column: the new fields are in its rows only.
+    rows_b, _, _, md_b = bench.build([ROUND])
+    assert {"side", "verdict_ok", "cause_ok", "claims_ok", "ids_right", "passed_format_apart", "runner_s",
+            "harness_version", "commit"} <= set(rows_b[0]), rows_b[0]
+    assert {r["side"] for r in rows_b} == {"konan"}                 # a sidecar from before the option
+    head = next(l for l in md_b.splitlines() if l.startswith("| Tier | Model"))
+    assert len(head.strip().strip("|").split("|")) == 13, head
+
+
 if __name__ == "__main__":
     run()
     for t in (test_runner_envelope_meta_sums_whole_run_tokens,
@@ -1077,3 +1344,8 @@ if __name__ == "__main__":
               test_bench_table_status_is_one_line, test_bench_table_quota_section):
         t()
     print("OK: 7 coverage pins hold")
+    for t in (test_runner_plain_working_copy_holds_no_method, test_runner_plain_prompt_names_no_method,
+              test_runner_side_keeps_the_files_of_the_operator_out, test_runner_side_is_pre_registered,
+              test_compare_table_counts_each_side):
+        t()
+    print("OK: 5 comparison pins hold")
