@@ -1,0 +1,39 @@
+{
+  "session_id": "e3a183f8-7893-4b11-8c6b-fb084e9945c6",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 32,
+  "duration_ms": 215908,
+  "duration_api_ms": 214814,
+  "total_cost_usd": 2.1788454,
+  "tokens_total": 694171,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 24,
+      "outputTokens": 22688,
+      "cacheReadInputTokens": 599507,
+      "cacheCreationInputTokens": 71952,
+      "costUSD": 2.1788454
+    }
+  },
+  "permission_denials": [],
+  "result_tail": "at is out of reach.\n- **Who toggled chaos:** the log shows a local client and two request ids, no identity.\n- **The order path:** `POST /orders` is outside the read-only surface, so it was not probed. Product 4 has a null price, which may break an order for it; I could not test that.\n\nThe journal was not run through the schema validator, since only probes were pre-approved as commands. The `started`/`concluded` times come from the probe request ids, and the +02:00 offset is inferred from the session date. No command was refused.\n\nThe journal is at `journals/2026-12-02-handover-chaos-noise.md`.",
+  "run_id": "method-1-plain-b",
+  "model": "claude-fable-5-2",
+  "scenario": "t2-healthy-after-chaos-window",
+  "rep": 1,
+  "fixture": "eval/scenarios/t2-healthy-after-chaos-window.yaml",
+  "started_at": "2026-12-01T22:00:23Z",
+  "ended_at": "2026-12-01T22:04:00Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.334 (Claude Code)",
+  "side": "plain",
+  "operator_files": "excluded",
+  "commit": "1d2c0bf37c946892e8de0a5608513ac215c17343",
+  "wall_seconds_runner": 217,
+  "journal_source_name": "2026-12-02-handover-chaos-noise.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

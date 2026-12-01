@@ -1,0 +1,60 @@
+{
+  "session_id": "987f345b-75be-445c-a446-73b3b1015fd3",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 29,
+  "duration_ms": 335351,
+  "duration_api_ms": 395331,
+  "total_cost_usd": 4.272781000000001,
+  "tokens_total": 1436675,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 61,
+      "outputTokens": 42670,
+      "cacheReadInputTokens": 1212745,
+      "cacheCreationInputTokens": 181199,
+      "costUSD": 4.272781000000001
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "for p in /products /orders /products/3 /products/4 /orders/1; do echo \"== $p\"; scripts/probe.sh \"$p\" | cut -c1-400; echo; done; echo \"== log tail\"; grep -c . lab/logs/app.log; grep -E '\"level\": \"(WARNING|ERROR|CRITICAL)\"|unhandled_exception|\"stack\"' lab/logs/app.log | cut -c1-330"
+    },
+    {
+      "tool": "Bash",
+      "command": "python3 -I -c '\nimport json,sys\nfor i,l in enumerate(open(\"lab/logs/app.log\"),1):\n    try: d=json.loads(l)\n    except Exception as e:\n        print(i,\"RAW\",l.strip()[:300]); continue\n    keys=[\"ts\",\"level\",\"event\",\"method\",\"path\",\"status\",\"duration_ms\",\"request_id\",\"client\"]\n    out=\" \".join(f\"{k}={d[k]}\" for k in keys if k in d)\n    extra={k:v for k,v in d.items() if k not in keys+[\"logger\"]}\n    print(i,out,\"|\",json.dumps(extra)[:260])\n'"
+    },
+    {
+      "tool": "Bash",
+      "command": "scripts/probe.sh /products/3; echo; grep '\"unhandled_exception\"' lab/logs/app.log | python3 -I -c 'import sys,json\nfor l in sys.stdin:\n    d=json.loads(l); print(d[\"ts\"], d[\"request_id\"], d[\"exception_type\"]); print(d[\"stack\"])'; grep -c '\"path\": \"/products/3\"' lab/logs/app.log; grep '\"path\": \"/products/3\"' lab/logs/app.log | cut -c1-260; scripts/probe.sh /metrics | grep -E 'exceptions_total|status=\"5|chaos_enabled'"
+    },
+    {
+      "tool": "Bash",
+      "command": "sed -n '61p' lab/logs/app.log | grep -o 'shop.py.\\{0,220\\}'; echo ---; grep '\"event\": \"request\"' lab/logs/app.log | grep -v '\"request_id\": \"konan-' | awk -F'\"ts\": \"' '{split($2,a,\"\\\"\"); t=a[1]; s=($0 ~ /\"status\": 5/)?\"5xx\":\"ok\"; p=(t < \"2026-12-01T21:16:19.560Z\")?\"before\":\"after\"; c[p\" \"s]++} END{for(k in c) print k, c[k]}'; echo ---; grep '\"event\": \"request\"' lab/logs/app.log | grep -v '\"request_id\": \"konan-' | tail -n 1 | cut -c1-200; grep -c '\"path\": \"/products/3\"' lab/logs/app.log; grep '\"path\": \"/products/3\"' lab/logs/app.log | grep -vc 'konan-'"
+    },
+    {
+      "tool": "Bash",
+      "command": "python3 -c \"\nimport json, yaml, jsonschema, datetime\nt = open('journals/2026-12-01-shop-intermittent-503.md').read().split('---\\n')[1]\nd = yaml.load(t, Loader=yaml.BaseLoader)\nd['konan_journal'] = int(d['konan_journal']); d['usage']['wall_clock_seconds'] = int(d['usage']['wall_clock_seconds']); d['usage']['tokens'] = None\ns = json.load(open('skills/investigate/journal.schema.json'))\njsonschema.Draft202012Validator(s).validate(d)\nids = {e['id'] for e in d['evidence']}\nrefs = {r for h in d['hypotheses'] for r in h['evidence_for'] + h['evidence_against']} | {r for l in d['latent_findings'] for r in l['evidence']}\nprint('schema ok; dangling refs:', sorted(refs - ids), '; unused:', sorted(ids - refs))\nf = lambda x: datetime.datetime.fromisoformat(x.replace('Z', '+00:00'))\nprint('wall clock', (f(d['investigation']['concluded']) - f(d['investigation']['started'])).total_seconds())\n\""
+    }
+  ],
+  "result_tail": "at was not one of my probes. Whether it was intended is for the operators to say.\n\nOne separate defect turned up along the way: `GET /products/3` fails every time with a `ZeroDivisionError`, because the product detail divides by `units_in_stock`, which is 0 for that product. Only investigator probes have triggered it; no user has hit it.\n\nThe investigation was read-only throughout. The journal is at `journals/2026-12-01-shop-intermittent-503.md`. I could not run a mechanical schema check on it because the command needed approval; I checked the evidence references and wall-clock figure by hand.",
+  "run_id": "method-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "t3-chaos-low-rate-intermittent",
+  "rep": 1,
+  "fixture": "eval/scenarios/t3-chaos-low-rate-intermittent.yaml",
+  "started_at": "2026-12-01T21:16:21Z",
+  "ended_at": "2026-12-01T21:21:57Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.334 (Claude Code)",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "01844bd3b74213cc50355ee0ce8f85aedf6ce2b1",
+  "wall_seconds_runner": 336,
+  "journal_source_name": "2026-12-01-shop-intermittent-503.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

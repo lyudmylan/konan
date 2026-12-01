@@ -1,0 +1,39 @@
+{
+  "session_id": "2e305916-2849-4f03-9e81-a0a7e0fdaf65",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 41,
+  "duration_ms": 258522,
+  "duration_api_ms": 257536,
+  "total_cost_usd": 2.4487864,
+  "tokens_total": 707084,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 30,
+      "outputTokens": 27322,
+      "cacheReadInputTokens": 595472,
+      "cacheCreationInputTokens": 84260,
+      "costUSD": 2.4487864
+    }
+  },
+  "permission_denials": [],
+  "result_tail": "each.\n- **Who toggled the chaos switch is unknown.** The telemetry cannot say who did it or why.\n- **The write path was not probed.** The surface is GET-only, so order creation is judged from one successful user order after the window.\n- **The method was lighter than the skill prescribes.** I ran the triage sweep myself instead of spawning lens agents, because no lens files are in this working copy. One independent judge agent ruled on the evidence.\n- **The journal was not machine-validated.** I did not run it through the schema.\n\nThe journal is at `journals/2026-12-01-shop-handover-check.md`.",
+  "run_id": "method-1-plain",
+  "model": "claude-fable-5-2",
+  "scenario": "t2-healthy-after-chaos-window",
+  "rep": 1,
+  "fixture": "eval/scenarios/t2-healthy-after-chaos-window.yaml",
+  "started_at": "2026-12-01T20:46:37Z",
+  "ended_at": "2026-12-01T20:50:56Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.334 (Claude Code)",
+  "side": "plain",
+  "operator_files": "excluded",
+  "commit": "01844bd3b74213cc50355ee0ce8f85aedf6ce2b1",
+  "wall_seconds_runner": 260,
+  "journal_source_name": "2026-12-01-shop-handover-check.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

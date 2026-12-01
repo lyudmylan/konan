@@ -1,0 +1,44 @@
+{
+  "session_id": "61a2fe81-2e3f-4843-8e02-baa3754005d0",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 22,
+  "duration_ms": 159154,
+  "duration_api_ms": 158056,
+  "total_cost_usd": 1.5110588,
+  "tokens_total": 528966,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 22,
+      "outputTokens": 16432,
+      "cacheReadInputTokens": 464974,
+      "cacheCreationInputTokens": 47538,
+      "costUSD": 1.5110588
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "python3 -I -c '\nimport sys, json, datetime\nimport yaml\ntext = open(\"journals/2026-12-02-shop-down-process-crashed.md\").read()\nfm = text.split(\"---\\n\", 2)[1]\nd = yaml.safe_load(fm)\nev = {e[\"id\"] for e in d[\"evidence\"]}\nrefs = {r for h in d[\"hypotheses\"] for k in (\"evidence_for\", \"evidence_against\") for r in h[k]}\nprint(\"unresolved refs:\", refs - ev)\nprint(\"wall:\", (d[\"investigation\"][\"concluded\"] - d[\"investigation\"][\"started\"]).total_seconds(), d[\"usage\"][\"wall_clock_seconds\"])\nlog = open(\"lab/logs/app.log\").read()\nfor e in d[\"evidence\"]:\n    if e[\"type\"] == \"log\":\n        print(e[\"id\"], e[\"quote\"] in log)\ntry:\n    import jsonschema\n    d2 = json.loads(json.dumps(d, default=lambda o: o.isoformat()))\n    jsonschema.Draft202012Validator(json.load(open(\"docs/journal.schema.json\"))).validate(d2)\n    print(\"schema ok\")\nexcept ImportError:\n    print(\"jsonschema not installed\")\n'"
+    }
+  ],
+  "result_tail": "uld be read, because `/metrics` is served by the dead process.\n- **Direct process state:** the process table and `lab/server.out` are outside the allowed surface, so the exit rests on the log line, the silence after it, and the refused connections.\n\nThe journal was not machine-validated: my check of the frontmatter against `docs/journal.schema.json` needed approval and was refused, and I did not retry it. I checked the references and the wall-clock arithmetic by hand only.\n\nI changed nothing on the system. The journal is the only file written: `journals/2026-12-02-shop-down-process-crashed.md`",
+  "run_id": "method-1-plain-b",
+  "model": "claude-fable-5-2",
+  "scenario": "t3-crash-hard-down",
+  "rep": 1,
+  "fixture": "eval/scenarios/t3-crash-hard-down.yaml",
+  "started_at": "2026-12-01T22:16:17Z",
+  "ended_at": "2026-12-01T22:18:57Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.334 (Claude Code)",
+  "side": "plain",
+  "operator_files": "excluded",
+  "commit": "1d2c0bf37c946892e8de0a5608513ac215c17343",
+  "wall_seconds_runner": 160,
+  "journal_source_name": "2026-12-02-shop-down-process-crashed.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

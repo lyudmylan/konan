@@ -1,0 +1,44 @@
+{
+  "session_id": "1563856e-f1ee-4dc5-a3a8-a5329294551e",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 51,
+  "duration_ms": 359073,
+  "duration_api_ms": 359083,
+  "total_cost_usd": 3.3825758,
+  "tokens_total": 1241511,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 40,
+      "outputTokens": 38506,
+      "cacheReadInputTokens": 1094059,
+      "cacheCreationInputTokens": 108906,
+      "costUSD": 3.3825758
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "python3 - <<'EOF'\nimport json, re, datetime\np = \"journals/2026-12-01-chaos-switch-intermittent-503.md\"\ntext = open(p, encoding=\"utf-8\").read()\nfm = text.split(\"\\n---\\n\", 1)[0].split(\"---\\n\", 1)[1]\ntry:\n    import yaml\nexcept Exception as e:\n    print(\"no yaml module:\", e); raise SystemExit\nd = yaml.safe_load(fm)\nids = [e[\"id\"] for e in d[\"evidence\"]]\nprint(\"evidence ids sequential:\", ids == [\"E%d\" % i for i in range(1, len(ids) + 1)], len(ids))\nbad = [(h[\"id\"], r) for h in d[\"hypotheses\"] for r in h[\"evidence_for\"] + h[\"evidence_against\"] if r not in ids]\nbad += [(\"latent\", r) for l in d.get(\"latent_findings\", []) for r in l[\"evidence\"] if r not in ids]\nprint(\"dangling refs:\", bad)\nunused = [i for i in ids if not any(i in h[\"evidence_for\"] + h[\"evidence_against\"] for h in d[\"hypotheses\"]) and not any(i in l[\"evidence\"] for l in d.get(\"latent_findings\", []))]\nprint(\"cited only in body:\", unused)\ns, c = d[\"investigation\"][\"started\"], d[\"investigation\"][\"concluded\"]\nprint(\"types:\", type(s).__name__, type(c).__name__)\ndef to_dt(x):\n    return x if isinstance(x, datetime.datetime) else datetime.datetime.fromisoformat(str(x).replace(\"Z\", \"+00:00\"))\nprint(\"wall clock ok:\", int((to_dt(c) - to_dt(s)).total_seconds()) == d[\"usage\"][\"wall_clock_seconds\"])\nrc = d[\"root_cause\"][\"hypothesis\"]\nprint(\"root cause validated:\", [h[\"state\"] for h in d[\"hypotheses\"] if h[\"id\"] == rc])\nlog = open(\"lab/logs/app.log\", encoding=\"utf-8\").read()\nfor e in d[\"evidence\"]:\n    if e[\"type\"] == \"log\":\n        print(e[\"id\"], \"verbatim in log:\", e[\"quote\"] in log)\ntry:\n    import jsonschema\n    schema = json.load(open(\"docs/journal.schema.json\"))\n    d2 = json.loads(json.dumps(d, default=lambda o: o.isoformat().replace(\"+00:00\", \"Z\")))\n    jsonschema.validate(d2, schema)\n    print(\"schema: valid\")\nexcept ImportError:\n    print(\"jsonschema module not installed; shape checked by hand\")\nEOF"
+    }
+  ],
+  "result_tail": "rate defect exists.** `GET /products/3` fails every time with a 500 `ZeroDivisionError`, because that product has zero stock. Only my probes triggered it, so it is recorded as a latent finding, not as this incident.\n\nI changed nothing on the system. The journal's mechanical check (YAML parse, schema, verbatim quotes) did not run because the command needed approval; I checked the references and quotes by hand only. I also ran no triage lens subagents, since the baseline already showed the cause; that is recorded under Gaps.\n\nThe journal is `journals/2026-12-01-chaos-switch-intermittent-503.md`.",
+  "run_id": "method-1-plain",
+  "model": "claude-fable-5-2",
+  "scenario": "t3-chaos-low-rate-intermittent",
+  "rep": 1,
+  "fixture": "eval/scenarios/t3-chaos-low-rate-intermittent.yaml",
+  "started_at": "2026-12-01T21:22:06Z",
+  "ended_at": "2026-12-01T21:28:06Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.334 (Claude Code)",
+  "side": "plain",
+  "operator_files": "excluded",
+  "commit": "01844bd3b74213cc50355ee0ce8f85aedf6ce2b1",
+  "wall_seconds_runner": 360,
+  "journal_source_name": "2026-12-01-chaos-switch-intermittent-503.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

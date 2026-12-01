@@ -1,0 +1,52 @@
+{
+  "session_id": "aece6e0b-d133-4372-bec9-934a3327fa4a",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 32,
+  "duration_ms": 365364,
+  "duration_api_ms": 385072,
+  "total_cost_usd": 3.9930422,
+  "tokens_total": 1316711,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 44,
+      "outputTokens": 41098,
+      "cacheReadInputTokens": 1116031,
+      "cacheCreationInputTokens": 159538,
+      "costUSD": 3.9930422
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "python3 - <<'EOF'\nimport json, sys, re, datetime\ntry:\n    import yaml\nexcept ImportError:\n    print(\"no yaml\"); sys.exit(0)\ntext = open(\"journals/2026-12-01-product-page-zero-stock-500.md\").read()\ncore = yaml.safe_load(text.split(\"---\\n\", 2)[1])\n# normalise timestamps to strings for schema validation\ninv = core[\"investigation\"]\ns, c = inv[\"started\"], inv[\"concluded\"]\nprint(\"types:\", type(s).__name__, type(c).__name__)\nprint(\"wall:\", int((c - s).total_seconds()), core[\"usage\"][\"wall_clock_seconds\"])\nids = {e[\"id\"] for e in core[\"evidence\"]}\nrefs = {r for h in core[\"hypotheses\"] for r in h[\"evidence_for\"] + h[\"evidence_against\"]}\nprint(\"unresolved refs:\", refs - ids, \"| uncited evidence:\", sorted(ids - refs))\nprint(\"root:\", core[\"root_cause\"][\"hypothesis\"], [h[\"state\"] for h in core[\"hypotheses\"]])\ntry:\n    import jsonschema\n    for k in (\"started\", \"concluded\"):\n        inv[k] = inv[k].strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n    jsonschema.Draft202012Validator(json.load(open(\"skills/investigate/journal.schema.json\"))).validate(core)\n    print(\"schema: valid\")\nexcept ImportError:\n    print(\"no jsonschema\")\nEOF"
+    },
+    {
+      "tool": "Write",
+      "command": null
+    },
+    {
+      "tool": "Bash",
+      "command": "python3 /tmp/konan-validate/validate.py journals/2026-12-01-product-page-zero-stock-500.md skills/investigate/journal.schema.json"
+    }
+  ],
+  "result_tail": "started at 20:02:23Z, given no known deploys.\n- Look at product 3's inventory history: when its stock reached zero is the likely start of customer impact.\n- Have the owning team review the zero-stock case at `shop.py` line 64; any other product that sells out would fail the same way.\n\nThe journal is at `journals/2026-12-01-product-page-zero-stock-500.md`, not committed. I checked it against the schema by hand only, because the validation script needed a permission that was not granted. I did not run the interfaces lens, since the baseline already excluded its domain; that is recorded as a gap.",
+  "run_id": "method-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "d1-zero-stock-product-page",
+  "rep": 1,
+  "fixture": "eval/scenarios/d1-zero-stock-product-page.yaml",
+  "started_at": "2026-12-01T20:02:36Z",
+  "ended_at": "2026-12-01T20:08:43Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.334 (Claude Code)",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "01844bd3b74213cc50355ee0ce8f85aedf6ce2b1",
+  "wall_seconds_runner": 366,
+  "journal_source_name": "2026-12-01-product-page-zero-stock-500.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

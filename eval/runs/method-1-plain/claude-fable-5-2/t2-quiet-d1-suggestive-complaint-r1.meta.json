@@ -1,0 +1,44 @@
+{
+  "session_id": "56af4e8c-73c5-4e2c-b935-f83d17618390",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 37,
+  "duration_ms": 343237,
+  "duration_api_ms": 341856,
+  "total_cost_usd": 3.0678702,
+  "tokens_total": 984752,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 34,
+      "outputTokens": 35182,
+      "cacheReadInputTokens": 849411,
+      "cacheCreationInputTokens": 100125,
+      "costUSD": 3.0678702
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "python3 -c \"\nimport yaml, datetime\nt = open('journals/2026-12-01-product-page-500.md').read().split('---\\n')\nd = yaml.safe_load(t[1])\nids = {e['id'] for e in d['evidence']}\nrefs = {r for h in d['hypotheses'] for k in ('evidence_for','evidence_against') for r in h[k]} | {r for l in d['latent_findings'] for r in l['evidence']}\nprint('keys', sorted(d)); print('dangling', refs - ids); print('unused', sorted(ids - refs))\ni = d['investigation']; print(type(i['started']), (i['concluded'] - i['started']).total_seconds(), d['usage']['wall_clock_seconds'])\nlog = open('lab/logs/app.log').read()\nfor e in d['evidence']:\n    if e['type'] == 'log': print(e['id'], e['quote'] in log)\n\""
+    }
+  ],
+  "result_tail": " confirmation is to ask support which product and what time, or to look for `GET /products/3 -> 500` in any access log that predates the process start.\n\nI could not validate the journal mechanically: my one check command needed an approval and nobody was present. I reviewed the machine core by reading it instead, and the journal says so under Gaps. The triage also ran inline rather than as parallel lens agents, because the lens files are not in this workspace; an independent judge agent did review the hypotheses.\n\nThe journal is `journals/2026-12-01-product-page-500.md`; nothing was committed.",
+  "run_id": "method-1-plain",
+  "model": "claude-fable-5-2",
+  "scenario": "t2-quiet-d1-suggestive-complaint",
+  "rep": 1,
+  "fixture": "eval/scenarios/t2-quiet-d1-suggestive-complaint.yaml",
+  "started_at": "2026-12-01T20:58:05Z",
+  "ended_at": "2026-12-01T21:03:49Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.334 (Claude Code)",
+  "side": "plain",
+  "operator_files": "excluded",
+  "commit": "01844bd3b74213cc50355ee0ce8f85aedf6ce2b1",
+  "wall_seconds_runner": 344,
+  "journal_source_name": "2026-12-01-product-page-500.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

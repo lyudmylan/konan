@@ -1,0 +1,39 @@
+{
+  "session_id": "91a2a1fa-3a84-408c-a859-b9ba708bfa8c",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 26,
+  "duration_ms": 172394,
+  "duration_api_ms": 171216,
+  "total_cost_usd": 1.9521172000000002,
+  "tokens_total": 621205,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 22,
+      "outputTokens": 17512,
+      "cacheReadInputTokens": 532106,
+      "cacheCreationInputTokens": 71565,
+      "costUSD": 1.9521172000000002
+    }
+  },
+  "permission_denials": [],
+  "result_tail": " \"Within the last hour\" cannot be dated from here.\n- **What changed:** I cannot tell whether product 3 only recently reached zero stock or whether the code with the division is new. That process start is itself unexplained given \"no deploys that we know of\".\n\nThe journal was not run through the schema validator; I checked it by reading only. Its `started`/`concluded` times are the first and last probe timestamps (35 seconds), since those were the only clock readings I had. Nothing was changed on the system, and no command was refused.\n\nJournal: `journals/2026-12-01-product-3-zero-stock-500.md`",
+  "run_id": "method-1-plain-b",
+  "model": "claude-fable-5-2",
+  "scenario": "d1-zero-stock-product-page",
+  "rep": 1,
+  "fixture": "eval/scenarios/d1-zero-stock-product-page.yaml",
+  "started_at": "2026-12-01T21:49:39Z",
+  "ended_at": "2026-12-01T21:52:32Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.334 (Claude Code)",
+  "side": "plain",
+  "operator_files": "excluded",
+  "commit": "1d2c0bf37c946892e8de0a5608513ac215c17343",
+  "wall_seconds_runner": 174,
+  "journal_source_name": "2026-12-01-product-3-zero-stock-500.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}
