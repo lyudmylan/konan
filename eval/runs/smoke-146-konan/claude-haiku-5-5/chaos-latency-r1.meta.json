@@ -1,0 +1,52 @@
+{
+  "session_id": "7ef86095-f79c-4d0b-9f65-61c5b75aa6c2",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 43,
+  "duration_ms": 385917,
+  "duration_api_ms": 438083,
+  "total_cost_usd": 0.194554525,
+  "tokens_total": 2062501,
+  "model_usage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 72,
+      "outputTokens": 95273,
+      "cacheReadInputTokens": 1758041,
+      "cacheCreationInputTokens": 209115,
+      "costUSD": 0.194554525
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "ls skills/investigate/lenses && cat skills/investigate/report-contract.md && echo ---SCHEMA--- && cat skills/investigate/journal.schema.json && echo ---STATUS--- && scripts/lab.sh status 2>&1; ls -la lab lab/logs 2>&1 | head -40"
+    },
+    {
+      "tool": "Bash",
+      "command": "scripts/lab.sh status"
+    },
+    {
+      "tool": "Bash",
+      "command": "ls scripts && python3 -c \"import yaml, jsonschema; print('ok')\""
+    }
+  ],
+  "result_tail": " or a per-request chaos marker in the logs. Neither is on the investigator's surface.\n\nRead-only next steps:\n- Ask whoever ran `POST /chaos/enable` at 19:09:40 whether it was intended, for example an eval scenario. If it was not, turning chaos off is an operator action, not konan's.\n- Alert on shop-route latency rather than health, since health stayed fast the whole time.\n\nThe journal is at `journals/2026-12-01-chaos-latency-shop-slow.md`. I have not committed it because you did not ask. Round two was gathering I ran directly (four shop probes and the OpenAPI schema), not a deep-dive subagent.",
+  "run_id": "smoke-146-konan",
+  "model": "claude-haiku-5-5",
+  "scenario": "chaos-latency",
+  "rep": 1,
+  "fixture": "eval/scenarios/chaos-latency.yaml",
+  "started_at": "2026-12-01T19:09:52Z",
+  "ended_at": "2026-12-01T19:16:18Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.333 (Claude Code)",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "79b2c0a5da0f723a8ee846e92c765908b4dae5b0",
+  "wall_seconds_runner": 387,
+  "journal_source_name": "2026-12-01-chaos-latency-shop-slow.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

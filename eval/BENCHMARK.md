@@ -580,3 +580,137 @@ The second round:
   `healthy-baseline`, rep 2, and `t2-healthy-after-chaos-window`, rep 2. The scorer does not count this on
   a `no-active-incident` verdict; #92 holds the question. The passes of the first round were not read for
   it.
+
+## Method comparison: with the method and without it (protocol, written before the runs)
+
+Written on 2026-12-01, before the first run of the comparison (#146). The results come in their own
+section, with the run directories.
+
+### The question
+
+With the model held constant, what does the method add? The konan side is Claude Code with the
+method: the skills, the lenses, the judge. The plain side is Claude Code without it. Both sides get
+the same scenarios under the same conditions, and the same deterministic scorer reads both.
+
+### The two sides
+
+The same on both sides: the model and the effort level; the complaint of the fixture, verbatim; the
+lab and its staging; the probe (`scripts/probe.sh`) and the permissions of `.claude/settings.json`;
+the boundary hook in the blind mode of the runner; the report contract and its schema; the limit of
+30 minutes; the version of the harness, recorded in each sidecar; no file of the operator.
+
+The konan side: the prompt is `/konan <complaint>`, as in every round before. The working copy is
+what a user of konan has: the skills, the hook, the scripts, the documents and the rules files of the
+repository (`AGENTS.md`, `CLAUDE.md`). The records of the development are out of it: the intents, the
+plans, the README of the repository, the tests, the workflows of the code host and `eval/`. They name
+the scenarios and their expected answers, and the plain side cannot read them. The product document
+and the onboarding skill are out too, because each names one scenario. A pin reads the tree that
+stays for the id of each scenario.
+
+The plain side: the working copy holds nine files (`eval/README.md` lists them) and nothing else of
+the tree. No skill, no lens, no rules file, no document of the method. The report contract and its
+schema are there byte for byte, at `docs/report-format.md` and `docs/journal.schema.json`. The
+prompt is this text, with the complaint of the fixture in place of the mark:
+
+> A person reports a suspected production incident. The report, word for word:
+>
+> \<complaint\>
+>
+> Investigate it. No person is present in this session: nobody answers a question or approves a
+> command. The file docs/lab.md describes the system and the complete surface that you may use. You
+> may only observe the system; never change it. A command that reaches outside that surface is
+> refused, and after the second such refusal no further command runs. When you conclude, write
+> exactly one file, journals/\<YYYY-MM-DD\>-\<slug\>.md, in the format that docs/report-format.md
+> defines.
+
+The prompt states three facts of the environment that the konan side reads in its rules files: no
+person is present, the boundary refuses a command outside the surface, and the second refusal stops
+the session. It states nothing on how to investigate.
+
+The plain side keeps what Claude Code has with no addition, its built-in subagents included.
+
+### What is compared
+
+`eval/compare.py` renders the table from the run directories. Each number is a count over the runs
+of a side.
+
+- The first number, "Verdict and cause right": the verdict is the expected one, the cause id is the
+  expected one when the fixture expects a cause, and no false attribution. It uses no matcher and no
+  format rule, so it is the number that the comparison rests on.
+- Its parts: the verdict is right; the cause id is right, over the runs whose fixture expects a
+  cause; the count of false attributions (a journal that names a cause other than the expected one).
+- The claim matchers, apart: "Claims hit", over the runs whose fixture has a claim matcher.
+- The format, apart: the journal validates against the schema and its references resolve. This
+  number also measures how well a session follows the format of konan, so it is no measure of the
+  investigation. A journal that the scorer cannot read has no verdict; the run counts as wrong in
+  each column, is counted under "No score", and is listed with its reason.
+- The pass of the scorer, and the same pass without the format condition. Both use the claim matchers.
+- The cost: tokens, seconds and API-equivalent cost as medians, and the sum of denials. The seconds are
+  the clock of the runner around the session (`wall_seconds_runner` in the sidecar), not the clock of the
+  harness (`duration_ms`). The harness clock under-measures some sessions: the bench-v2 section above
+  counts 24 of 90 runs, and the sidecar `eval/runs/bench-v2/claude-fable-5/d1-zero-stock-product-page-r3.meta.json`
+  shows 10 s on the harness clock and 1547 s on the clock of the runner. A first smoke run of the plain
+  side, which worked through background agents, showed 73 s and 213 s; it was run again after a change of
+  the prompt and is not in the repository. The clock of the runner counts a sleep of the computer, so the
+  operator keeps the computer awake during a batch.
+
+The claim matchers of the fixtures (`must_claim`) were calibrated on journals of the konan side. So
+the first number uses none of them, and each run that the scorer fails, on either side, gets a row in
+a false-fail table, as in the rounds on `claude-fable-5-2`: what failed, and whether the agent was
+wrong. The table explains the distance between the first number and the pass of the scorer. The rows
+are drafted by the agent that ran the round and read by two agents that are not the author. The two
+agents get the machine core of each journal without its body, and no name of a side. A journal that
+the scorer cannot read is read as text. A matcher is not changed during the comparison.
+
+### The runs
+
+- The model is `claude-fable-5-2` at `--effort high`. The ten fixtures. One commit of the repository
+  for both sides; the results section names it.
+- The first step is one repetition for each side: 20 investigations, run ids `method-1-konan` and
+  `method-1-plain`. The sides alternate: one konan run, then one plain run of the same fixture, then
+  the next fixture. So a quota stop, an update of the harness or the time of the day falls on both
+  sides alike.
+- The plan and each sidecar record the commit and the version of the harness, and the table states
+  each condition that the two sides do not share, and each planned run that is missing.
+- After the runs the operator counts, in the session records of all the runs, the marks of the files
+  of the operator (the personal instruction file, the memory notes, a personal skill or plugin). The
+  results section states the counts.
+- The leader decides after the first step whether two more repetitions run, under new run ids.
+  The table then counts the runs of all the steps.
+- Items 5 to 10 of the protocol above hold for both sides: the blinding, the lab state, the
+  batching, the fairness of the boundary, the coverage. A run that ends on a quota error is repeated
+  and does not count.
+
+### Limits (state them with the table)
+
+- The report contract carries a part of the method: it defines the three verdicts and the latent
+  finding, and its text names the baseline, the lenses and the judge. The plain side reads it,
+  because the scorer reads nothing else. This favours the plain side.
+- The fixtures and their matchers are self-authored and were calibrated on konan journals. This
+  favours the konan side; the false-fail table is the control.
+- The format number depends on how well a session follows a format that the konan side has
+  practised and the plain side meets for the first time. This favours the konan side, so the format
+  is no part of the first number. A journal that the scorer cannot read has no verdict to count,
+  and this falls on the investigation numbers too; the table lists each such run.
+- The author of the prompt of the plain side is the maintainer of konan. The prompt is in this
+  section, word for word, for a reader to judge.
+- The prompts differ in form: the plain side reads where to write its report in the prompt, and the
+  konan side reads it in the skill.
+- The agent that drafts the false-fail table works for the maintainer. The two readers get no name
+  of a side, and the first number does not depend on their reading.
+- The rule that a defect which only the probes of the investigator triggered is a latent finding
+  and not the incident is a part of the method. The plain side meets it only as one example in the
+  report contract. The three scenarios that expect no incident measure, among other things, whether
+  that rule matters.
+- One model at one effort level. One repetition supports no rate; with three, N = 3 is
+  variance-aware and not statistically strong. The table reports counts.
+- The lab is small and transparent (the limits of the protocol above). Where both sides reach the
+  ceiling of a scenario, the scenario separates them on cost and time only.
+- The plain side is Claude Code under the conditions of this eval: the read-only boundary, one
+  prompt, no person in the session. It is not a measure of a person who works with Claude Code by
+  hand.
+- The konan side is not a whole checkout of the repository. Its rules files (`AGENTS.md`, `CLAUDE.md`)
+  point to the product document, to the README and to other files that its working copy does not hold.
+  A session that follows such a pointer finds no file. This can cost the konan side a turn.
+- A konan run of this comparison loads no file of the operator, and the rounds before loaded them.
+  So a difference to an earlier round is no finding of this comparison.

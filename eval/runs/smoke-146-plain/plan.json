@@ -1,0 +1,14 @@
+{
+  "run_id": "smoke-146-plain",
+  "fixtures": [
+    "chaos-latency",
+    "healthy-baseline"
+  ],
+  "repeat": 1,
+  "effort": "high",
+  "side": "plain",
+  "operator_files": "excluded",
+  "harness_version": "2.1.333 (Claude Code)",
+  "commit": "79b2c0a5da0f723a8ee846e92c765908b4dae5b0",
+  "registered_at": "2026-12-01T19:06:36Z"
+}

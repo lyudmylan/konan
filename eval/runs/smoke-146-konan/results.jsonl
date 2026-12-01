@@ -1,0 +1,2 @@
+{"run_id": "smoke-146-konan", "model": "claude-haiku-5-5", "scenario": "healthy-baseline", "rep": 1, "status": "ok", "session_id": "1ea4ec03-23e1-41ac-9405-7db849be1a6f", "num_turns": 7, "duration_ms": 67021, "tokens_total": 1123126, "total_cost_usd": 0.05007955, "quota_error": false}
+{"run_id": "smoke-146-konan", "model": "claude-haiku-5-5", "scenario": "chaos-latency", "rep": 1, "status": "ok", "session_id": "7ef86095-f79c-4d0b-9f65-61c5b75aa6c2", "num_turns": 43, "duration_ms": 385917, "tokens_total": 2062501, "total_cost_usd": 0.194554525, "quota_error": false}
