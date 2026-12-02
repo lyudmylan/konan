@@ -830,4 +830,7 @@ The limits of the protocol hold. In addition:
   first and its last probe. The comparison uses the clock of the runner.
 - The cost numbers compare the method as it is with no method. They do not say which part of the
   method costs the tokens.
-- No reading of the usage panel after the runs is recorded yet (`eval/runs/method-1-konan/usage-readings.md`).
+- The usage panel read 10% of the week and 19% of the Fable week on the morning after the runs
+  (`eval/runs/method-1-konan/usage-readings.md`). The week reset in the middle of the step, so the
+  reading holds 26 of the 30 runs and the orchestrating session: an upper bound of about 0.7 points of
+  the Fable week for each run, with no split by side.

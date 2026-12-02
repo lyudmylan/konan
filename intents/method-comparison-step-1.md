@@ -27,7 +27,8 @@ of konan, and the protocol document states the result and its limits.
   the step shows and what it does not; each point where the runs left the protocol; the count in the session
   records; the false-fail table; the limits of the step. The protocol section gets one sentence on the
   working copy of a side.
-- `eval/runs/method-1-konan/usage-readings.md`: the reading that the leader stated before the runs.
+- `eval/runs/method-1-konan/usage-readings.md`: the reading that the leader stated before the runs, and
+  the reading that the leader stated on the morning after.
 - Decision: the ten konan runs are not run again. They ran with the method, as they must, and the skills of
   the main checkout were the skills of their commit. Their working copy was a worktree, so a session could
   reach the onboarding skill and the history of the repository; the session records show that no session
