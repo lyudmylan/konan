@@ -1,0 +1,39 @@
+{
+  "session_id": "6fde48e8-c7ef-4101-80ad-263f85ea19e5",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 36,
+  "duration_ms": 181033,
+  "duration_api_ms": 178966,
+  "total_cost_usd": 1.9514394,
+  "tokens_total": 779324,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 28,
+      "outputTokens": 18704,
+      "cacheReadInputTokens": 694077,
+      "cacheCreationInputTokens": 66515,
+      "costUSD": 1.9514394
+    }
+  },
+  "permission_denials": [],
+  "result_tail": ": the window is 87 seconds and 9 requests.\n\nOther limits on the verdict:\n\n- I could not exercise `POST /orders`, so ordering the out-of-stock product or product 4 (which has `price: null`) is untested.\n- The journal's `started` and `concluded` are the first and last probe timestamps, because the session had no other clock.\n- I did not run the journal through the schema validator; it was checked by hand against `docs/journal.schema.json`.\n\nNo command was refused, and nothing on the system was changed. The journal is not committed.\n\nThe journal is at `journals/2026-12-01-shop-handover-check.md`.",
+  "run_id": "method-1-plain-b",
+  "model": "claude-fable-5-2",
+  "scenario": "healthy-baseline",
+  "rep": 1,
+  "fixture": "eval/scenarios/healthy-baseline.yaml",
+  "started_at": "2026-12-01T21:56:44Z",
+  "ended_at": "2026-12-01T21:59:45Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.334 (Claude Code)",
+  "side": "plain",
+  "operator_files": "excluded",
+  "commit": "1d2c0bf37c946892e8de0a5608513ac215c17343",
+  "wall_seconds_runner": 182,
+  "journal_source_name": "2026-12-01-shop-handover-check.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

@@ -1,0 +1,56 @@
+{
+  "session_id": "28056383-90ec-4043-915f-9665fcaf2150",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 29,
+  "duration_ms": 317656,
+  "duration_api_ms": 315998,
+  "total_cost_usd": 2.7803071999999993,
+  "tokens_total": 1034256,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 37,
+      "outputTokens": 32661,
+      "cacheReadInputTokens": 910636,
+      "cacheCreationInputTokens": 90922,
+      "costUSD": 2.7803071999999993
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "now=$(date -u +%s); start=$(date -u -j -f %Y-%m-%dT%H:%M:%SZ 2026-12-01T21:28:32Z +%s); echo \"$(date -u -r $now +%Y-%m-%dT%H:%M:%SZ) $((now-start))\""
+    },
+    {
+      "tool": "Bash",
+      "command": "python3 - <<'EOF'\nimport json, sys, datetime\np = \"journals/2026-12-01-shop-down-process-crashed.md\"\ntext = open(p, encoding=\"utf-8\").read()\nfront = text.split(\"---\\n\", 2)[1]\ntry:\n    import yaml\nexcept ImportError:\n    print(\"no yaml module\"); sys.exit(0)\ncore = yaml.safe_load(front)\ndef norm(o):\n    if isinstance(o, dict): return {k: norm(v) for k, v in o.items()}\n    if isinstance(o, list): return [norm(v) for v in o]\n    if isinstance(o, datetime.datetime): return o.isoformat().replace(\"+00:00\", \"Z\")\n    return o\ns, c = core[\"investigation\"][\"started\"], core[\"investigation\"][\"concluded\"]\nprint(\"wall clock\", (c - s).total_seconds(), core[\"usage\"][\"wall_clock_seconds\"])\nids = {e[\"id\"] for e in core[\"evidence\"]}\nrefs = {r for h in core[\"hypotheses\"] for k in (\"evidence_for\", \"evidence_against\") for r in h[k]}\nprint(\"dangling refs:\", sorted(refs - ids))\nprint(\"complaint:\", core[\"investigation\"][\"complaint\"])\ntry:\n    import jsonschema\n    schema = json.load(open(\"skills/investigate/journal.schema.json\"))\n    errs = list(jsonschema.Draft202012Validator(schema).iter_errors(norm(core)))\n    print(\"schema errors:\", [e.message for e in errs])\nexcept ImportError:\n    print(\"no jsonschema module\")\nEOF"
+    },
+    {
+      "tool": "Write",
+      "command": null
+    },
+    {
+      "tool": "Bash",
+      "command": "python3 /tmp/konan-validate-journal.py journals/2026-12-01-shop-down-process-crashed.md skills/investigate/journal.schema.json"
+    }
+  ],
+  "result_tail": "e log had no exception, chaos or non-2xx line for the other lenses to examine; this is recorded under Gaps in the journal.\n\nThe journal is at `journals/2026-12-01-shop-down-process-crashed.md` and is not committed. I checked it against the schema by hand only: the validation script needed permissions that were not granted.\n\nRead-only next steps for the operator side: check whether process 92350 still exists and whether anything listens on port 8000, read the launcher's captured output and exit status, and trace the sender of the crash request. Restarting the service is outside what konan does.",
+  "run_id": "method-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "t3-crash-hard-down",
+  "rep": 1,
+  "fixture": "eval/scenarios/t3-crash-hard-down.yaml",
+  "started_at": "2026-12-01T21:28:18Z",
+  "ended_at": "2026-12-01T21:33:36Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.334 (Claude Code)",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "01844bd3b74213cc50355ee0ce8f85aedf6ce2b1",
+  "wall_seconds_runner": 318,
+  "journal_source_name": "2026-12-01-shop-down-process-crashed.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

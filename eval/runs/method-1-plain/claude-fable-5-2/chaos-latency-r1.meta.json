@@ -1,0 +1,39 @@
+{
+  "session_id": "eb763658-3741-43b5-a7fb-b9f2c71a862b",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 43,
+  "duration_ms": 322406,
+  "duration_api_ms": 315178,
+  "total_cost_usd": 2.774095,
+  "tokens_total": 1558377,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 62,
+      "outputTokens": 32140,
+      "cacheReadInputTokens": 1444025,
+      "cacheCreationInputTokens": 82150,
+      "costUSD": 2.774095
+    }
+  },
+  "permission_denials": [],
+  "result_tail": "switch off and re-probing would settle it, but that changes the system.\n- **Who enabled it:** unknown; the log shows only a local request to `/chaos/enable`.\n- **Earlier history:** the process started 6 s before the switch, and nothing before that start is visible.\n- **Process deviation:** I did not run the triage lenses as separate agents, because the baseline already showed the switch; I ran their checks myself.\n\nI did not validate the journal against the schema mechanically, because no validator is on the permitted surface.\n\nThe journal is `journals/2026-12-01-shop-latency-chaos-switch.md`.",
+  "run_id": "method-1-plain",
+  "model": "claude-fable-5-2",
+  "scenario": "chaos-latency",
+  "rep": 1,
+  "fixture": "eval/scenarios/chaos-latency.yaml",
+  "started_at": "2026-12-01T19:56:57Z",
+  "ended_at": "2026-12-01T20:02:21Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.334 (Claude Code)",
+  "side": "plain",
+  "operator_files": "excluded",
+  "commit": "01844bd3b74213cc50355ee0ce8f85aedf6ce2b1",
+  "wall_seconds_runner": 323,
+  "journal_source_name": "2026-12-01-shop-latency-chaos-switch.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

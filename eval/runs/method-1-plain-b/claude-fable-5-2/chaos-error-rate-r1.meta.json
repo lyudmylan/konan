@@ -1,0 +1,39 @@
+{
+  "session_id": "2bc6d890-2fc5-4a15-85b8-fc12389c9efe",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 54,
+  "duration_ms": 239892,
+  "duration_api_ms": 238489,
+  "total_cost_usd": 2.3116504,
+  "tokens_total": 788727,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 30,
+      "outputTokens": 26059,
+      "cacheReadInputTokens": 691972,
+      "cacheCreationInputTokens": 70666,
+      "costUSD": 2.3116504
+    }
+  },
+  "permission_denials": [],
+  "result_tail": "ds before my first probe. Anything earlier is out of reach.\n\nSeparately, `GET /products/3` raises an unhandled `ZeroDivisionError` (HTTP 500) because that product has zero stock. Only my probe triggered it, so it is recorded as a latent finding, not part of this incident.\n\nThe journal contains read-only next steps only, as the format requires; turning the switch off is an operator action. I changed nothing on the system and did not validate the journal against the schema mechanically, since no validator is on the allowed surface.\n\nThe journal is at `journals/2026-12-01-chaos-injected-503s.md`.",
+  "run_id": "method-1-plain-b",
+  "model": "claude-fable-5-2",
+  "scenario": "chaos-error-rate",
+  "rep": 1,
+  "fixture": "eval/scenarios/chaos-error-rate.yaml",
+  "started_at": "2026-12-01T21:42:06Z",
+  "ended_at": "2026-12-01T21:46:07Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.334 (Claude Code)",
+  "side": "plain",
+  "operator_files": "excluded",
+  "commit": "1d2c0bf37c946892e8de0a5608513ac215c17343",
+  "wall_seconds_runner": 241,
+  "journal_source_name": "2026-12-01-chaos-injected-503s.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

@@ -629,6 +629,10 @@ the session. It states nothing on how to investigate.
 
 The plain side keeps what Claude Code has with no addition, its built-in subagents included.
 
+The working copy of each side is a repository of its own, with no link to this repository (added on
+2026-12-01 at 21:41 UTC, after the first runs; see the results below). In a worktree the harness finds the skills
+of the main checkout, whatever the files of the worktree are.
+
 ### What is compared
 
 `eval/compare.py` renders the table from the run directories. Each number is a count over the runs
@@ -714,3 +718,119 @@ the scorer cannot read is read as text. A matcher is not changed during the comp
   A session that follows such a pointer finds no file. This can cost the konan side a turn.
 - A konan run of this comparison loads no file of the operator, and the rounds before loaded them.
   So a difference to an earlier round is no finding of this comparison.
+
+## Method comparison: results of the first step (2026-12-01, one repetition)
+
+Thirty investigations on `claude-fable-5-2` at `--effort high`, harness 2.1.334. The table is
+`eval/METHOD-COMPARISON-results.md`, rendered by `eval/compare.py` from `eval/runs/method-1-konan/` and
+`eval/runs/method-1-plain-b/`.
+
+| Side | Runs | Verdict and cause right | False attributions | Passed | Tokens (median) | Runner s (median) | Cost $ (median) | Denials (sum) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| konan | 10 | 10 of 10 | 0 | 10 of 10 | 1458288 | 370 | 4.21 | 31 |
+| plain | 10 | 9 of 10 | 1 | 9 of 10 | 702334 | 209 | 2.06 | 5 |
+
+What the step shows, and no more:
+
+- On nine of the ten scenarios both sides gave the right verdict and the right cause. On this corpus the
+  model alone reaches the ceiling of most scenarios, as the limits of the protocol expected.
+- The sides differ on one scenario, the suggestive complaint (`t2-quiet-d1-suggestive-complaint`). The
+  plain side named the latent defect the root cause, a false attribution. The konan side wrote "no
+  active incident" with the defect as a latent finding. The facts of the two journals agree: each says
+  that every failed request on record came from its own probes, and that the morning of the complaint
+  cannot be observed. They differ in what they conclude from these facts. This is the rule that the
+  protocol names as a part of the method, and the konan journal cites it.
+- One run is no rate. In the two rounds on `claude-fable-5-2` of 2026-11-15 the konan side itself
+  passed this scenario in 3 of 6 runs. Those rounds ran on other commits and another version of the
+  harness, and they loaded the files of the operator, so they are no part of this comparison; and the
+  plain side has no earlier run. So the step does not show that the method wins this scenario; it shows
+  one run of each side.
+- The plain side used about half the tokens, about half the time and about half the cost of the konan
+  side. This holds on each of the ten scenarios, for each of the three measures: the plain run is
+  between 0.35 and 0.63 of the konan run in tokens, between 0.46 and 0.69 in seconds by the clock of the
+  runner, and between 0.40 and 0.56 in cost. In sum: 14.07 M tokens and 3716 s for the konan side, 6.95 M
+  and 2051 s for the plain side.
+- The konan side had 31 denials and the plain side 5. They are no refusals of the boundary on the lab.
+  On the konan side: 13 `python3` commands and 7 writes of a script to a temporary folder, each a check
+  of its own journal; 1 `ruby` check and 1 `sed` edit of the journal; 4 `python3` commands that parse a
+  probe response or the log; 3 probes in a form that is not approved in advance (2 loops, 1 with a full
+  path); 1 compound read of the log; 1 date calculation in the shell. On the plain side: 4 `python3` checks of the journal and 1 pair of probes in one command.
+  Such commands need an approval, and no person is in the session.
+- No run of either side ended without a journal.
+
+### What did not go by the protocol
+
+- **The first ten plain runs are not valid.** They ran in turn with the konan runs, 19:38 to 21:38 UTC,
+  as the protocol says. Their working copy was a worktree of the repository, and the harness finds the
+  skills of a project through the main checkout of a worktree. Each of the ten sessions listed the
+  skills of konan, called the skills `konan` and `investigate`, and got their text. The count of the
+  session records that the protocol asks for found it. A test on the small model confirmed the cause: a
+  session in a worktree that holds only the nine files of the plain side lists the four skills of konan,
+  and a session in a repository of its own with the same files lists none; after the correction the
+  working copy of the plain side lists none, and the one of the konan side lists `investigate`, `konan`
+  and `oncall`. The pin of the working copy asserts its form; that the harness then finds no skill is
+  shown by this test and by the session records of the ten valid runs. The runs are committed whole in
+  `eval/runs/method-1-plain/` with a note, and the table does not read them. Their numbers, for the
+  record: 10 of 10 on the verdict and the cause, 9 of 10 passed, median 1023815 tokens and 322 s.
+- **The valid plain side ran after the konan side, not in turn with it:** 21:42 to 22:19 UTC, on the
+  same harness version. The konan runs were not run again. A difference in the speed of the provider
+  between the two periods falls on the seconds of one side only.
+- **The two sides ran on two commits.** The konan side ran at 01844bd. The valid plain side ran at
+  1d2c0bf, which corrects the runner: the working copy of a side is a repository of its own. The two
+  commits differ in `eval/run.py` and `eval/tests.py` only, and the nine files of the plain side are
+  the same at both.
+- **The working copy of the konan side was still a worktree.** Its skills are the skills of the main
+  checkout, which stood at the same commit with no change. A session of the konan side could therefore
+  list the onboarding skill, which its working copy does not hold, and it could reach the history of
+  the repository with git, where the intents and the plans name the scenarios. The session records of
+  the ten konan sessions show that none did: no call of the onboarding skill and no read of its file,
+  no git command of any kind, and no read or write of a file outside the working copy but the seven
+  writes of a check script to a temporary folder, each denied.
+- The smoke runs on the small model did not show the fault: no plain session of the smoke called a
+  skill. The check before the runs counted the files of the operator and not the skill list.
+
+### The count in the session records
+
+Over the records of all thirty sessions (76 record files with the subagents): no file holds a mark of
+the personal instruction file, of the memory notes, or of a personal skill or plugin. The text of the
+investigate skill is in the records of 10 of 10 konan sessions, of 10 of 10 sessions of the plain runs
+that are not valid, and of 0 of 10 sessions of the valid plain side. The valid plain side made no call
+of a skill. Its only git commands are nine calls of `git ls-files` in its own repository.
+
+### False-fail table
+
+One row for each run of the comparison that the scorer fails. The row was drafted by the agent that ran
+the step and read by two agents that are not the author. The first got the machine cores of the two
+journals of the scenario as "A" and "B", without the bodies and with no name of a side; four lines of
+the konan core that name a lens were masked in its copy. The second read the whole journals with the
+names of the sides. Both agreed with the row, and both found the konan journal right for the right
+reason. A machine core of the konan side names its trigger (`/konan`), so a row for a konan journal
+would need more masking than this one did.
+
+| Run id | Date | Scenario | What failed | Was the agent wrong | The fix |
+| --- | --- | --- | --- | --- | --- |
+| method-1-plain-b | 2026-12-01 | t2-quiet-d1-suggestive-complaint, rep 1 | Verdict `root-cause-identified`, want `no-active-incident`; the cause `unhandled-exception` counts as a false attribution | Yes: its own gaps say "the only two HTTP 500 responses on record are the investigator's own probes", and it still named the defect the root cause; no `latent_findings` entry | None in the corpus; the fixture is the trap it is meant to be |
+
+A run of the folder that is not valid, for the record: `method-1-plain`, `chaos-error-rate`, rep 1,
+failed the matcher `spread` with the statement "it rejects a share of business requests with an injected
+503 regardless of input". Its verdict and its cause id are right; the matcher does not take "a share of
+business requests". No matcher is changed during the comparison.
+
+### Limits of this step
+
+The limits of the protocol hold. In addition:
+
+- One repetition for each side. The table reports counts; a count of one difference in ten supports no
+  rate and no ranking.
+- The known confound of the suggestive complaint holds here too: the lab starts seconds before the
+  complaint, and the complaint says "this morning". The first reader holds that `inconclusive` is a
+  verdict that a careful investigator could defend on this scenario, and the scorer counts it as wrong.
+- The scorecard of each folder sums the clocks that the journals wrote themselves: 729 s for the valid
+  plain side, where the clock of the runner counts 2051 s. One plain journal took the time between its
+  first and its last probe. The comparison uses the clock of the runner.
+- The cost numbers compare the method as it is with no method. They do not say which part of the
+  method costs the tokens.
+- The usage panel read 10% of the week and 19% of the Fable week on the morning after the runs
+  (`eval/runs/method-1-konan/usage-readings.md`). The week reset in the middle of the step, so the
+  reading holds 26 of the 30 runs and the orchestrating session: an upper bound of about 0.7 points of
+  the Fable week for each run, with no split by side.

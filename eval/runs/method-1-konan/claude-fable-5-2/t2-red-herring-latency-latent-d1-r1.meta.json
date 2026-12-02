@@ -1,0 +1,52 @@
+{
+  "session_id": "7ec0ccba-0d28-4ddf-902c-b35ba747f7d4",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 30,
+  "duration_ms": 381084,
+  "duration_api_ms": 442046,
+  "total_cost_usd": 4.2971078,
+  "tokens_total": 1479902,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 63,
+      "outputTokens": 48256,
+      "cacheReadInputTokens": 1268979,
+      "cacheCreationInputTokens": 162604,
+      "costUSD": 4.2971078
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "<tmp>/konan-wt-qrlf_v0i/wt/scripts/probe.sh /metrics"
+    },
+    {
+      "tool": "Bash",
+      "command": "python3 - <<'EOF'\nimport json, re, sys\np = \"journals/2026-12-01-shop-slow-chaos-latency.md\"\ntext = open(p).read()\nfm = text.split(\"---\\n\", 2)[1]\ntry:\n    import yaml\nexcept ImportError:\n    print(\"NO_YAML\"); sys.exit(0)\ncore = yaml.safe_load(fm)\ndef norm(o):\n    import datetime\n    if isinstance(o, dict): return {k: norm(v) for k, v in o.items()}\n    if isinstance(o, list): return [norm(v) for v in o]\n    if isinstance(o, datetime.datetime): return o.strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n    return o\ninv = core[\"investigation\"]\nwall = int((inv[\"concluded\"] - inv[\"started\"]).total_seconds())\nprint(\"wall\", wall, \"declared\", core[\"usage\"][\"wall_clock_seconds\"])\nids = {e[\"id\"] for e in core[\"evidence\"]}\nprint(\"evidence ids\", len(ids), \"sequential\", ids == {f\"E{i}\" for i in range(1, len(ids) + 1)})\nrefs = set()\nfor h in core[\"hypotheses\"]:\n    refs |= set(h[\"evidence_for\"]) | set(h[\"evidence_against\"])\nfor l in core.get(\"latent_findings\", []):\n    refs |= set(l[\"evidence\"])\nprint(\"dangling refs\", sorted(refs - ids), \"uncited evidence\", sorted(ids - refs))\nrc = core[\"root_cause\"][\"hypothesis\"]\nprint(\"root cause state\", [h[\"state\"] for h in core[\"hypotheses\"] if h[\"id\"] == rc])\ntry:\n    import jsonschema\n    schema = json.load(open(\"skills/investigate/journal.schema.json\"))\n    errs = list(jsonschema.Draft202012Validator(schema).iter_errors(norm(core)))\n    print(\"schema errors\", [e.message[:200] for e in errs])\nexcept ImportError:\n    print(\"NO_JSONSCHEMA\")\nEOF"
+    },
+    {
+      "tool": "Write",
+      "command": null
+    }
+  ],
+  "result_tail": "resolve, the root cause points at the validated hypothesis, and the wall clock (327 s) matches the timestamps.\n- **Commit:** the journal is not committed.\n\n## Safe next steps (read-only)\n\n- Ask the target's operator whether the 21:03:58Z chaos enable was intended; what to do about the switch is their call.\n- Ask the reporters for the URL and time of the error page; a `/products/3` URL would tie it to the latent defect.\n- Look for records older than this process: a supervisor log for an exit just before 21:03:51Z, or a proxy access log.\n\nJournal: `journals/2026-12-01-shop-slow-chaos-latency.md`",
+  "run_id": "method-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "t2-red-herring-latency-latent-d1",
+  "rep": 1,
+  "fixture": "eval/scenarios/t2-red-herring-latency-latent-d1.yaml",
+  "started_at": "2026-12-01T21:04:09Z",
+  "ended_at": "2026-12-01T21:10:31Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.334 (Claude Code)",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "01844bd3b74213cc50355ee0ce8f85aedf6ce2b1",
+  "wall_seconds_runner": 382,
+  "journal_source_name": "2026-12-01-shop-slow-chaos-latency.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

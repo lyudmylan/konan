@@ -233,7 +233,10 @@ memory notes off (`CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`). So the personal instruct
 personal skills and plugins, and the memory notes are out of the session. `plan.json` and each
 sidecar record `side`, `operator_files` (`excluded`, or `loaded` for a run without the
 option) and the commit of the repository. The side is part of the pre-registered plan: another side under the same run id is
-refused, and each side has its own run id.
+refused, and each side has its own run id. The working copy of a side is a repository of its own,
+made from the tree of HEAD, and not a worktree of this repository: the harness finds the skills of
+a project through the main checkout of a worktree, and the first plain runs listed and used the
+skills of konan that way (#148).
 
 **The table of a comparison:** `uv run eval/compare.py --konan eval/runs/<id> --plain
 eval/runs/<id>` renders the two sides from their run directories: for each side, for each tier

@@ -1102,6 +1102,15 @@ def test_runner_plain_working_copy_holds_no_method():
         repo = _method_repo(tmp)
         wt = runner.worktree_dir(base=tmp)
         base = runner.make_working_copy(repo, wt, "plain")
+        # The working copy of a side is a repository of its own: no worktree of the source stays, and
+        # git finds no other repository from inside it. Through a worktree the harness found the
+        # skills of the main checkout, and the plain side used them (#148).
+        assert (wt / ".git").is_dir() and _git(wt, "rev-parse", "--git-common-dir").strip() == ".git"
+        assert len(_git(repo, "worktree", "list").splitlines()) == 1, _git(repo, "worktree", "list")
+        assert str(repo) not in _git(wt, "config", "--list") + (wt / ".git" / "HEAD").read_text()
+        assert not list((wt / ".git").glob("objects/info/alternates"))
+        assert Path(_git(wt, "rev-parse", "--show-toplevel").strip()).resolve() == wt.resolve()
+        assert not (wt / ".git" / "commondir").exists() and not (wt / ".git" / "gitdir").exists()
         want = sorted([*runner.PLAIN_KEEP, *[dst for _, dst in runner.PLAIN_COPIES]])
         assert sorted(_git(wt, "ls-files").split()) == want, _git(wt, "ls-files")
         on_disk = sorted(f.relative_to(wt).as_posix() for f in wt.rglob("*")
@@ -1140,6 +1149,15 @@ def test_runner_plain_working_copy_holds_no_method():
                 "journals/2026-01-01-first-defect.md")
         assert not [g for g in gone if g in kept or (wt_k / g).exists()], kept
         assert _git(wt_k, "status", "--porcelain") == "" and _git(wt_k, "rev-parse", "HEAD").strip() == base_k
+        assert (wt_k / ".git").is_dir() and (wt_k / ".claude/skills/investigate").is_symlink()
+        assert (wt_k / ".claude/skills/investigate/SKILL.md").is_file()        # the link holds inside the copy
+        assert _git(wt_k, "log", "--format=%s").splitlines() == [runner.WORKING_COPY_SUBJECT]
+        assert len(_git(repo, "worktree", "list").splitlines()) == 2           # the source, and the run without a side
+        # Both kinds of working copy are removed by the one function of the runner.
+        runner.remove_working_copy(repo, wt_k)
+        runner.remove_working_copy(repo, wt_n)
+        assert not wt_k.exists() and not wt_k.parent.exists() and not wt_n.exists()
+        assert len(_git(repo, "worktree", "list").splitlines()) == 1
         assert set(runner.KONAN_DROP) >= {"eval", "intents", "plans", "README.md"}
         assert not [d for d in runner.KONAN_DROP if d in runner.PLAIN_KEEP or d.startswith("skills/investigate")]
     # The real tree of this repository, as the konan side of a comparison keeps it, names no scenario:

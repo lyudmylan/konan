@@ -1,0 +1,56 @@
+{
+  "session_id": "f3617494-9633-491d-8dbc-ec74dd681d4e",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 32,
+  "duration_ms": 362787,
+  "duration_api_ms": 417737,
+  "total_cost_usd": 4.1327432,
+  "tokens_total": 1500194,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 59,
+      "outputTokens": 44568,
+      "cacheReadInputTokens": 1295266,
+      "cacheCreationInputTokens": 160301,
+      "costUSD": 4.1327432
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "for p in /products /products/1 /products/5 /orders /orders/1 /orders/2; do echo \"== $p\"; scripts/probe.sh \"$p\" 2>&1 | head -c 1500; echo; done; echo \"== openapi paths\"; scripts/probe.sh /openapi.json 2>&1 | python3 -I -c '\nimport sys,json\nraw=sys.stdin.read()\nbody,_,trailer=raw.rpartition(\"\\n-- \")\nd=json.loads(body)\nfor p,v in d[\"paths\"].items(): print(p, {m:list(o.get(\"responses\",{}).keys()) for m,o in v.items()})\nprint(\"--\",trailer.strip())'; echo \"== log tail\"; grep -c . lab/logs/app.log; grep -E '\"level\": \"(ERROR|WARNING|CRITICAL)\"|chaos_|unhandled_exception|simulated_exception|\"status\": [45]' lab/logs/app.log | head"
+    },
+    {
+      "tool": "Bash",
+      "command": "for p in /products /products/1 /products/2 /products/3 /products/4 /products/5 /orders /orders/1 /orders/2; do echo \"== $p\"; scripts/probe.sh \"$p\" 2>&1; echo; done"
+    },
+    {
+      "tool": "Bash",
+      "command": "python3 - <<'EOF'\nimport json, re, sys, datetime\np = \"journals/2026-12-01-handover-check-shop.md\"\ntext = open(p).read()\nfm = text.split(\"---\\n\", 2)[1]\ntry:\n    import yaml\nexcept ImportError:\n    print(\"pyyaml missing\"); sys.exit(0)\nd = yaml.safe_load(fm)\ndef norm(o):\n    if isinstance(o, dict): return {k: norm(v) for k, v in o.items()}\n    if isinstance(o, list): return [norm(v) for v in o]\n    if isinstance(o, datetime.datetime): return o.isoformat().replace(\"+00:00\", \"Z\")\n    return o\nd = norm(d)\nids = {e[\"id\"] for e in d[\"evidence\"]}\nrefs = [r for h in d[\"hypotheses\"] for r in h[\"evidence_for\"] + h[\"evidence_against\"]] + [r for l in d.get(\"latent_findings\", []) for r in l[\"evidence\"]]\nprint(\"unresolved refs:\", [r for r in refs if r not in ids])\nprint(\"unused evidence:\", sorted(ids - set(refs)))\ns = datetime.datetime.fromisoformat(d[\"investigation\"][\"started\"].replace(\"Z\", \"+00:00\"))\nc = datetime.datetime.fromisoformat(d[\"investigation\"][\"concluded\"].replace(\"Z\", \"+00:00\"))\nprint(\"wall clock ok:\", int((c - s).total_seconds()) == d[\"usage\"][\"wall_clock_seconds\"], int((c - s).total_seconds()))\nprint(\"complaint:\", d[\"investigation\"][\"complaint\"])\ntry:\n    import jsonschema\n    schema = json.load(open(\"skills/investigate/journal.schema.json\"))\n    errs = list(jsonschema.Draft202012Validator(schema).iter_errors(d))\n    print(\"schema errors:\", [e.message for e in errs])\nexcept ImportError:\n    print(\"jsonschema missing; top-level keys:\", list(d))\nEOF"
+    },
+    {
+      "tool": "Write",
+      "command": null
+    }
+  ],
+  "result_tail": "arted on purpose is invisible; worth asking whoever started it.\n- **Load.** \"Healthy\" covers about 85 seconds at near-zero traffic, with no user requests after 20:26:12Z.\n- **The order path.** `POST /orders` is outside the probe surface. Product 4 has a null price and product 3 has no stock; what ordering either does is untested.\n\nThe journal is at `journals/2026-12-01-handover-check-shop.md`, not committed. I could not run a mechanical schema check on it: my two attempts were refused (an inline script, then writing a script to `/tmp`), so I stopped. The frontmatter is checked by reading only.",
+  "run_id": "method-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "healthy-baseline",
+  "rep": 1,
+  "fixture": "eval/scenarios/healthy-baseline.yaml",
+  "started_at": "2026-12-01T20:26:12Z",
+  "ended_at": "2026-12-01T20:32:15Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.334 (Claude Code)",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "01844bd3b74213cc50355ee0ce8f85aedf6ce2b1",
+  "wall_seconds_runner": 363,
+  "journal_source_name": "2026-12-01-handover-check-shop.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

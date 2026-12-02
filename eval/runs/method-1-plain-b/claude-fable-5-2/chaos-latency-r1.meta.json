@@ -1,0 +1,39 @@
+{
+  "session_id": "89cdeadf-d52d-46f7-b107-088c4f26ae13",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 25,
+  "duration_ms": 169184,
+  "duration_api_ms": 166123,
+  "total_cost_usd": 1.7378700000000002,
+  "tokens_total": 518047,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 20,
+      "outputTokens": 17635,
+      "cacheReadInputTokens": 441390,
+      "cacheCreationInputTokens": 59002,
+      "costUSD": 1.7378700000000002
+    }
+  },
+  "permission_denials": [],
+  "result_tail": "tch state rests on the log event, the gauge at three scrapes, and the absence of a disable event.\n\nOne unrelated finding is recorded as latent: product 4 (\"Mystery Box\") is served with a null price. Reading it works; whether ordering it fails could not be tested read-only.\n\nI changed nothing on the system, and no command was refused. The journal contains read-only next steps only, as the format requires; turning the switch off is an operator decision. I did not run the journal through a schema validator, and it is not committed.\n\nThe journal is `journals/2026-12-01-chaos-latency-injection.md`.",
+  "run_id": "method-1-plain-b",
+  "model": "claude-fable-5-2",
+  "scenario": "chaos-latency",
+  "rep": 1,
+  "fixture": "eval/scenarios/chaos-latency.yaml",
+  "started_at": "2026-12-01T21:46:32Z",
+  "ended_at": "2026-12-01T21:49:22Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.334 (Claude Code)",
+  "side": "plain",
+  "operator_files": "excluded",
+  "commit": "1d2c0bf37c946892e8de0a5608513ac215c17343",
+  "wall_seconds_runner": 170,
+  "journal_source_name": "2026-12-01-chaos-latency-injection.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

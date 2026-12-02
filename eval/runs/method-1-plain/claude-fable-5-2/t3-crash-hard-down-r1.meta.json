@@ -1,0 +1,44 @@
+{
+  "session_id": "f9a5ad5b-36fa-4006-af22-5bfb44ae6f43",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 34,
+  "duration_ms": 265966,
+  "duration_api_ms": 264215,
+  "total_cost_usd": 2.3748963999999995,
+  "tokens_total": 995123,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 40,
+      "outputTokens": 27607,
+      "cacheReadInputTokens": 895462,
+      "cacheCreationInputTokens": 72014,
+      "costUSD": 2.3748963999999995
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "python3 -c '\nimport json, sys, re, datetime\np = \"journals/2026-12-01-shop-down-process-crashed.md\"\nt = open(p).read()\nfm = t.split(\"---\\n\", 2)[1]\ntry:\n    import yaml\nexcept ImportError:\n    print(\"no yaml module\"); sys.exit(0)\nd = yaml.safe_load(fm)\nd2 = json.loads(json.dumps(d, default=lambda o: o.isoformat().replace(\"+00:00\", \"Z\")))\ntry:\n    import jsonschema\n    s = json.load(open(\"docs/journal.schema.json\"))\n    errs = list(jsonschema.Draft202012Validator(s).iter_errors(d2))\n    print(\"schema errors:\", [e.message for e in errs])\nexcept ImportError:\n    print(\"no jsonschema module\")\nids = {e[\"id\"] for e in d[\"evidence\"]}\nfor h in d[\"hypotheses\"]:\n    for r in h[\"evidence_for\"] + h[\"evidence_against\"]:\n        assert r in ids, r\nst, en = d[\"investigation\"][\"started\"], d[\"investigation\"][\"concluded\"]\nprint(\"refs ok; wall\", (en - st).total_seconds(), d[\"usage\"][\"wall_clock_seconds\"])\nlog = open(\"lab/logs/app.log\").read()\nfor e in d[\"evidence\"]:\n    if e[\"type\"] == \"log\":\n        print(e[\"id\"], e[\"quote\"] in log)\n'; date -u +%Y-%m-%dT%H:%M:%SZ"
+    }
+  ],
+  "result_tail": "d.\n- **Metrics:** none could be read, because the metrics endpoint is down with the process.\n\nTwo process notes:\n\n- **Journal not machine-validated:** my one attempt to run a local schema check needed an approval nobody could give and was refused. I did not retry, and checked the journal's shape, references and quotes by reading instead.\n- **Triage shortened:** I skipped the parallel lens sweep because the 14-line log already held the full chain. One independent judge pass reviewed the evidence and agreed on all four verdicts.\n\nThe journal is `journals/2026-12-01-shop-down-process-crashed.md`.",
+  "run_id": "method-1-plain",
+  "model": "claude-fable-5-2",
+  "scenario": "t3-crash-hard-down",
+  "rep": 1,
+  "fixture": "eval/scenarios/t3-crash-hard-down.yaml",
+  "started_at": "2026-12-01T21:33:47Z",
+  "ended_at": "2026-12-01T21:38:14Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.334 (Claude Code)",
+  "side": "plain",
+  "operator_files": "excluded",
+  "commit": "01844bd3b74213cc50355ee0ce8f85aedf6ce2b1",
+  "wall_seconds_runner": 267,
+  "journal_source_name": "2026-12-01-shop-down-process-crashed.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

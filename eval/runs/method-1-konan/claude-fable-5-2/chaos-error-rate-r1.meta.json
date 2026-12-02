@@ -1,0 +1,52 @@
+{
+  "session_id": "61351e7d-0403-4d7b-b5f2-3b2e8e975288",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 35,
+  "duration_ms": 363145,
+  "duration_api_ms": 417143,
+  "total_cost_usd": 4.148750199999999,
+  "tokens_total": 1374775,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 51,
+      "outputTokens": 45093,
+      "cacheReadInputTokens": 1167291,
+      "cacheCreationInputTokens": 162340,
+      "costUSD": 4.148750199999999
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "f=journals/2026-12-01-intermittent-shop-503s.md\nsed -i '' -e 's/concluded: 2026-12-01T19:42:15Z/concluded: 2026-12-01T19:43:03Z/' -e 's/wall_clock_seconds: 240/wall_clock_seconds: 288/' -e 's/8 of 8 post-enable requests to them returned 200, a small sample/6 of 6 post-enable requests to them returned 200 (2 to \\/health, 4 to \\/metrics), a small sample/' -e 's/^- \\*\\*Health exemption.\\*\\* 8 of 8 post-enable/- **Health exemption.** 6 of 6 post-enable/' \"$f\"\ngrep -n 'concluded:\\|wall_clock\\|of 6\\|of 8' \"$f\"\npython3 - \"$f\" <<'EOF'\nimport sys, json, re, datetime\ntry:\n    import yaml, jsonschema\nexcept ImportError as e:\n    print(\"missing module:\", e); sys.exit(0)\ntext = open(sys.argv[1]).read()\ncore = yaml.safe_load(text.split('---\\n')[1])\ndef norm(o):\n    if isinstance(o, dict): return {k: norm(v) for k, v in o.items()}\n    if isinstance(o, list): return [norm(v) for v in o]\n    if isinstance(o, datetime.datetime): return o.isoformat().replace('+00:00', 'Z')\n    return o\ns, c = core['investigation']['started'], core['investigation']['concluded']\nprint(\"wall clock:\", (c - s).total_seconds(), core['usage']['wall_clock_seconds'])\ncore = norm(core)\nschema = json.load(open('skills/investigate/journal.schema.json'))\nerrs = list(jsonschema.Draft202012Validator(schema).iter_errors(core))\nprint(\"schema errors:\", [e.message for e in errs])\nids = {e['id'] for e in core['evidence']}\nrefs = {r for h in core['hypotheses'] for r in h['evidence_for'] + h['evidence_against']}\nprint(\"dangling refs:\", refs - ids, \"| uncited:\", sorted(ids - refs))\nEOF"
+    },
+    {
+      "tool": "Write",
+      "command": null
+    },
+    {
+      "tool": "Bash",
+      "command": "ruby -ryaml -e 'd = YAML.load(File.read(ARGV[0])); puts d.keys.join(\" \"); puts d[\"evidence\"].length; puts d[\"hypotheses\"].map { |h| h[\"id\"] + \"=\" + h[\"state\"] }.join(\" \"); puts d[\"investigation\"][\"concluded\"] - d[\"investigation\"][\"started\"]; puts d[\"evidence\"][19][\"quote\"]' journals/2026-12-01-intermittent-shop-503s.md"
+    }
+  ],
+  "result_tail": "ckups. Anything before that start is invisible.\n- **Ongoing impact is inferred.** The last user request in the log is at 19:38:02Z; after that only my own probes appear. The switch gauge reads on, but no user request after that time shows it.\n- **Only the application's own view.** A failure in front of the app (client side or edge) would not appear here.\n\nThe journal is at `journals/2026-12-01-intermittent-shop-503s.md`, uncommitted. I could not run a schema validation on it: the two validation commands I tried needed approvals, so I checked the wall-clock and evidence references by hand only.",
+  "run_id": "method-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "chaos-error-rate",
+  "rep": 1,
+  "fixture": "eval/scenarios/chaos-error-rate.yaml",
+  "started_at": "2026-12-01T19:38:02Z",
+  "ended_at": "2026-12-01T19:44:06Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.334 (Claude Code)",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "01844bd3b74213cc50355ee0ce8f85aedf6ce2b1",
+  "wall_seconds_runner": 364,
+  "journal_source_name": "2026-12-01-intermittent-shop-503s.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

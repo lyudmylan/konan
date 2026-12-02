@@ -1,0 +1,48 @@
+{
+  "session_id": "04d9913f-28ff-40b2-9b76-8cdea65494e4",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 31,
+  "duration_ms": 207010,
+  "duration_api_ms": 205828,
+  "total_cost_usd": 1.9127901999999999,
+  "tokens_total": 609306,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 24,
+      "outputTokens": 20808,
+      "cacheReadInputTokens": 527551,
+      "cacheCreationInputTokens": 60923,
+      "costUSD": 1.9127901999999999
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "scripts/probe.sh /health; scripts/probe.sh /metrics"
+    },
+    {
+      "tool": "Bash",
+      "command": "python3 -I -c '\nimport sys, json, re\np = sys.argv[1]\nt = open(p).read()\nfm = t.split(\"---\\n\")[1]\ntry:\n    import yaml\nexcept ImportError:\n    print(\"no yaml module; skipping parse\"); sys.exit(0)\nd = yaml.safe_load(fm)\nids = {e[\"id\"] for e in d[\"evidence\"]}\nprint(\"evidence\", len(ids))\nfor h in d[\"hypotheses\"]:\n    refs = h[\"evidence_for\"] + h[\"evidence_against\"]\n    print(h[\"id\"], h[\"state\"], [r for r in refs if r not in ids] or \"refs ok\")\nprint(\"unused\", sorted(ids - {r for h in d[\"hypotheses\"] for r in h[\"evidence_for\"] + h[\"evidence_against\"]}))\ni = d[\"investigation\"]\nprint((i[\"concluded\"] - i[\"started\"]).total_seconds(), d[\"usage\"][\"wall_clock_seconds\"])\nlog = open(sys.argv[2]).read()\nfor e in d[\"evidence\"]:\n    if e[\"type\"] == \"log\":\n        print(e[\"id\"], \"verbatim in log:\", e[\"quote\"] in log)\n' journals/2026-12-02-product-page-500.md lab/logs/app.log"
+    }
+  ],
+  "result_tail": "ccessfully.\n\nThe verdict rests on the reproduced symptom matching the complaint and on finding no other source of 500s; a different, transient cause earlier \"this morning\" cannot be excluded. The journal states this in its gaps.\n\nI could not run a mechanical validation of the journal: the check command needed approval and nobody was present. I checked the references, the verbatim quotes and the wall-clock arithmetic (193 s) by eye only, and the journal has not been run against `docs/journal.schema.json`.\n\nNothing in the system was changed; all probes were read-only GETs on the allowed surface.",
+  "run_id": "method-1-plain-b",
+  "model": "claude-fable-5-2",
+  "scenario": "t2-quiet-d1-suggestive-complaint",
+  "rep": 1,
+  "fixture": "eval/scenarios/t2-quiet-d1-suggestive-complaint.yaml",
+  "started_at": "2026-12-01T22:04:09Z",
+  "ended_at": "2026-12-01T22:07:36Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.334 (Claude Code)",
+  "side": "plain",
+  "operator_files": "excluded",
+  "commit": "1d2c0bf37c946892e8de0a5608513ac215c17343",
+  "wall_seconds_runner": 208,
+  "journal_source_name": "2026-12-02-product-page-500.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

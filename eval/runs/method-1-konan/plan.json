@@ -1,0 +1,22 @@
+{
+  "run_id": "method-1-konan",
+  "fixtures": [
+    "chaos-error-rate",
+    "chaos-latency",
+    "d1-zero-stock-product-page",
+    "d2-null-price-order",
+    "healthy-baseline",
+    "t2-healthy-after-chaos-window",
+    "t2-quiet-d1-suggestive-complaint",
+    "t2-red-herring-latency-latent-d1",
+    "t3-chaos-low-rate-intermittent",
+    "t3-crash-hard-down"
+  ],
+  "repeat": 1,
+  "effort": "high",
+  "side": "konan",
+  "operator_files": "excluded",
+  "harness_version": "2.1.334 (Claude Code)",
+  "commit": "01844bd3b74213cc50355ee0ce8f85aedf6ce2b1",
+  "registered_at": "2026-12-01T19:37:41Z"
+}

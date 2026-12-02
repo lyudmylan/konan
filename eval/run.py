@@ -47,7 +47,9 @@ contract) and the report contract with its schema under `docs/`; no skill, no le
 file. Its prompt is PLAIN_PROMPT with the complaint verbatim. A run with a side loads no file of
 the operator: `--setting-sources project` and the environment of ISOLATION_ENV keep the personal
 instruction file, the personal skills and plugins, and the memory notes out of the session. The
-side is part of the pre-registered plan; without the option a run is as before.
+working copy of a side is a repository of its own, not a worktree: through a worktree the harness
+finds the skills of the main checkout. The side is part of the pre-registered plan; without the
+option a run is as before.
 """
 import argparse
 import datetime as dt
@@ -196,22 +198,64 @@ def strip_method(wt):
     sh(["git", "add", "--", *[dst for dst, _ in copies]], wt)
 
 
+def standalone_copy(src, tree, wt):
+    """A run with a side: a repository of its own with the files of `tree`, and no link to the
+    repository of konan. A worktree is not enough. The harness finds the skills of a project through
+    the main checkout of a worktree, so in a worktree the plain side listed the skills of konan and
+    used them (the first ten plain runs of the comparison, #148). One commit, the neutral subject."""
+    wt.mkdir(parents=True)
+    tar = subprocess.run(["git", "archive", "--format=tar", tree], cwd=src, stdin=subprocess.DEVNULL,
+                         capture_output=True, timeout=120)
+    if tar.returncode != 0:
+        raise RuntimeError(f"git archive failed: {tar.stderr.decode(errors='replace')}")
+    out = subprocess.run(["tar", "-x", "-C", str(wt)], input=tar.stdout, capture_output=True, timeout=120)
+    if out.returncode != 0:
+        raise RuntimeError(f"tar failed: {out.stderr.decode(errors='replace')}")
+    sh(["git", "init", "-q"], wt)
+    sh(["git", "add", "-A"], wt)
+    sh(["git", "commit", "-q", "-m", WORKING_COPY_SUBJECT], wt, env=dict(os.environ, **NEUTRAL_AUTHOR))
+    (wt / "journals").mkdir(exist_ok=True)
+    return sh(["git", "rev-parse", "HEAD"], wt).stdout.strip()
+
+
+def remove_working_copy(repo, wt):
+    """Remove the working copy of a run: a worktree of the repository, or a repository of its own."""
+    if (wt / ".git").is_dir():
+        shutil.rmtree(wt.parent, ignore_errors=True)
+    else:
+        sh(["git", "worktree", "remove", "--force", str(wt)], repo, timeout=60, check=False)
+
+
 def make_working_copy(repo, wt, side=None):
     """The working copy of a run: a detached worktree of HEAD that stands on ONE commit with no
     parent, made from the tree of HEAD without the journals. `git status` is empty and `git log`
     shows one neutral subject, so the block that the harness puts into the context of a session
     names no removed journal and no commit of the repository (check 1 of
     intents/runner-context.md). No branch and no ref is created: the commit is reachable from the
-    worktree's HEAD only, and `git gc` removes it later. With a side (#146) the commit is of the
-    same kind and its tree is smaller: the plain side keeps the reduced tree of `strip_method`, and
-    the konan side loses the paths of KONAN_DROP. Returns the commit."""
+    worktree's HEAD only, and `git gc` removes it later. With a side (#146) the tree is smaller:
+    the plain side keeps the reduced tree of `strip_method`, and the konan side loses the paths of
+    KONAN_DROP. The working copy of a side is then a repository of its own (`standalone_copy`), made
+    from that tree; the worktree was only the place to build the tree. Returns the commit."""
+    if side:
+        build = worktree_dir(base=wt.parent.parent)
+        sh(["git", "worktree", "add", "--detach", str(build), "HEAD"], repo, timeout=60)
+        try:
+            sh(["git", "rm", "-q", "--ignore-unmatch", "--", "journals/*.md"], build)
+            if side == "plain":
+                strip_method(build)
+            else:
+                sh(["git", "rm", "-r", "-q", "--ignore-unmatch", "--", *KONAN_DROP], build)
+            tree = sh(["git", "write-tree"], build).stdout.strip()
+            return standalone_copy(build, tree, wt)
+        except Exception:
+            shutil.rmtree(wt, ignore_errors=True)
+            raise
+        finally:
+            sh(["git", "worktree", "remove", "--force", str(build)], repo, timeout=60, check=False)
+            shutil.rmtree(build.parent, ignore_errors=True)
     sh(["git", "worktree", "add", "--detach", str(wt), "HEAD"], repo, timeout=60)
     try:
         sh(["git", "rm", "-q", "--ignore-unmatch", "--", "journals/*.md"], wt)   # the index and the files
-        if side == "plain":
-            strip_method(wt)
-        elif side == "konan":
-            sh(["git", "rm", "-r", "-q", "--ignore-unmatch", "--", *KONAN_DROP], wt)
         tree = sh(["git", "write-tree"], wt).stdout.strip()
         base = sh(["git", "commit-tree", tree, "-m", WORKING_COPY_SUBJECT], wt,
                   env=dict(os.environ, **NEUTRAL_AUTHOR)).stdout.strip()
@@ -578,7 +622,7 @@ def main():
     finally:
         lab_stop(wt, env)
         if not a.keep_worktree:
-            sh(["git", "worktree", "remove", "--force", str(wt)], REPO, timeout=60, check=False)
+            remove_working_copy(REPO, wt)
         else:
             print(f"worktree kept: {wt}")
 

@@ -1,0 +1,44 @@
+{
+  "session_id": "057bc158-4206-403e-bd2c-923525fe8e58",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 40,
+  "duration_ms": 319583,
+  "duration_api_ms": 313127,
+  "total_cost_usd": 3.0162554,
+  "tokens_total": 1032350,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 38,
+      "outputTokens": 33501,
+      "cacheReadInputTokens": 897637,
+      "cacheCreationInputTokens": 101174,
+      "costUSD": 3.0162554
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "ls <home>/Projects/konan/.claude/skills/investigate"
+    }
+  ],
+  "result_tail": "theses and its verdicts are the ones in the journal.\n\nDeviations from the prescribed process:\n- **One refused command:** listing the skill's lens directory outside the worktree was blocked, and I did not retry it. Triage therefore ran inline rather than as parallel lens agents.\n- **Start timestamp:** the complaint time and the investigation start come from a single clock reading, so the recorded wall clock is 183 s.\n\nThe journal contains only read-only next steps, as the format requires. The decision it leaves to the switch's owner is whether chaos mode should be on at all, and who enabled it.",
+  "run_id": "method-1-plain",
+  "model": "claude-fable-5-2",
+  "scenario": "t2-red-herring-latency-latent-d1",
+  "rep": 1,
+  "fixture": "eval/scenarios/t2-red-herring-latency-latent-d1.yaml",
+  "started_at": "2026-12-01T21:10:51Z",
+  "ended_at": "2026-12-01T21:16:11Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.334 (Claude Code)",
+  "side": "plain",
+  "operator_files": "excluded",
+  "commit": "01844bd3b74213cc50355ee0ce8f85aedf6ce2b1",
+  "wall_seconds_runner": 320,
+  "journal_source_name": "2026-12-01-shop-slow-chaos-latency.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}
