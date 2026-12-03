@@ -39,9 +39,10 @@ event, never poll.
 ### The same skills, three models
 
 Skills, lenses and scorer held constant; only the model swapped. bench-v2, 2026-11-02 to
-2026-11-03: 90 blind headless investigations - 10 fixtures across three difficulty tiers,
-N = 3, one small lab - on the corpus corrected after bench-v1. Protocol, limits, all four
-rounds and the false-fail tables: [eval/BENCHMARK.md](eval/BENCHMARK.md); generated table:
+2026-11-03: 90 headless investigations in the blind mode of the runner - 10 fixtures across
+three difficulty tiers, N = 3, one small lab - on the corpus corrected after bench-v1.
+Protocol, limits, all four rounds and the false-fail tables:
+[eval/BENCHMARK.md](eval/BENCHMARK.md); generated table:
 [eval/BENCHMARK-results.md](eval/BENCHMARK-results.md).
 
 The table is one round of four. The whole benchmark record is 240 headless investigations in the blind
