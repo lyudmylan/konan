@@ -12,18 +12,23 @@ evidence ids and the timestamps are untouched, so no score changes.
 
 ## The rounds of the record
 
-Four rounds, 240 blind investigations, four models, 60 investigations on each model. A run is one sidecar
-file (`*.meta.json`) in the folder of its round; the runner starts each run blind. The README states this
-count.
+Four rounds, 240 headless investigations in the blind mode of the runner, four models, 60 investigations on
+each model. A run is one sidecar file (`*.meta.json`) in the folder of its round. A headless session is a
+session with no person in it. The runner of each round set the blind mode (`KONAN_EVAL_BLIND=1`): the
+boundary hook denies the tracker, the files of the eval and the checkout of the lab. The mode has limits,
+and they differ by round: "Limits" below for bench-v1 and bench-v2, and the limits in the section of the
+rounds on `claude-fable-5-2`. A run that left no journal is in the count as a failed run: 6 runs of
+bench-v1, all on `claude-sonnet-5`. The README states this count. The count is no comparison of four
+models: the last column says which round the published table holds.
 
 | Round (run id) | Dates | Models | Runs | Journals | In the published table |
 | --- | --- | --- | --- | --- | --- |
-| `bench-v1` | 2026-08-19 to 2026-08-26 | `claude-fable-5`, `claude-opus-5`, `claude-sonnet-5` | 90 | 84 | No: the corpus was corrected after it |
+| `bench-v1` | 2026-08-19 to 2026-08-26 | `claude-fable-5`, `claude-opus-5`, `claude-sonnet-5` | 90 | 84 | No: bench-v2 replaced it, on the corrected corpus |
 | `bench-v2` | 2026-11-02 to 2026-11-03 | `claude-fable-5`, `claude-opus-5`, `claude-sonnet-5` | 90 | 90 | Yes |
-| `move-fable-5-2` | 2026-11-15 | `claude-fable-5-2` | 30 | 30 | No: one model, another effort level |
-| `fable-5-2-round-2` | 2026-11-15 | `claude-fable-5-2` | 30 | 30 | No: one model, another effort level |
+| `move-fable-5-2` | 2026-11-15 | `claude-fable-5-2` | 30 | 30 | No: one model, another effort level than bench-v2, a newer instruction file of the operator |
+| `fable-5-2-round-2` | 2026-11-15 | `claude-fable-5-2` | 30 | 30 | No: one model, another effort level than bench-v2, a newer instruction file of the operator |
 
-The dates are the ones that the section of each round states. Not in the count:
+The dates and the effort levels are the ones that the section of each round states. Not in the count:
 - `bench-v1-invalid-logs`: 30 runs on `claude-sonnet-5` that a defect of the runner made invalid. They
   are archived and described in the section of bench-v1.
 - The method comparison: 30 runs on `claude-fable-5-2`, 10 on the konan side and 20 on the plain side, of

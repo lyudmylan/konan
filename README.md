@@ -40,18 +40,20 @@ event, never poll.
 
 Skills, lenses and scorer held constant; only the model swapped. bench-v2, 2026-11-02 to
 2026-11-03: 90 blind headless investigations - 10 fixtures across three difficulty tiers,
-N = 3, one small lab - on the corpus corrected after the first round. Protocol, limits, both
-rounds and the false-fail table: [eval/BENCHMARK.md](eval/BENCHMARK.md); generated table:
+N = 3, one small lab - on the corpus corrected after bench-v1. Protocol, limits, all four
+rounds and the false-fail tables: [eval/BENCHMARK.md](eval/BENCHMARK.md); generated table:
 [eval/BENCHMARK-results.md](eval/BENCHMARK-results.md).
 
-The table is one round of four. The whole benchmark record is 240 blind headless investigations on
-four Claude models, 60 on each: Fable 5, Opus 5, Sonnet 5 and Fable 5.2 (`claude-fable-5`,
-`claude-opus-5`, `claude-sonnet-5`, `claude-fable-5-2`). bench-v1 (2026-08-19 to 2026-08-26) is 90
-runs on the first three models, before the corpus was corrected; 6 of its Sonnet runs left no journal.
-bench-v2 is the 90 runs of the table. Two rounds on Fable 5.2 (2026-11-15) are 30 runs each. The
-rounds on Fable 5.2 are not in the table: they ran on one model, at another effort level than bench-v2,
-so they support no comparison of models. The count, the numbers of each round, its limits and its
-false-fail table are in the protocol.
+The table is one round of four. The whole benchmark record is 240 headless investigations in the blind
+mode of the runner, in four rounds, on four Claude models: Fable 5, Opus 5, Sonnet 5 and Fable 5.2
+(`claude-fable-5`, `claude-opus-5`, `claude-sonnet-5`, `claude-fable-5-2`). The record is no comparison
+of four models: the two rounds on Fable 5.2 ran on that model alone, at another effort level than
+bench-v2 and with a newer instruction file of the operator, so a difference to bench-v2 is no difference
+of the model. bench-v1 (2026-08-19 to 2026-08-26) is 90 runs on the first three models, before the
+corpus was corrected; 6 of its Sonnet runs left no journal and count as failed runs. bench-v2 is the 90
+runs of the table. The two rounds on Fable 5.2 (2026-11-15) are 30 runs each. The protocol holds the
+count, the numbers and the false-fail table of each round, and the limits of each round, the limits of
+the blind mode among them.
 
 | Model | Journals | Pass (pre-registered) | Pass (class-agnostic) | Root-cause acc. | Citations | Tokens (median) | Wall s (median) |
 |---|---|---|---|---|---|---|---|
@@ -59,7 +61,7 @@ false-fail table are in the protocol.
 | Opus 5 | 30/30 | 63% | 63% | 67% | 97% | 2.21M | 610 |
 | Sonnet 5 | 30/30 | 73% | 73% | **86%** | **100%** | 3.38M | 576 |
 
-The two pass columns are equal this round. The first round's gap between them was the
+The two pass columns are equal this round. The gap between them in bench-v1 was the
 incident-class label ([#63](https://github.com/lyudmylan/konan/issues/63)); the taxonomy fix ([#77](https://github.com/lyudmylan/konan/issues/77))
 removed it. What remains in the 26 failed runs is read row by row in the false-fail table
 of the protocol: 13 are a `must_claim` matcher that did not list the agent's wording while
@@ -85,7 +87,7 @@ in the protocol. Tier 3 now differs by model as scored, and on the verdict and t
 every tier-3 run of every model is right: the scored spread is matcher vocabulary, the
 content is at the ceiling, and on this transparent lab the tier separates the models on
 cost, not on findings. One journal was refused by the scorer and counts as failed. Sonnet's six missing
-journals of the first round did not recur: the same operator command was denied and the
+journals of bench-v1 did not recur: the same operator command was denied and the
 model continued. The earlier batch invalidated by a runner bug stays archived, not deleted,
 and is described in the protocol.
 
