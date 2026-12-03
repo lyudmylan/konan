@@ -44,6 +44,15 @@ N = 3, one small lab - on the corpus corrected after the first round. Protocol, 
 rounds and the false-fail table: [eval/BENCHMARK.md](eval/BENCHMARK.md); generated table:
 [eval/BENCHMARK-results.md](eval/BENCHMARK-results.md).
 
+The table is one round of four. The whole benchmark record is 240 blind headless investigations on
+four Claude models, 60 on each: Fable 5, Opus 5, Sonnet 5 and Fable 5.2 (`claude-fable-5`,
+`claude-opus-5`, `claude-sonnet-5`, `claude-fable-5-2`). bench-v1 (2026-08-19 to 2026-08-26) is 90
+runs on the first three models, before the corpus was corrected; 6 of its Sonnet runs left no journal.
+bench-v2 is the 90 runs of the table. Two rounds on Fable 5.2 (2026-11-15) are 30 runs each. The
+rounds on Fable 5.2 are not in the table: they ran on one model, at another effort level than bench-v2,
+so they support no comparison of models. The count, the numbers of each round, its limits and its
+false-fail table are in the protocol.
+
 | Model | Journals | Pass (pre-registered) | Pass (class-agnostic) | Root-cause acc. | Citations | Tokens (median) | Wall s (median) |
 |---|---|---|---|---|---|---|---|
 | Fable 5 | 30/30 | **77%** | **77%** | **86%** | **100%** | **1.47M** | **405** |

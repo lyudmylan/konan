@@ -10,6 +10,27 @@ In the archived journals and sidecars, the operator's home-directory prefix in q
 recorded commands is redacted to `<checkout>` (the lab checkout) or `<home>`; the claim surfaces, the
 evidence ids and the timestamps are untouched, so no score changes.
 
+## The rounds of the record
+
+Four rounds, 240 blind investigations, four models, 60 investigations on each model. A run is one sidecar
+file (`*.meta.json`) in the folder of its round; the runner starts each run blind. The README states this
+count.
+
+| Round (run id) | Dates | Models | Runs | Journals | In the published table |
+| --- | --- | --- | --- | --- | --- |
+| `bench-v1` | 2026-08-19 to 2026-08-26 | `claude-fable-5`, `claude-opus-5`, `claude-sonnet-5` | 90 | 84 | No: the corpus was corrected after it |
+| `bench-v2` | 2026-11-02 to 2026-11-03 | `claude-fable-5`, `claude-opus-5`, `claude-sonnet-5` | 90 | 90 | Yes |
+| `move-fable-5-2` | 2026-11-15 | `claude-fable-5-2` | 30 | 30 | No: one model, another effort level |
+| `fable-5-2-round-2` | 2026-11-15 | `claude-fable-5-2` | 30 | 30 | No: one model, another effort level |
+
+The dates are the ones that the section of each round states. Not in the count:
+- `bench-v1-invalid-logs`: 30 runs on `claude-sonnet-5` that a defect of the runner made invalid. They
+  are archived and described in the section of bench-v1.
+- The method comparison: 30 runs on `claude-fable-5-2`, 10 on the konan side and 20 on the plain side, of
+  which 10 are not valid. It compares the method, and it is no round of the benchmark. Its four smoke runs
+  on `claude-haiku-5-5` say nothing on the quality of an investigation.
+- `2026-08-18-smoke` and `smoke-78`: one run each, a test of the runner.
+
 ## The question
 
 With the methodology (skills) held constant, how well does each model investigate —
@@ -483,6 +504,7 @@ uv run eval/bench.py --runs eval/runs/bench-v2 -o eval/BENCHMARK-results.md
 Two rounds of 30 investigations, the ten fixtures with three repetitions each, on one model. They ran
 before and after two corrections of the benchmark, and their files are committed whole under `eval/runs/`.
 The two rounds are no part of the published table (`eval/BENCHMARK-results.md`, the README).
+The README counts them in the record and gives no result of them.
 They ran once each on one model at one effort level, so they support no comparison of models.
 
 - **The first round**, run id `move-fable-5-2`: at 8e62e4e, before the widened matchers (#90) and before
