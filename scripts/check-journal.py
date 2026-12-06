@@ -14,8 +14,10 @@ resolves, the root cause names a validated hypothesis, and `wall_clock_seconds` 
 `concluded` minus `started`. It prints each violation in one pass, one on a line, with the
 expected value where the contract gives one.
 
-An investigation runs it one time after the write of the journal. The eval scorer imports
-the functions of this file, so the command and the scorer cannot differ on these checks.
+An investigation runs it after the write of the journal, and again after a correction.
+The eval scorer imports the functions of this file, so the command and the scorer cannot
+differ on these checks. The command writes no file of the repo. It runs with `uv`, which
+fetches the two packages on the first use and keeps them in its own cache.
 
 Exit codes: 0 = no violation; 1 = one violation or more; 2 = the file is not a journal
 (no frontmatter, not YAML, an unknown contract version) or the call names no file.
@@ -128,8 +130,14 @@ def referential_violations(core):
 
 
 def violations(core, validator):
-    """Both layers, in the order the scorer lists them."""
-    return schema_violations(core, validator) + referential_violations(core)
+    """Both layers, in the order the scorer lists them. A machine core of the wrong types (a text
+    where the contract has a mapping) can stop the referential layer: the schema violations are
+    printed all the same, with one line that says why the second layer did not run."""
+    found = schema_violations(core, validator)
+    try:
+        return found + referential_violations(core)
+    except (AttributeError, TypeError):
+        return found + ["the referential checks could not run on this shape: correct the schema violations first"]
 
 
 def main(argv=None):

@@ -43,7 +43,10 @@ session makes the triage sweep itself, the judge runs in every investigation, an
 start only in a second round, when the judge does not validate the conclusion. Each round of this record,
 and the konan side of the method comparison, ran before that date,
 with the parallel lenses in the first round. A round after that date names its commit, and its numbers do
-not continue the numbers of the earlier rounds. The first measure of the new procedure is one round of ten runs on `claude-fable-5-2` under
+not continue the numbers of the earlier rounds. The clock of a journal changed too: `concluded` is now the
+stamp before the write of the journal, and no stamp follows the write, so the journal clock leaves out
+the write and the check. Some sessions of before took a second stamp after the write. A comparison across
+that date uses the clock of the runner around the session, as the method comparison does. The first measure of the new procedure is one round of ten runs on `claude-fable-5-2` under
 the conditions of `method-1-konan`. Its rule is fixed before the round: with 9 or 10 of 10 on "verdict and
 cause right" the new procedure stays the default, and with less the parallel lenses return to the first
 round.

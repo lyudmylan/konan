@@ -1403,6 +1403,14 @@ def test_check_journal_reports_each_violation():
     assert "wall_clock_seconds 599 != concluded - started (600)" in found, found      # the wall clock
     assert lines[-1].startswith(f"{len(found)} violations in "), lines
 
+    # A machine core of the wrong types stops the referential layer: the schema violations are printed
+    # all the same, with one line that says why the second layer did not run.
+    core = base_core_v2()
+    core["evidence"] = ["E1"]
+    status, found, lines = _check_journal_output(journal(core))
+    assert status == 1 and any(v.startswith("evidence/0") for v in found), lines
+    assert found[-1].startswith("the referential checks could not run"), found
+
     for text in ("no fences\n", "---\nkonan_journal: 99\n---\nbody\n"):
         f = tempfile.NamedTemporaryFile("w", suffix=".md", delete=False)
         f.write(text)

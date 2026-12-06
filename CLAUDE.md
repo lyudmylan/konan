@@ -1,9 +1,10 @@
 # Claude Code instructions
 
 For work on this repo, read `AGENTS.md` first — it is how to work in this repo (lab
-boundary, workflow, commands). An investigation (`/konan`, `/oncall`, the investigate
-skill) is not work on this repo. An investigation does not read it. The investigate skill
-and the surface contract hold all that an investigation needs.
+boundary, workflow, commands). An investigation (the investigate skill, started by
+`/konan` or by an on-call shift) is not work on this repo. An investigation does not read it.
+The investigate skill names each file that an investigation needs: the surface contract,
+the report contract and the lens files.
 
 `docs/product.md` is the product source of truth — ground planning and scope decisions
 in it. The repo follows Charter (`charter.toml`; the section "Charter" of `AGENTS.md`).

@@ -25,14 +25,16 @@ Prime directives, in force for every step:
 
 ## 0. Setup
 
-The setup is one message, and the read of the surface contract is the next one, because
-its path comes from the answer of the first. The first message holds: the read of this
-file, the read of [report-contract.md](report-contract.md), and the command of item 1 as
-a call of its own. When the trigger that started you made these calls already, do not
-repeat them. The second message holds the read of the surface contract and the read of
-the three lens files under `lenses/`. An investigation reads no other file of
-instructions: not `AGENTS.md`, not `docs/triggers.md`, and not the schema file, which the
-check of the journal enforces.
+The setup is two messages. The first message holds: the read of this file, the read of
+[report-contract.md](report-contract.md), the list of the lens files (a Glob of
+`skills/investigate/lenses/*.md`), the command of item 1 as a call of its own, and the
+time stamp of the start (`date -u +%Y-%m-%dT%H:%M:%SZ`) when the trigger that started
+you did not take it. When that trigger made one of these calls already, do not repeat
+it. The second message holds the read of the surface contract and the read of each lens
+file: their paths come from the answers of the first message. The investigation itself
+reads no other file of instructions: not `AGENTS.md`, not `docs/triggers.md`, and not
+the schema file, which the check of the journal enforces. A trigger skill reads what its
+own text names.
 
 1. Read the target surface contract — the document defining what you may probe, where
    logs live, and what metrics exist. The adapter in use is named by the environment
@@ -45,9 +47,10 @@ check of the journal enforces.
    nothing outside that contract.
 2. Record the complaint verbatim (who reports what, since when — as given).
 3. Budget for this investigation, unless the caller overrides: at most 2 rounds, the
-   parallel lenses in the second round only, at most 3 deep-dive agents per round. When
-   the budget runs out you conclude with the honest state — never with manufactured
-   certainty.
+   parallel lenses in the second round only, at most 3 deep-dive agents per round. A
+   deep-dive agent that works through a lens file is no lens of the triage, and it can
+   run in each round. When the budget runs out you conclude with the honest state — never
+   with manufactured certainty.
 
 ## 1. Baseline — know normal before declaring abnormal
 
@@ -58,13 +61,14 @@ validation probes that prediction.
 
 ## 2. Triage: one sweep by the orchestrator (cheap; it gates everything after it)
 
-The orchestrator makes the triage sweep itself. The three lens files under `lenses/`,
-which you read in the setup, are your list of what to look for in each domain. Sweep
+The orchestrator makes the triage sweep itself. The three lens files, which you read
+in the setup, are your list of what to look for in each domain. Sweep
 each domain against the baseline with targeted queries. Sweep all three also when the
 complaint names one: complaint framing is untrusted (misattribution is normal, and
 secondary causes hide behind obvious ones). For each domain, record its anomalies with
-cited evidence, or "no anomaly" with the checks you made. A domain you did not look at
-is a blind spot you accepted: record it under Gaps.
+cited evidence, or "no anomaly" with the checks you made. When the surface gives you no
+way to look at a domain, say so under Gaps: that is the one reason to leave a domain
+out.
 
 Turn the findings into a hypothesis list. A hypothesis is:
 `{cause statement, incident class, prediction (observable state it implies), evidence so
@@ -106,8 +110,12 @@ prevents narrative capture.
 
 ## 5. Iterate or conclude
 
+The conclusion is the claim that you propose as the result: the hypothesis of the root
+cause, or the claim of no incident. The verdict of the judge on that claim decides.
+
 - A **validated** hypothesis whose prediction was confirmed by probing, or a validated
-  claim of no incident → conclude.
+  claim of no incident → conclude. When the judge validates a hypothesis whose prediction
+  no probe confirmed yet, probe the prediction first.
 - The parallel lenses run only in a second round, after a judge verdict that does not
   validate the conclusion. When the judge gives the hypothesis of the conclusion a state
   other than validated, or does not validate the claim of no incident, and the budget
@@ -115,17 +123,18 @@ prevents narrative capture.
   exclude, and for a vague complaint that is all of them. Never spawn a lens as coverage
   theater. Spawn them in a single message so they run in parallel, each blind to the
   others and to your story. Each lens prompt contains exactly: the lens file path, the
-  surface contract path, the complaint verbatim, and the baseline summary. It holds
-  nothing else: not your hypotheses, and not the verdict of the judge. Each lens answers
-  only:
+  surface contract path, the complaint verbatim, the baseline summary, and the question
+  below. It holds nothing else: not your hypotheses, and not the verdict of the judge.
+  Each lens answers only:
 
   > "Anomalies in your domain? At most 3 findings, each with cited evidence. No deep
   > dives, no fixes, no speculation beyond your domain."
 
   Collect the findings, deduplicate them against your list, and refine the hypothesis
-  list. The judge's "what would settle it" items are targeted gathering for this round:
-  the orchestrator still selects which hypotheses proceed (step 3). Then a fresh judge
-  judges the refined list (step 4).
+  list. The judge's "what would settle it" items are targeted gathering for this round.
+  The orchestrator gathers them itself, or gives one to a deep-dive agent, and it still
+  selects which hypotheses proceed (step 3). Then a fresh judge judges the refined list
+  (step 4).
 - Budget or evidence exhausted → conclude with the honest state: ranked hypotheses,
   verdicts, and gaps.
 
@@ -134,8 +143,9 @@ prevents narrative capture.
 The investigation ends by writing exactly one file, the journal, per
 [report-contract.md](report-contract.md): `journals/<YYYY-MM-DD>-<slug>.md` — a YAML
 machine core (shape-enforced by [journal.schema.json](journal.schema.json)) over a
-human body. Take the time stamp of the conclusion with one `date` call before you write:
-it is `concluded`, and you take no second stamp after the write. While writing it:
+human body. Take the time stamp of the conclusion with one call before you write
+(`date -u +%Y-%m-%dT%H:%M:%SZ`): it is `concluded`, and you take no second stamp after
+the write. While writing it:
 
 - **Verdict**: root-cause-identified / no-active-incident (latent findings ride along)
   / inconclusive. The machine core carries the complete tested-hypothesis list with
@@ -150,15 +160,28 @@ it is `concluded`, and you take no second stamp after the write. While writing i
 - **Safe next steps** — read-only suggestions only; remediation is out of scope.
 - **Gaps**: what could not be checked, and why — an empty list is a deliberate claim
   that nothing was out of reach.
+- **The section `## Investigation`** tells the rounds as they ran: the triage is the
+  sweep of the orchestrator, and the lenses are named only when a second round started
+  them.
 
 After the write, in your next message: Run `scripts/check-journal.py` on the journal,
 and write no check script of your own. The command is `scripts/check-journal.py
-journals/<id>.md`, with nothing chained to it. It checks the schema and the referential
-rules of the report contract, and it prints every violation in one pass. Correct them
-all with edits in one message, then run the command again. A pass ends the
-investigation: give your final answer. Where the command does not exist (a workspace
-without the konan scripts), apply the two enforcement layers of the report contract by
-hand, and say so under Gaps.
+journals/<id>.md`, where `<id>` is the name of the file that you wrote, with nothing
+chained to it. It checks the schema and the referential rules of the report contract,
+and it prints every violation in one pass, each on a line that starts with
+`violation:`. Correct them all with edits in one message, then run the command again.
+After two rounds of corrections, record each violation that stays under Gaps and stop
+correcting. A pass ends the investigation. The check is part of the investigation: a
+trigger that commits the journal or pages a person does that after the check. Then
+return to the trigger that started you for its next step; with no such step, give your
+final answer.
+
+When the command cannot check the journal, apply the two enforcement layers of the
+report contract by hand, and say so under Gaps. That is the case when the command does
+not exist (a workspace without the konan scripts), when it is refused, and when it ends
+with no line that starts with `ok:`, `violation:` or `unreadable:`. Only in that case
+you read the schema file. A line `unreadable:` names a fault of the frontmatter: correct
+it and run the command again.
 
 ## Rules that survive contact
 

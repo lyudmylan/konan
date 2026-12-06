@@ -63,10 +63,14 @@ is the point.
      ladder's cheap-triage-first rung. The parallel lenses are the second round: when
      the judge does not validate the conclusion, each lens answers "anomalies in my
      domain?" over the same evidence, blind to the others and to the story of the main
-     session (diverse first looks are the point). Until 2026-12-06 the parallel lenses
-     were the first round of every investigation. The method comparison of 2026-12-01
-     (`eval/BENCHMARK.md`) measured that round at about a quarter of the tokens of an
-     investigation, with no difference in the result that one repetition can show.
+     session (a look that the story did not shape is the point). Until 2026-12-06 the
+     parallel lenses were the first round of every investigation. The method comparison
+     of 2026-12-01 (`eval/BENCHMARK.md`) counted that round at about a quarter of the
+     tokens of an investigation. It did not measure the result without that round: the
+     next round measures it. Known risk of the change: in the first round no look is
+     independent of the story of the main session, and the judge sees only the
+     hypotheses that the main session formed. A wrong story that the judge validates
+     gets no second round.
   2. **Deep-dive — hypothesis-parallel.** Each candidate cause becomes a focused
      workstream through the fitting lens, tasked to confirm *and* refute with targeted
      queries. Never summarize-everything.
