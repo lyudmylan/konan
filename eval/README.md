@@ -192,7 +192,9 @@ Per (fixture, repetition) the runner gives the fixture a clean lab when it says
 `setup.lab: fresh` (process restarted **and** `lab/logs` deleted — counters reset with
 the process, log files do not), executes the `stage` list (operator side — the runner may use curl,
 the investigator may not), runs `/konan <complaint verbatim>` in a fresh headless
-session (`claude -p --model <m> --permission-mode acceptEdits`) inside a blinded
+session (`claude -p --model <m> --permission-mode acceptEdits`, with the allow entries of the
+settings of the working copy as `--allowedTools`: the harness ignores the allow entries of the
+settings file in a folder that no person trusted, and the working copy is such a folder) inside a blinded
 worktree, copies the journal to `eval/runs/<run-id>/<model>/<scenario>-r<n>.md`, writes
 `<scenario>-r<n>.meta.json` from the run's JSON envelope (session id, turns, duration,
 `modelUsage` = tokens for the whole run including subagents, API-equivalent cost,

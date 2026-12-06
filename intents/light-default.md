@@ -41,7 +41,17 @@ does not confirm the result. One command checks the journal after it is written.
   form `scripts/check-journal.py journals/` with the name of the file. The rules file names a wider allow
   list as a decision of the grade of the specification, so this entry is named here: the command reads one
   file of the folder `journals/` and writes no file of the repo. `uv` can fetch the two packages on the
-  first use, and it writes its own cache.
+  first use, and it writes its own cache. The entry ends with `journals/*`, with no colon before the star:
+  the harness reads `:*` as the start of a new word, and such an entry does not match the name of a file
+  that follows `journals/` directly. A test session showed it.
+- Decision of the leader, 2026-12-06: the eval runner gives the allow entries of the working copy to each
+  session on the command line (`claude --allowedTools`). The working copy of a round is a new folder that
+  no person trusted. The harness of version 2.1.337 ignores the allow entries of the settings file of
+  such a folder, and it refuses each command of the list with a request for approval. The first smoke
+  attempt ended there, with no journal. An entry of the command line applies. The entries are the ones of
+  the settings file of the working copy, in their order, so the pre-approved surface of a session is the
+  same as in each round before. The deny entries and the boundary hook stay as they are: the hook runs in
+  such a folder too. The change is in `eval/run.py`, for each run, with a side or without.
 - Decision: after the write of the journal the session runs the command, and it writes no check script of
   its own. The skill says it in these words: "Run `scripts/check-journal.py` on the journal, and write no
   check script of your own." The field `concluded` is the time stamp that the session takes before the
@@ -61,10 +71,13 @@ does not confirm the result. One command checks the journal after it is written.
   paragraph with the date of the change. `README.md` gets one sentence in the section of the benchmark
   table, in these words: "Each number of this section was measured with the parallel lenses in the first
   round."
-- `eval/runs/smoke-156-konan/`: two investigations on `claude-haiku-5-5` with the option `--side konan`,
+- `eval/runs/smoke-156-konan-b/`: two investigations on `claude-haiku-5-5` with the option `--side konan`,
   the healthy baseline and the latency scenario. Committed as they ran, except the redaction of a
   home-directory prefix by the rule of `eval/BENCHMARK.md`. They show that the new flow runs from the
   prompt to a journal that the scorer reads. They say nothing on the quality or the cost of the change.
+- `eval/runs/smoke-156-konan/`: the first attempt, at the commit before the change of the runner. Its two
+  sessions ended with no journal after the first refused command. The folder stays as it ran, with a note
+  that says so. A plan is registered with its commit, so the valid runs have a run id of their own.
 
 ## Out of scope
 
@@ -79,7 +92,10 @@ does not confirm the result. One command checks the journal after it is written.
   contract byte for byte, so the contract does not name the new command.
 - The lens files, the prompt of the judge, the on-call skill and the adapter skill.
 - The boundary hook. The command needs no change of the hook. When a smoke run shows that the hook or the
-  harness refuses the command, the work stops and the leader decides.
+  harness refuses the command, the work stops and the leader decides. The first smoke attempt showed a
+  refusal by the harness, and the leader decided the change of the runner that the scope names.
+- The entry `Bash(git add journals/:*)` of the settings, which has the form with the colon. The hook
+  allows that command by its own rule, so no session met a refusal.
 - The fixtures, the matchers and the scorer semantics. The scorer keeps each result that it gives today.
 
 ## Acceptance checks
@@ -97,7 +113,7 @@ Each check proves one sentence of the goal or of the scope.
    `eval/runs/method-1-plain-b`, the violations of the command are the format violations of the scorer.
    test: `eval/tests.py`, `test_check_journal_agrees_with_the_scorer`
 3. The settings allow the command, and no other new entry.
-   command: `grep -qF '"Bash(scripts/check-journal.py journals/:*)"' .claude/settings.json && [ "$(git diff origin/main -- .claude/settings.json | grep -c '^+ ')" -le 2 ]`
+   command: `grep -qF '"Bash(scripts/check-journal.py journals/*)"' .claude/settings.json && [ "$(git diff origin/main -- .claude/settings.json | grep -c '^+ ')" -le 2 ]`
 4. The skill states the three rules of the loop and the rule of the check in the words of this intent.
    command: `s=$(tr '\n' ' ' < skills/investigate/SKILL.md | tr -s ' '); echo "$s" | grep -qF 'The orchestrator makes the triage sweep itself.' && echo "$s" | grep -qF 'The judge runs in every investigation, also for a conclusion of no incident.' && echo "$s" | grep -qF 'The parallel lenses run only in a second round, after a judge verdict that does not validate the conclusion.' && echo "$s" | grep -qF 'and write no check script of your own.'`
 5. The setup names the files of an investigation and no other: the rules file of Claude Code says that an
@@ -109,25 +125,29 @@ Each check proves one sentence of the goal or of the scope.
    command: `for f in docs/product.md docs/architecture.md README.md skills/README.md; do grep -qi 'second round' "$f" || exit 1; done; tr '\n' ' ' < README.md | tr -s ' ' | grep -qF 'Each number of this section was measured with the parallel lenses in the first round.' && grep -q 'parallel lenses in the first round' eval/BENCHMARK.md`
 7. The change touches no file of the hook, no lens file, and neither the report contract nor the schema.
    command: `git diff --quiet origin/main -- hooks skills/investigate/lenses skills/investigate/report-contract.md skills/investigate/journal.schema.json`
-8. No file of the smoke directory carries a home-directory path of macOS, Linux or Windows.
-   command: `[ -d eval/runs/smoke-156-konan ] && ! grep -rIqE '/Users/|/home/[a-z]|/root/|[A-Za-z]:\\Users' eval/runs/smoke-156-konan`
+8. No file of the two smoke directories carries a home-directory path of macOS, Linux or Windows.
+   command: `[ -d eval/runs/smoke-156-konan ] && [ -d eval/runs/smoke-156-konan-b ] && ! grep -rIqE '/Users/|/home/[a-z]|/root/|[A-Za-z]:\\Users' eval/runs/smoke-156-konan eval/runs/smoke-156-konan-b`
 9. The quality checks and the contract checks pass.
    command: `charter-gate quality --contract charter.toml && charter-check all charter.toml`
+10. The command of a session carries each allow entry of the settings of the working copy, in their
+    order, before the prompt, and the runner reads them from the working copy of the round.
+    test: `eval/tests.py`, `test_runner_passes_the_allow_entries`
 
 This work item changes the behaviour of the product. The contract names no product test, because each start
-of the product is a model call against a running lab. The two smoke investigations of check 10 show the
+of the product is a model call against a running lab. The two smoke investigations of check 11 show the
 change.
 
 ## Manual checks
 
-10. The two smoke investigations end with a journal that the scorer reads, and their session records show
-    the new flow: the command of the check ran, the session wrote no check script of its own, the judge
-    ran, and the parallel lenses started only after a judge verdict that did not validate the conclusion.
+11. The two smoke investigations of `eval/runs/smoke-156-konan-b` end with a journal that the scorer
+    reads, and their session records show the new flow: the command of the check ran, the session wrote
+    no check script of its own, the judge ran, and the parallel lenses started only after a judge verdict
+    that did not validate the conclusion.
     who: the author of the change request runs the two investigations, counts these events in the session
     records with a command, and writes the counts into the change request, with the count of the steps
     after the write of the journal. Not automatic: each run is a model call against a running lab, and the
     session records are on the computer of the operator, outside the repository.
-11. The skill tells one procedure with no contradiction between its sections: a reader who knows only the
+12. The skill tells one procedure with no contradiction between its sections: a reader who knows only the
     skill gives the same order of steps for three cases (a clear cause, no incident, a judge verdict that
     does not validate), and that order is the one of this intent. drafted by the agent, reviewed by an
     agent that is not the author, confirmed by the leader with the merge. Each reading that stays open is

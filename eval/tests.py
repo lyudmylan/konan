@@ -1364,6 +1364,31 @@ def test_compare_table_counts_each_side():
     assert len(head.strip().strip("|").split("|")) == 13, head
 
 
+def test_runner_passes_the_allow_entries():
+    # Check 10 of intents/light-default.md: the command of a session carries each allow entry of the
+    # settings of the working copy, in their order. The option takes each argument up to the next option,
+    # so the entries stand before `--permission-mode` and the prompt stays the last argument.
+    settings = json.loads((EVAL.parent / ".claude/settings.json").read_text())
+    entries = runner.allow_entries(EVAL.parent)
+    assert entries == settings["permissions"]["allow"] and len(entries) > 5, entries
+    cmd = runner.session_command("claude", "m", "high", "p", isolated=True, allowed=entries)
+    first = cmd.index("--allowedTools") + 1
+    assert cmd[first:first + len(entries)] == entries, cmd
+    assert cmd[first + len(entries):] == ["--permission-mode", "acceptEdits", "--output-format", "json", "p"], cmd
+    assert "--allowedTools" not in runner.session_command("claude", "m", "high", "p")
+    with tempfile.TemporaryDirectory() as tmp:
+        assert runner.allow_entries(tmp) == []
+        (Path(tmp) / ".claude").mkdir()
+        (Path(tmp) / ".claude/settings.json").write_text('{"hooks": {}}')
+        assert runner.allow_entries(tmp) == []
+    assert "allowed=allow_entries(wt)" in (EVAL / "run.py").read_text()
+    # The entry of the journal check has the form that the harness matches against a file name that
+    # follows `journals/` directly: a star with no colon before it.
+    assert "Bash(scripts/check-journal.py journals/*)" in entries
+    # The plain side keeps the settings file, so its sessions get the same entries.
+    assert ".claude/settings.json" in runner.PLAIN_KEEP
+
+
 # --- the check of a journal as a command (scripts/check-journal.py) - the pins of intents/light-default.md
 def _check_journal_output(path):
     """Run the command on one file: its status, and the text of each violation that it printed."""
@@ -1470,6 +1495,7 @@ if __name__ == "__main__":
               test_compare_table_counts_each_side):
         t()
     print("OK: 5 comparison pins hold")
-    for t in (test_check_journal_reports_each_violation, test_check_journal_agrees_with_the_scorer):
+    for t in (test_check_journal_reports_each_violation, test_check_journal_agrees_with_the_scorer,
+              test_runner_passes_the_allow_entries):
         t()
-    print("OK: 2 journal check pins hold")
+    print("OK: 3 light default pins hold")
