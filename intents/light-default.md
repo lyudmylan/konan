@@ -34,8 +34,9 @@ does not confirm the result. One command checks the journal after it is written.
   budget. In the ten runs of the comparison none started.
 - Decision: one command checks a journal: `scripts/check-journal.py <journal>`. It checks the schema and
   the referential rules of the report contract. It prints each violation in one pass, with the expected
-  value where the contract gives one, and it ends with a status other than 0 when a violation exists. The
-  scorer and the command use the same code for these checks. The command runs with `uv` and the two
+  value where the contract gives one, and it ends with a status other than 0 when a violation exists. It
+  refuses a path that resolves outside the folder `journals/` of the repo, so the pre-approved form reads
+  no other file. The scorer and the command use the same code for these checks. The command runs with `uv` and the two
   packages of the scorer; `uv` is a prerequisite that the setup skill checks already.
 - Decision: the command is in the pre-approved surface of a session. `.claude/settings.json` allows the
   form `scripts/check-journal.py journals/` with the name of the file. The rules file names a wider allow
@@ -56,16 +57,18 @@ does not confirm the result. One command checks the journal after it is written.
   its own. The skill says it in these words: "Run `scripts/check-journal.py` on the journal, and write no
   check script of your own." The field `concluded` is the time stamp that the session takes before the
   write, and the session takes no second stamp after the write.
-- Decision: the setup of an investigation is one step, with the files that an investigation needs and no
-  other: the skill, the surface contract, the report contract, and the three lens files. The read of the
-  surface contract and of the lens files is a second step, because the path of the contract comes from the
-  answer of the first step. An investigation does not read `AGENTS.md`, `docs/triggers.md` or the schema
+- Decision: the setup of an investigation is two steps, with the files that an investigation needs and
+  no other: the skill, the surface contract, the report contract, and the three lens files. The read of
+  the surface contract and of the lens files is the second step, because the path of the contract comes
+  from the answer of the first step. An investigation does not read `AGENTS.md`, `docs/triggers.md` or the schema
   file. `CLAUDE.md` says that `AGENTS.md` is for work on this
   repo and that an investigation does not read it. `skills/konan/SKILL.md` gives the whole shape of the
   complaint object, and it says that a manual trigger does not read `docs/triggers.md`.
 - The documents that describe the loop say the same as the skill: `docs/product.md` ("The loop"),
   `docs/architecture.md` (the picture of the loop), `README.md` ("Skills carry the methodology"),
-  `skills/README.md`, and the description line of the skill.
+  `skills/README.md`, the description line of the skill, and the description of the plugin
+  (`.claude-plugin/plugin.json`). The setup skill (`skills/setup/SKILL.md`) says that the check command
+  needs `uv`.
 - Decision: the README and the protocol document say that each benchmark number of before this change is a
   number of the procedure with the parallel lenses in the first round. `eval/BENCHMARK.md` gets one
   paragraph with the date of the change. `README.md` gets one sentence in the section of the benchmark
@@ -114,13 +117,13 @@ Each check proves one sentence of the goal or of the scope.
 1. The command accepts a valid journal with the status 0. For a journal with more than one violation it
    prints each one in one pass and ends with another status: a field outside the schema, a reference that
    names no evidence entry, a root cause on a hypothesis that is not validated, and a wall clock that is
-   not `concluded` minus `started`, with the expected number.
+   not `concluded` minus `started`, with the expected number. It refuses a path outside `journals/`.
    test: `eval/tests.py`, `test_check_journal_reports_each_violation`
 2. The scorer and the command use the same code: for each journal of `eval/runs/method-1-konan` and of
    `eval/runs/method-1-plain-b`, the violations of the command are the format violations of the scorer.
    test: `eval/tests.py`, `test_check_journal_agrees_with_the_scorer`
 3. The settings allow the command, and no other new entry.
-   command: `grep -qF '"Bash(scripts/check-journal.py journals/*)"' .claude/settings.json && [ "$(git diff origin/main -- .claude/settings.json | grep -c '^+ ')" -le 2 ]`
+   command: `grep -qF '"Bash(scripts/check-journal.py journals/*)"' .claude/settings.json && [ "$(git diff origin/main -- .claude/settings.json | grep -c '^+ ')" -le 1 ]`
 4. The skill states the three rules of the loop and the rule of the check in the words of this intent.
    command: `s=$(tr '\n' ' ' < skills/investigate/SKILL.md | tr -s ' '); echo "$s" | grep -qF 'The orchestrator makes the triage sweep itself.' && echo "$s" | grep -qF 'The judge runs in every investigation, also for a conclusion of no incident.' && echo "$s" | grep -qF 'The parallel lenses run only in a second round, after a judge verdict that does not validate the conclusion.' && echo "$s" | grep -qF 'and write no check script of your own.'`
 5. The setup names the files of an investigation and no other: the rules file of Claude Code says that an

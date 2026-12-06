@@ -18,7 +18,8 @@ The intent, the plan, and the change are in one change request; the merge of the
    text.
 5. `skills/konan/SKILL.md`: the first message of a manual trigger, and no read of `docs/triggers.md`.
    `CLAUDE.md`: `AGENTS.md` is for work on this repo.
-6. The documents of the loop: `docs/product.md`, `docs/architecture.md`, `README.md`, `skills/README.md`.
+6. The documents of the loop: `docs/product.md`, `docs/architecture.md`, `README.md`, `skills/README.md`,
+   the description of the plugin (`.claude-plugin/plugin.json`). `skills/setup/SKILL.md`: why `uv` is needed.
    The README and `eval/BENCHMARK.md` say what the benchmark numbers of before this change measured.
 7. Add the two tests to `eval/tests.py` and run the three quality commands.
 8. Commit, then run the two smoke investigations from that commit:
@@ -51,6 +52,8 @@ The intent, the plan, and the change are in one change request; the merge of the
 - `docs/architecture.md`
 - `README.md`
 - `skills/README.md`
+- `skills/setup/SKILL.md`
+- `.claude-plugin/plugin.json`
 - `eval/BENCHMARK.md`
 - `eval/runs/smoke-156-konan/` (new, the stopped attempt)
 - `eval/runs/smoke-156-konan-b/` (new)

@@ -7,7 +7,9 @@
 
     scripts/check-journal.py journals/<id>.md
 
-It reads one journal and writes nothing. It checks the machine core against the schema
+It reads one journal of the folder `journals/` of this repo and writes nothing. A path that
+resolves outside that folder is refused, so the pre-approved form of the command reads no
+other file. It checks the machine core against the schema
 (skills/investigate/journal.schema.json) and against the referential rules of the report
 contract (skills/investigate/report-contract.md, "Enforcement layers"): each reference
 resolves, the root cause names a validated hypothesis, and `wall_clock_seconds` is
@@ -20,7 +22,8 @@ differ on these checks. The command writes no file of the repo. It runs with `uv
 fetches the two packages on the first use and keeps them in its own cache.
 
 Exit codes: 0 = no violation; 1 = one violation or more; 2 = the file is not a journal
-(no frontmatter, not YAML, an unknown contract version) or the call names no file.
+(no frontmatter, not YAML, an unknown contract version), or the call names no file or a
+file outside `journals/`.
 """
 import json
 import sys
@@ -32,6 +35,8 @@ from jsonschema import Draft202012Validator
 
 JOURNAL_SCHEMA = Path(__file__).resolve().parent.parent / "skills" / "investigate" / "journal.schema.json"
 JOURNAL_VERSIONS = (1, 2)
+JOURNALS = Path(__file__).resolve().parent.parent / "journals"
+USAGE = "usage: scripts/check-journal.py journals/<id>.md (a file of the folder journals/ of this repo)"
 
 
 class Unreadable(Exception):
@@ -140,12 +145,18 @@ def violations(core, validator):
         return found + ["the referential checks could not run on this shape: correct the schema violations first"]
 
 
-def main(argv=None):
+def main(argv=None, any_folder=False):
+    """`any_folder` is for the tests, which check journals of temporary folders and of the eval
+    rounds. The command itself passes nothing, so it reads a file of `journals/` only: the path is
+    resolved first, so `journals/../<file>` and a link that leaves the folder are refused."""
     args = sys.argv[1:] if argv is None else list(argv)
     if len(args) != 1 or args[0].startswith("-"):
-        print("usage: scripts/check-journal.py journals/<id>.md")
+        print(USAGE)
         return 2
     path = args[0]
+    if not any_folder and JOURNALS not in Path(path).resolve().parents:
+        print(USAGE)
+        return 2
     try:
         core = read_core(Path(path).read_text(encoding="utf-8"))
     except UnicodeDecodeError:

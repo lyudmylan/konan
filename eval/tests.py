@@ -1396,7 +1396,7 @@ def _check_journal_output(path):
     import io
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        status = score.journal_check.main([str(path)])
+        status = score.journal_check.main([str(path)], any_folder=True)
     lines = out.getvalue().splitlines()
     return status, [line[len("violation: "):] for line in lines if line.startswith("violation: ")], lines
 
@@ -1446,6 +1446,19 @@ def test_check_journal_reports_each_violation():
     import io
     with contextlib.redirect_stdout(io.StringIO()):
         assert score.journal_check.main([]) == 2                                      # no file named
+    # The command itself reads a file of `journals/` only: a path that leaves the folder is refused
+    # with the usage line, and a journal of the folder is checked.
+    repo = EVAL.parent
+    inside = sorted((repo / "journals").glob("*.md"))[0]
+    for outside in (repo / "journals" / ".." / "README.md", repo / "README.md", Path(f.name)):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            assert score.journal_check.main([str(outside)]) == 2, outside
+        assert out.getvalue().startswith("usage: "), (outside, out.getvalue())
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        score.journal_check.main([str(inside)])
+    assert not out.getvalue().startswith("usage: "), out.getvalue()
 
 
 def test_check_journal_agrees_with_the_scorer():
