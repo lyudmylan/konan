@@ -64,7 +64,7 @@ jobs:
     timeout-minutes: 120
     steps:
       - name: Take the main branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
@@ -91,6 +91,13 @@ jobs:
           mkdir -p "$RUN"
           if [ "${RUN_TOKEN_SET:-}" != "true" ]; then
             echo "the secret CHARTER_RUN_TOKEN has no value, so no agent starts and nothing is published" | tee "$RUN/reason"
+            exit 1
+          fi
+          # A start by hand can name spaces, or another text that is no number, as the issue: the job
+          # `no_number` compares the input with the empty text only. Such a start ends here with the reason,
+          # before the code host is asked.
+          if ! [[ "$ISSUE" =~ ^[0-9]+$ ]]; then
+            echo "the start names no number of an issue, so no run starts: start the workflow again with the number alone" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
           cp charter.toml "$RUN/charter.toml"
@@ -121,7 +128,7 @@ jobs:
 
       # The steps of the toolchain of this repo stand between the two marker lines. They run with no secret.
       # charter:toolchain:start
-      - uses: astral-sh/setup-uv@v5     # the quality checks of this repo run with uv
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2; the quality checks of this repo run with uv
       - name: Fill the package cache of the eval tests, inside the folder of the repo
         run: uv sync --script eval/tests.py --cache-dir .uv-cache
       # charter:toolchain:end
@@ -279,6 +286,7 @@ jobs:
           THRESHOLD: ${{ needs.decide.outputs.threshold }}
           PLANNER: ${{ steps.planner_brief.outputs.planner }}
           SMALL: ${{ needs.decide.outputs.small }}
+          DOCUMENTS: ${{ needs.decide.outputs.documents }}
         run: |
           RUN="$RUNNER_TEMP/run"
           if [ "${ANSWER:-}" = "true" ]; then
@@ -286,6 +294,8 @@ jobs:
             if [ "${PLANNER:-}" = "true" ]; then CORRECTED=(--corrected); fi
             KIND=()
             if [ "${SMALL:-}" = "true" ]; then KIND=(--small); fi
+            # The decision says whether the gate of the documents fails: the brief then names the fault.
+            if [ "${DOCUMENTS:-}" = "true" ]; then KIND+=(--documents); fi
             python3 "$CHARTER_SCRIPTS/charter_run.py" brief --issue "$RUN/issue.json" --intent "$INTENT" \
               --reports "$RUN/comments.json" --threshold "$THRESHOLD" --out "$RUN/brief.md" "${CORRECTED[@]}" "${KIND[@]}"
           else
@@ -497,6 +507,8 @@ jobs:
             echo "Reason: $REASON" >> "$RUN/comment.md"
           fi
           cat "$RUN/comment.md"
+          # A start that names no number has no issue for the comment: the first step gave the reason.
+          if ! [[ "$TARGET" =~ ^[0-9]+$ ]]; then exit 0; fi
           gh issue comment "$TARGET" --repo "$GITHUB_REPOSITORY" --body-file "$RUN/comment.md"
           if [ "$STATE" = published ] && [ "${PLANNED:-}" = "true" ]; then
             gh issue view "$ISSUE" --repo "$GITHUB_REPOSITORY" --json number,body > "$RUN/issue-now.json"
@@ -523,9 +535,10 @@ jobs:
       round: ${{ steps.answer.outputs.round }}
       threshold: ${{ steps.answer.outputs.threshold }}
       small: ${{ steps.answer.outputs.small }}
+      documents: ${{ steps.answer.outputs.documents }}
     steps:
       - name: Take the main branch, for the decision
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
