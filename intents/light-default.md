@@ -75,6 +75,9 @@ does not confirm the result. One command checks the journal after it is written.
   the healthy baseline and the latency scenario. Committed as they ran, except the redaction of a
   home-directory prefix by the rule of `eval/BENCHMARK.md`. They show that the new flow runs from the
   prompt to a journal that the scorer reads. They say nothing on the quality or the cost of the change.
+  Their session records gave two corrections of the skill text, in a commit after the runs. The call
+  that lists the lens files names no single tool, because the harness of these sessions has no Glob
+  tool. And a round has one judge: one session started a second judge before the lenses.
 - `eval/runs/smoke-156-konan/`: the first attempt, at the commit before the change of the runner. Its two
   sessions ended with no journal after the first refused command. The folder stays as it ran, with a note
   that says so. A plan is registered with its commit, so the valid runs have a run id of their own.
@@ -86,6 +89,10 @@ does not confirm the result. One command checks the journal after it is written.
   conditions of `method-1-konan`. The rule of the decision is fixed here, before the round: with 9 or 10 of
   10 on "verdict and cause right" the light default stays. With less, the parallel lenses return to the
   first round, and the other parts of this change stay, because they remove no check of the method.
+  One fault is read apart from that rule, because the return of the lenses does not correct it: a
+  healthy system that the journal calls `inconclusive`, because the judge did not validate the claim of
+  no incident. One smoke run on `claude-haiku-5-5` showed it. When the round shows it on
+  `claude-fable-5-2`, the change is in the judge step of that conclusion, and the leader decides it.
 - A switch that lets the caller ask for the parallel lenses in the first round.
 - The model of each role (#65).
 - The report contract and the schema: no field changes. The plain side of the comparison reads the report

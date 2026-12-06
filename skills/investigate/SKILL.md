@@ -26,11 +26,12 @@ Prime directives, in force for every step:
 ## 0. Setup
 
 The setup is two messages. The first message holds: the read of this file, the read of
-[report-contract.md](report-contract.md), the list of the lens files (a Glob of
-`skills/investigate/lenses/*.md`), the command of item 1 as a call of its own, and the
-time stamp of the start (`date -u +%Y-%m-%dT%H:%M:%SZ`) when the trigger that started
-you did not take it. When that trigger made one of these calls already, do not repeat
-it. The second message holds the read of the surface contract and the read of each lens
+[report-contract.md](report-contract.md), the list of the lens files (one call of the
+file search tool of the session on `skills/investigate/lenses/*.md`, or the one command
+`ls skills/investigate/lenses` when the session has no such tool), the command of item 1
+as a call of its own, and the time stamp of the start (`date -u +%Y-%m-%dT%H:%M:%SZ`)
+when the trigger that started you did not take it. When that trigger made one of these
+calls already, do not repeat it. The second message holds the read of the surface contract and the read of each lens
 file: their paths come from the answers of the first message. The investigation itself
 reads no other file of instructions: not `AGENTS.md`, not `docs/triggers.md`, and not
 the schema file, which the check of the journal enforces. A trigger skill reads what its
@@ -122,7 +123,8 @@ cause, or the claim of no incident. The verdict of the judge on that claim decid
   holds a second round: spawn every lens whose domain the evidence so far cannot
   exclude, and for a vague complaint that is all of them. Never spawn a lens as coverage
   theater. Spawn them in a single message so they run in parallel, each blind to the
-  others and to your story. Each lens prompt contains exactly: the lens file path, the
+  others and to your story. Start no other judge before the lenses answer: a round has
+  one judge. Each lens prompt contains exactly: the lens file path, the
   surface contract path, the complaint verbatim, the baseline summary, and the question
   below. It holds nothing else: not your hypotheses, and not the verdict of the judge.
   Each lens answers only:

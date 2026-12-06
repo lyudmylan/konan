@@ -23,8 +23,8 @@ the handoff is the investigate skill's business.
 3. **Enter the loop** — follow `skills/investigate/SKILL.md` with this complaint. Your
    first message holds every call that needs no answer of another: the `date` calls of
    steps 1 and 2, the read of `skills/investigate/SKILL.md`, the read of
-   `skills/investigate/report-contract.md`, the list of the lens files (a Glob of
-   `skills/investigate/lenses/*.md`), and `printenv KONAN_ADAPTER` as a call of its own
+   `skills/investigate/report-contract.md`, the list of the lens files (as the setup of that skill
+   names the call), and `printenv KONAN_ADAPTER` as a call of its own
    with nothing chained to it. It reads no other file.
    In the journal's complaint block, record the complaint object verbatim plus
    the investigation start timestamp (trigger latency = `startsAt` → start).

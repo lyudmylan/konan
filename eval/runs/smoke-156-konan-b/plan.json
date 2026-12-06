@@ -1,0 +1,14 @@
+{
+  "run_id": "smoke-156-konan-b",
+  "fixtures": [
+    "chaos-latency",
+    "healthy-baseline"
+  ],
+  "repeat": 1,
+  "effort": "high",
+  "side": "konan",
+  "operator_files": "excluded",
+  "harness_version": "2.1.337 (Claude Code)",
+  "commit": "3347a1aa22b5ee5dc31f82292b67d61df2ad77ba",
+  "registered_at": "2026-12-06T22:01:17Z"
+}

@@ -50,7 +50,9 @@ the write and the check. Some sessions of before took a second stamp after the w
 that date uses the clock of the runner around the session, as the method comparison does. The first
 measure of the new procedure is one round of ten runs on `claude-fable-5-2` under the conditions of
 `method-1-konan`. Its rule is fixed before the round: with 9 or 10 of 10 on "verdict and cause right" the
-new procedure stays the default, and with less the parallel lenses return to the first round.
+new procedure stays the default, and with less the parallel lenses return to the first round. One fault
+is read apart from that rule: a healthy system that the journal calls `inconclusive`, because the judge
+did not validate the claim of no incident. One smoke run on `claude-haiku-5-5` showed it.
 
 Since the same date the runner gives the allow entries of the settings of the working copy to each
 session on the command line (`claude --allowedTools`). The working copy of a round is a new folder that
