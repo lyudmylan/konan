@@ -45,6 +45,10 @@ Protocol, limits, all four rounds and the false-fail tables:
 [eval/BENCHMARK.md](eval/BENCHMARK.md); generated table:
 [eval/BENCHMARK-results.md](eval/BENCHMARK-results.md).
 
+Each number of this section was measured with the parallel lenses in the first round. Since 2026-12-06
+the main session makes the first round alone, and the parallel lenses start only when the judge does not
+validate the conclusion. No round of the benchmark has measured that procedure yet.
+
 The table is one round of four. The whole benchmark record is 240 headless investigations in the blind
 mode of the runner, in four rounds, on four Claude models: Fable 5, Opus 5, Sonnet 5 and Fable 5.2
 (`claude-fable-5`, `claude-opus-5`, `claude-sonnet-5`, `claude-fable-5-2`). The record is no comparison
@@ -97,10 +101,12 @@ and is described in the protocol.
 Pictures first: [docs/architecture.md](docs/architecture.md) — the system and its
 boundaries, the investigation loop, the on-call trigger path.
 
-- **Skills carry the methodology** — baseline before judgment, discipline-parallel
-  triage lenses blind to each other, hypothesis deep-dives tasked to confirm *and*
-  refute, an adversarial judge whose job is to refute. The loop is readable markdown
-  under [skills/](skills/README.md).
+- **Skills carry the methodology** — baseline before judgment, one triage sweep by the
+  main session over each discipline, hypothesis deep-dives tasked to confirm *and*
+  refute, an adversarial judge in every investigation whose job is to refute. When the
+  judge does not validate the conclusion, a second round starts the discipline lenses in
+  parallel, blind to each other. One command checks the journal against the schema after
+  the write. The loop is readable markdown under [skills/](skills/README.md).
 - **The harness carries the loop** — triggers, parallelism, and scheduling are Claude
   Code primitives. No orchestration code exists in this repo.
 - **Detection is not konan's job** — an observability stack (or a human) delivers a

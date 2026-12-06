@@ -46,8 +46,10 @@ does not confirm the result. One command checks the journal after it is written.
   check script of your own." The field `concluded` is the time stamp that the session takes before the
   write, and the session takes no second stamp after the write.
 - Decision: the setup of an investigation is one step, with the files that an investigation needs and no
-  other: the skill, the surface contract, and the report contract. An investigation does not read
-  `AGENTS.md`, `docs/triggers.md` or the schema file. `CLAUDE.md` says that `AGENTS.md` is for work on this
+  other: the skill, the surface contract, the report contract, and the three lens files. The read of the
+  surface contract and of the lens files is a second step, because the path of the contract comes from the
+  answer of the first step. An investigation does not read `AGENTS.md`, `docs/triggers.md` or the schema
+  file. `CLAUDE.md` says that `AGENTS.md` is for work on this
   repo and that an investigation does not read it. `skills/konan/SKILL.md` gives the whole shape of the
   complaint object, and it says that a manual trigger does not read `docs/triggers.md`.
 - The documents that describe the loop say the same as the skill: `docs/product.md` ("The loop"),

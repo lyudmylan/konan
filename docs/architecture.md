@@ -47,23 +47,25 @@ flowchart LR
 
 ## The investigation loop
 
-Baseline before judgment; blind parallel first looks; every hypothesis must predict
-observable state; a judge whose job is to refute. "No incident" is a legitimate,
-evidence-requiring verdict.
+Baseline before judgment; one triage sweep by the main session; every hypothesis must
+predict observable state; a judge in every investigation whose job is to refute; blind
+parallel lenses in a second round when the judge does not validate. "No incident" is a
+legitimate, evidence-requiring verdict, and the judge reads it too.
 
 ```mermaid
 flowchart TD
   c[complaint — recorded verbatim, untrusted] --> b[baseline: know normal first]
-  b --> t[triage: discipline lenses in parallel, blind to each other]
+  b --> t[triage: one sweep by the main session over each discipline]
   t --> q{hypotheses worth spend?}
-  q -->|no — clean sweep| n[verdict: no-active-incident]
+  q -->|no: clean sweep, the claim is no incident| j
   q -->|yes| d[deep-dives per hypothesis — confirm AND refute]
   d --> j[adversarial judge: validated / invalidated / inconclusive]
-  j --> r{concluded, evidence exhausted, or budget hit?}
-  r -->|iterate| d
+  j --> r{validated, evidence exhausted, or budget hit?}
+  r -->|not validated: second round| l[discipline lenses in parallel, blind to each other and to the main session]
+  l --> d
   r -->|conclude| v[verdict: root-cause-identified / no-active-incident / inconclusive]
-  n --> jr[journal: evidence-cited, schema-enforced]
-  v --> jr
+  v --> jr[journal: evidence-cited, schema-enforced]
+  jr --> ck[check of the journal: scripts/check-journal.py]
 ```
 
 ## The on-call trigger path
@@ -91,7 +93,7 @@ sequenceDiagram
   A->>I: or append the line with scripts/alert.sh (eval-side)
   I-->>S: new line delivered
   S->>T: probes, logs, metrics — read-only
-  S->>S: investigate: lenses, deep-dives, judge
+  S->>S: investigate: sweep, deep-dives, judge
   S->>S: journal written, committed locally
   S->>O: page — one-line verdict
   Note over I,S: machine asleep? the line waits; latency stamped

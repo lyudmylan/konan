@@ -2,7 +2,8 @@
 
 The product lives here: investigation methodology as skills, one directory per skill
 (`skills/<name>/SKILL.md`). Current skills: `investigate` — the konan loop (baseline,
-discipline-parallel triage, hypothesis-parallel deep-dives, adversarial judge), with its
+one triage sweep by the orchestrator, hypothesis-parallel deep-dives, an adversarial judge
+in every investigation, parallel discipline lenses in a second round), with its
 lens taxonomy under `investigate/lenses/` (org-extensible: drop in a new lens file) and
 the journal contract (`investigate/report-contract.md` + `journal.schema.json`) every
 investigation's output follows; finished journals land in `journals/`. `konan` — the

@@ -57,16 +57,23 @@ is the point.
   its gaps are stated in `docs/lab.md`, so lab scores are never read as methodology
   completeness.
 - **The loop:** triage → deep-dive → judge → iterate or conclude.
-  1. **Triage — discipline-parallel sweep.** A cheap pass where each lens answers
-     "anomalies in my domain?" over the same evidence, blind to the others (diverse
-     first looks are the point). Triage gates fan-out: it decides which hypotheses
-     deserve deeper spend — the quota ladder's cheap-triage-first rung.
+  1. **Triage: one sweep by the orchestrator.** A cheap pass where the main session
+     looks at each domain itself, with the lens files as its list of what to look for.
+     Triage gates fan-out: it decides which hypotheses deserve deeper spend — the quota
+     ladder's cheap-triage-first rung. The parallel lenses are the second round: when
+     the judge does not validate the conclusion, each lens answers "anomalies in my
+     domain?" over the same evidence, blind to the others and to the story of the main
+     session (diverse first looks are the point). Until 2026-12-06 the parallel lenses
+     were the first round of every investigation. The method comparison of 2026-12-01
+     (`eval/BENCHMARK.md`) measured that round at about a quarter of the tokens of an
+     investigation, with no difference in the result that one repetition can show.
   2. **Deep-dive — hypothesis-parallel.** Each candidate cause becomes a focused
      workstream through the fitting lens, tasked to confirm *and* refute with targeted
      queries. Never summarize-everything.
   3. **Judge — non-deterministic, adversarial.** Judges cited evidence only; verdicts
      are validated / invalidated / inconclusive, plus "what evidence would settle it",
-     which seeds the next round. Its job is to refute, not to bless.
+     which seeds the next round. Its job is to refute, not to bless. The judge runs in
+     every investigation, also for a conclusion of no incident.
   4. **Terminate** on confident conclusion, evidence exhausted, or budget hit.
 - **Lenses are data.** Discipline lenses (devops, DBA, software, …) ship as markdown
   agent definitions; a team extends the taxonomy without touching konan.
@@ -77,6 +84,9 @@ is the point.
   scorer stays deterministic, or the eval spine measures nothing.
 - Parallelism is harness-native: the orchestrator is the main session running the
   investigate skill; fan-out is built-in subagents; no orchestration code.
+- **The check of a journal is one command.** `scripts/check-journal.py` checks a journal
+  against the schema and the referential rules of the report contract. An investigation
+  runs it after the write, and the eval scorer imports the same code.
 
 ## The lab: faultline
 

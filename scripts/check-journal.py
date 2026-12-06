@@ -1,0 +1,167 @@
+#!/usr/bin/env -S uv run --quiet --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml>=6", "jsonschema>=4.21"]
+# ///
+"""konan journal check: the two enforcement layers of the report contract, as one command.
+
+    scripts/check-journal.py journals/<id>.md
+
+It reads one journal and writes nothing. It checks the machine core against the schema
+(skills/investigate/journal.schema.json) and against the referential rules of the report
+contract (skills/investigate/report-contract.md, "Enforcement layers"): each reference
+resolves, the root cause names a validated hypothesis, and `wall_clock_seconds` is
+`concluded` minus `started`. It prints each violation in one pass, one on a line, with the
+expected value where the contract gives one.
+
+An investigation runs it one time after the write of the journal. The eval scorer imports
+the functions of this file, so the command and the scorer cannot differ on these checks.
+
+Exit codes: 0 = no violation; 1 = one violation or more; 2 = the file is not a journal
+(no frontmatter, not YAML, an unknown contract version) or the call names no file.
+"""
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+import yaml
+from jsonschema import Draft202012Validator
+
+JOURNAL_SCHEMA = Path(__file__).resolve().parent.parent / "skills" / "investigate" / "journal.schema.json"
+JOURNAL_VERSIONS = (1, 2)
+
+
+class Unreadable(Exception):
+    """The text is not a journal: no or unclosed fences, frontmatter not YAML, not a mapping."""
+
+
+class _StrTimestampLoader(yaml.SafeLoader):
+    """SafeLoader minus the implicit timestamp resolver: an RFC3339 stamp written
+    unquoted (as the contract's own example does) stays the string it is, so the
+    schema's `type: string, format: date-time` judges the text — not PyYAML's
+    datetime conversion. Quoted stamps were always strings; now both forms are."""
+
+
+_StrTimestampLoader.yaml_implicit_resolvers = {
+    first: [(tag, rx) for tag, rx in resolvers if tag != "tag:yaml.org,2002:timestamp"]
+    for first, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
+}
+
+
+def _first_line(e):
+    return (str(e).strip().splitlines() or [type(e).__name__])[0]
+
+
+def read_core(text):
+    """Parse the frontmatter of a journal text into the machine core. Raises Unreadable
+    with the reason when the text is not a journal."""
+    if not text.startswith("---\n") or "\n---\n" not in text:
+        raise Unreadable("no frontmatter fences (missing or unclosed)")
+    try:
+        core = yaml.load(text.split("\n---\n", 1)[0][4:], Loader=_StrTimestampLoader)
+    except yaml.YAMLError as e:
+        raise Unreadable(f"frontmatter is not YAML: {_first_line(e)}")
+    if not isinstance(core, dict):
+        raise Unreadable("frontmatter is not a mapping")
+    return core
+
+
+def journal_validator():
+    return Draft202012Validator(json.loads(JOURNAL_SCHEMA.read_text()))
+
+
+def schema_violations(core, validator):
+    """The first enforcement layer: the shape of the machine core."""
+    return [
+        f"{'/'.join(map(str, e.absolute_path)) or '<root>'}: {e.message}"
+        for e in validator.iter_errors(core)
+    ]
+
+
+def referential_violations(core):
+    """The second enforcement layer per the report contract: reference
+    resolution and consistency that JSON Schema shape-checking cannot see."""
+    out = []
+    evidence = core.get("evidence") or []
+    hypotheses = core.get("hypotheses") or []
+    eids = [e.get("id") for e in evidence]
+    hids = [h.get("id") for h in hypotheses]
+    if len(set(eids)) != len(eids):
+        out.append("duplicate evidence ids")
+    if len(set(hids)) != len(hids):
+        out.append("duplicate hypothesis ids")
+    known = set(eids)
+    for h in hypotheses:
+        for ref in (h.get("evidence_for") or []) + (h.get("evidence_against") or []):
+            if ref not in known:
+                out.append(f"{h.get('id')} cites unknown {ref}")
+    for lf in core.get("latent_findings") or []:
+        for ref in lf.get("evidence") or []:
+            if ref not in known:
+                out.append(f"latent finding cites unknown {ref}")
+    rc = core.get("root_cause")
+    if rc:
+        states = {h.get("id"): h.get("state") for h in hypotheses}
+        if rc.get("hypothesis") not in states:
+            out.append(f"root_cause names unknown {rc.get('hypothesis')}")
+        elif states[rc.get("hypothesis")] != "validated":
+            out.append(f"root_cause hypothesis {rc.get('hypothesis')} is not validated")
+    inv = core.get("investigation") or {}
+    try:
+        wall = int(
+            (
+                datetime.fromisoformat(str(inv.get("concluded")))
+                - datetime.fromisoformat(str(inv.get("started")))
+            ).total_seconds()
+        )
+        if wall < 0:
+            out.append("concluded precedes started")
+        elif (core.get("usage") or {}).get("wall_clock_seconds") != wall:
+            out.append(
+                f"wall_clock_seconds {(core.get('usage') or {}).get('wall_clock_seconds')} "
+                f"!= concluded - started ({wall})"
+            )
+    except (TypeError, ValueError):
+        out.append("timestamps not ISO 8601")
+    return out
+
+
+def violations(core, validator):
+    """Both layers, in the order the scorer lists them."""
+    return schema_violations(core, validator) + referential_violations(core)
+
+
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else list(argv)
+    if len(args) != 1 or args[0].startswith("-"):
+        print("usage: scripts/check-journal.py journals/<id>.md")
+        return 2
+    path = args[0]
+    try:
+        core = read_core(Path(path).read_text(encoding="utf-8"))
+    except UnicodeDecodeError:
+        print(f"unreadable: {path}: text is not valid UTF-8")
+        return 2
+    except OSError as e:
+        print(f"unreadable: {path}: {_first_line(e)}")
+        return 2
+    except Unreadable as e:
+        print(f"unreadable: {path}: {e}")
+        return 2
+    if core.get("konan_journal") not in JOURNAL_VERSIONS:
+        print(f"unreadable: {path}: contract version {core.get('konan_journal')!r} "
+              f"(the contract knows {' and '.join(map(str, JOURNAL_VERSIONS))})")
+        return 2
+    found = violations(core, journal_validator())
+    if not found:
+        print(f"ok: {path}: the schema and the referential checks pass")
+        return 0
+    for v in found:
+        print(f"violation: {v}")
+    print(f"{len(found)} violation{'s' if len(found) != 1 else ''} in {path}: correct each one, then run the check again")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
