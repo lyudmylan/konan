@@ -26,7 +26,9 @@ The repo follows Charter 0.3.48.
 - The workflow of a milestone gets two permissions. The whole workflow can read change requests, because the
   scope of the release names the change request that closed an issue. Its new job `record` alone can write
   the contents of the repo, because the code host asks for that permission for a draft release page. That job
-  runs no agent and no file of the product, and it makes no tag.
+  runs no agent and no file of the product. The workflow holds no command that makes a tag, that pushes, or
+  that publishes a release: the script of Charter writes a draft page, and a tag comes only when a person
+  publishes that page.
 - One change request, with the intent and the plan in it: the change has no code of the product, and the
   merge of a person is the approval of the intent.
 
@@ -44,8 +46,9 @@ The repo follows Charter 0.3.48.
   item. The workflow of the tests and the two reviewer workflows of this branch do run on this change
   request, so their new lines and their pinned actions run one time here. The proof of the workflow of the
   verdict comes with the first change request after the merge. The proof of the workflow of a run and of the
-  workflow of a milestone comes with the first run and the first milestone after the merge. A fault goes to
-  Charter as a defect.
+  workflow of a milestone comes with the first run and the first milestone after the merge. That the script
+  of Charter writes a draft page and no tag is the behaviour of Charter 0.3.48, and its proof in this repo
+  comes with the first release of a milestone. A fault goes to Charter as a defect.
 
 ## Acceptance checks
 
@@ -68,8 +71,10 @@ Each command is the one of Charter 0.3.48.
    with its version.
    command: `[ "$(cat .github/workflows/*.yml | grep -c -E 'uses: [^ ]+@v[0-9]')" = 0 ] && [ "$(cat .github/workflows/*.yml | grep -c -E 'uses: [^ ]+@[0-9a-f]{40} # v[0-9]')" = 16 ]`
 6. The workflow of a milestone holds the job of the record, and that job alone can write the contents of the
-   repo. The workflow of the tests accepts the call of the workflow of a milestone.
-   command: `grep -q '^  record:$' .github/workflows/milestone.yml && [ "$(grep -c 'contents: write' .github/workflows/milestone.yml)" = 1 ] && grep -q '^  workflow_call:$' .github/workflows/tests.yml`
+   repo. The permission to read change requests stands in two places: for the whole workflow and for the job
+   of the record. The workflow holds no command that makes a tag, that pushes, or that publishes a release.
+   The workflow of the tests accepts the call of the workflow of a milestone.
+   command: `grep -q '^  record:$' .github/workflows/milestone.yml && [ "$(grep -c 'contents: write' .github/workflows/milestone.yml)" = 1 ] && [ "$(grep -c 'pull-requests: read' .github/workflows/milestone.yml)" = 2 ] && [ "$(grep -c -E 'git tag|git push|gh release|tag_name' .github/workflows/milestone.yml)" = 0 ] && grep -q '^  workflow_call:$' .github/workflows/tests.yml`
 7. The workflow of the verdict knows the state of a check that waits. The workflow of a run passes the fault
    of the gate of the documents to the brief of an answer, and it ends a start that names no number. The
    workflow of the reviewer of the code limits the printed line of a denied command.
