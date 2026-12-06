@@ -116,27 +116,28 @@ cause, or the claim of no incident. The verdict of the judge on that claim decid
 
 - A **validated** hypothesis whose prediction was confirmed by probing, or a validated
   claim of no incident → conclude. When the judge validates a hypothesis whose prediction
-  no probe confirmed yet, probe the prediction first.
+  no probe confirmed yet, probe the prediction first. When the probe does not confirm
+  it, the conclusion is not validated.
 - The parallel lenses run only in a second round, after a judge verdict that does not
   validate the conclusion. When the judge gives the hypothesis of the conclusion a state
   other than validated, or does not validate the claim of no incident, and the budget
   holds a second round: spawn every lens whose domain the evidence so far cannot
-  exclude, and for a vague complaint that is all of them. Never spawn a lens as coverage
-  theater. Spawn them in a single message so they run in parallel, each blind to the
-  others and to your story. Start no other judge before the lenses answer: a round has
-  one judge. Each lens prompt contains exactly: the lens file path, the
-  surface contract path, the complaint verbatim, the baseline summary, and the question
-  below. It holds nothing else: not your hypotheses, and not the verdict of the judge.
-  Each lens answers only:
+  exclude, and for a vague complaint or a claim of no incident that is all of them.
+  Never spawn a lens as coverage theater. Spawn them in a single message so they run in
+  parallel, each blind to the others and to your story. Start no other judge before the
+  lenses answer: a round has one judge. Each lens prompt contains exactly: the lens file
+  path, the surface contract path, the complaint verbatim, the baseline summary, and the
+  question below. It holds nothing else: not your hypotheses, and not the verdict of the
+  judge. Each lens answers only:
 
   > "Anomalies in your domain? At most 3 findings, each with cited evidence. No deep
   > dives, no fixes, no speculation beyond your domain."
 
   Collect the findings, deduplicate them against your list, and refine the hypothesis
   list. The judge's "what would settle it" items are targeted gathering for this round.
-  The orchestrator gathers them itself, or gives one to a deep-dive agent, and it still
-  selects which hypotheses proceed (step 3). Then a fresh judge judges the refined list
-  (step 4).
+  The orchestrator gathers them itself, in the message that starts the lenses or after it,
+  or gives an item to a deep-dive agent, and it still selects which hypotheses proceed
+  (step 3). Then a fresh judge judges the refined list (step 4).
 - Budget or evidence exhausted → conclude with the honest state: ranked hypotheses,
   verdicts, and gaps.
 
@@ -170,20 +171,20 @@ After the write, in your next message: Run `scripts/check-journal.py` on the jou
 and write no check script of your own. The command is `scripts/check-journal.py
 journals/<id>.md`, where `<id>` is the name of the file that you wrote, with nothing
 chained to it. It checks the schema and the referential rules of the report contract,
-and it prints every violation in one pass, each on a line that starts with
-`violation:`. Correct them all with edits in one message, then run the command again.
-After two rounds of corrections, record each violation that stays under Gaps and stop
-correcting. A pass ends the investigation. The check is part of the investigation: a
-trigger that commits the journal or pages a person does that after the check. Then
-return to the trigger that started you for its next step; with no such step, give your
-final answer.
+and it prints every violation in one pass, each on a line that starts with `violation:`.
+Correct them all with edits in one message, then run the command again. After two rounds
+of corrections, record under Gaps each violation that the last run still prints, and
+stop correcting: that ends the investigation too. A pass is a line that starts with
+`ok:`, and it ends the investigation. The check is part of the investigation: a trigger
+that commits the journal or pages a person does that after the check. Then return to the
+trigger that started you for its next step; with no such step, give your final answer.
 
 When the command cannot check the journal, apply the two enforcement layers of the
-report contract by hand, and say so under Gaps. That is the case when the command does
-not exist (a workspace without the konan scripts), when it is refused, and when it ends
-with no line that starts with `ok:`, `violation:` or `unreadable:`. Only in that case
-you read the schema file. A line `unreadable:` names a fault of the frontmatter: correct
-it and run the command again.
+report contract by hand, and say so under Gaps; the investigation ends with that. That
+is the case when the command does not exist (a workspace without the konan scripts),
+when it is refused, and when it ends with no line that starts with `ok:`, `violation:`
+or `unreadable:`. Only in that case you read the schema file. A line `unreadable:` names
+a fault of the frontmatter: correct it and run the command again.
 
 ## Rules that survive contact
 
