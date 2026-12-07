@@ -1,0 +1,40 @@
+{
+  "session_id": "1580fdf9-8163-4126-9efc-8249e4bcb11a",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 9,
+  "duration_ms": 139966,
+  "duration_api_ms": 273591,
+  "total_cost_usd": 0.064844095,
+  "tokens_total": 1422085,
+  "model_usage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 64,
+      "outputTokens": 56598,
+      "cacheReadInputTokens": 1211232,
+      "cacheCreationInputTokens": 154191,
+      "costUSD": 0.064844095
+    }
+  },
+  "permission_denials": [],
+  "result_tail": ":**\n- `KONAN_ADAPTER` was unset, so the surface contract is `docs/lab.md`.\n- A `scripts/lab.sh status` call was refused as needing approval. I didn't retry it or work around it, so the lab's state rests on the health and metrics probes.\n- Both hypotheses went to the judge, and the second round was spent on the three lenses. The budget is two rounds, so I stopped there.\n\n**Journal:** `journals/2026-12-07-shop-handover-check.md` passes `scripts/check-journal.py`. It is not committed; say if you want it committed. `usage.tokens` is null, and the gaps list records that along with the points above.",
+  "run_id": "smoke-158-konan",
+  "model": "claude-haiku-5-5",
+  "scenario": "healthy-baseline",
+  "rep": 1,
+  "fixture": "eval/scenarios/healthy-baseline.yaml",
+  "started_at": "2026-12-07T15:43:56Z",
+  "ended_at": "2026-12-07T15:48:04Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.337 (Claude Code)",
+  "permission_mode": "manual",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "2e86599cddde4bc6c11ea93974ecc7f285589403",
+  "wall_seconds_runner": 248,
+  "journal_source_name": "2026-12-07-shop-handover-check.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}
