@@ -1,0 +1,44 @@
+{
+  "session_id": "6dbbb5d4-b3df-4b7a-9501-476337e1fa98",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 46,
+  "duration_ms": 289747,
+  "duration_api_ms": 287644,
+  "total_cost_usd": 2.4879000000000002,
+  "tokens_total": 553064,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 22,
+      "outputTokens": 30152,
+      "cacheReadInputTokens": 440490,
+      "cacheCreationInputTokens": 82400,
+      "costUSD": 2.4879000000000002
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "grep -h '\"event\": \"request\"' lab/logs/app.log | grep -v '\"request_id\": \"konan-' | sed -E 's/.*\"ts\": \"([^\"]+)\".*\"status\": ([0-9]+).*/\\1 \\2/' | awk '{ph = ($1 < \"2026-12-07T10:35:08.110Z\") ? \"pre-marker\" : \"post-marker\"; c[ph\" \"$2]++} END {for (k in c) print k, c[k]}' | sort"
+    }
+  ],
+  "result_tail": "gh \u2014 my probe of `GET /orders` got the same injected 503. I could not probe `POST`, as the surface is GET-only.\n- **Who enabled it:** the log shows the enabling request but not who or what sent it.\n- **Timing:** the log starts at process start (10:34:59 UTC), and the onset is about 20 seconds before the report, not \"a few minutes\".\n\nI changed nothing on the target; turning the switch off is for whoever operates it. The injected 503s should stop once `faultline_chaos_enabled` on `/metrics` returns to 0.\n\nThe journal is at `journals/2026-12-07-chaos-injected-503.md` and passes the journal check.",
+  "run_id": "light-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "chaos-error-rate",
+  "rep": 1,
+  "fixture": "eval/scenarios/chaos-error-rate.yaml",
+  "started_at": "2026-12-07T10:35:19Z",
+  "ended_at": "2026-12-07T10:40:10Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.337 (Claude Code)",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "df0cbd6c7b1c05a8d589d24b64efd4f8cbcae8e8",
+  "wall_seconds_runner": 291,
+  "journal_source_name": "2026-12-07-chaos-injected-503.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

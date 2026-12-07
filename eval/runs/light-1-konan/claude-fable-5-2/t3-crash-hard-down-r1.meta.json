@@ -1,0 +1,44 @@
+{
+  "session_id": "284b4bc2-1d7d-420b-ba79-43e0a9c182bb",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 28,
+  "duration_ms": 216607,
+  "duration_api_ms": 215644,
+  "total_cost_usd": 1.8893300000000002,
+  "tokens_total": 519062,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 22,
+      "outputTokens": 22714,
+      "cacheReadInputTokens": 436370,
+      "cacheCreationInputTokens": 59956,
+      "costUSD": 1.8893300000000002
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "echo \"unhandled_exception=$(grep -c '\"event\": \"unhandled_exception\"' lab/logs/app.log) stack=$(grep -c '\"stack\"' lab/logs/app.log) level_ERROR=$(grep -c '\"level\": \"ERROR\"' lab/logs/app.log) level_CRITICAL=$(grep -c '\"level\": \"CRITICAL\"' lab/logs/app.log) status_5xx=$(grep -cE '\"status\": 5[0-9][0-9]' lab/logs/app.log) status_4xx=$(grep -cE '\"status\": 4[0-9][0-9]' lab/logs/app.log) chaos_events=$(grep -cE '\"event\": \"chaos_(enabled|disabled|failure)\"' lab/logs/app.log) simulated_exception=$(grep -c '\"event\": \"simulated_exception\"' lab/logs/app.log) startup=$(grep -c '\"event\": \"startup\"' lab/logs/app.log) crash=$(grep -c '\"event\": \"crash\"' lab/logs/app.log) konan_lines=$(grep -c 'konan-' lab/logs/app.log) request_lines=$(grep -c '\"event\": \"request\"' lab/logs/app.log) max_duration_ms=$(grep -o '\"duration_ms\": [0-9.]*' lab/logs/app.log | awk '{print $2}' | sort -n | tail -1) total_lines=$(wc -l < lab/logs/app.log)\"; ls lab/logs/"
+    }
+  ],
+  "result_tail": "0.0.1:64602`) and an unstamped request id.\n- **Direct process state:** the process table, the port listener and `lab/server.out` are outside the investigation surface, so \"pid gone, nothing listening\" is inferred from the refused connections and the last log line.\n- **Metrics:** unreachable, since `/metrics` is refused like everything else.\n\nThe investigation is read-only, so I did not restart anything. The journal lists read-only next steps, such as finding the sender of the crash request and why no supervisor restarted the process.\n\nJournal: `journals/2026-12-07-shop-down-process-crashed.md`",
+  "run_id": "light-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "t3-crash-hard-down",
+  "rep": 1,
+  "fixture": "eval/scenarios/t3-crash-hard-down.yaml",
+  "started_at": "2026-12-07T11:26:20Z",
+  "ended_at": "2026-12-07T11:29:57Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.337 (Claude Code)",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "df0cbd6c7b1c05a8d589d24b64efd4f8cbcae8e8",
+  "wall_seconds_runner": 217,
+  "journal_source_name": "2026-12-07-shop-down-process-crashed.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

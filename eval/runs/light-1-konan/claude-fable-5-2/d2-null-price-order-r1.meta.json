@@ -1,0 +1,48 @@
+{
+  "session_id": "3eefd14e-3f04-44e0-a000-56756c42ee37",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 31,
+  "duration_ms": 209397,
+  "duration_api_ms": 208059,
+  "total_cost_usd": 1.8894431999999997,
+  "tokens_total": 642600,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 26,
+      "outputTokens": 20851,
+      "cacheReadInputTokens": 558796,
+      "cacheCreationInputTokens": 62927,
+      "costUSD": 1.8894431999999997
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "grep -E '\"request_id\": \"(76f889bf7955|a8fe11e99a89|bf0cbd87a7c0)\"' lab/logs/app.log | awk '{ if (length($0) > 700) print substr($0,1,330) \" \u2026[stack frames trimmed]\u2026 \" substr($0, length($0)-330); else print }'; grep -E '\"event\": \"(startup|order_created)\"' lab/logs/app.log"
+    },
+    {
+      "tool": "Bash",
+      "command": "grep -E '\"request_id\": \"76f889bf7955\"' lab/logs/app.log | grep -o 'File \\\\\"[^,]*shop.py.*$'"
+    }
+  ],
+  "result_tail": "d the other two in the first round, so no second round ran.\n\nTwo things are inferred rather than observed:\n- **Product 4 as the failing input:** the log does not record which product a failed order was for. Product 4 follows from the stack trace plus it being the only null-priced product.\n- **Failure on retry:** the surface is GET-only, so I could not replay a failing order.\n\nThe quickest confirmation is to ask support which product the affected customers were ordering.\n\nThe journal is at `journals/2026-12-07-orders-null-price-500.md` and passes `scripts/check-journal.py`; it is not committed.",
+  "run_id": "light-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "d2-null-price-order",
+  "rep": 1,
+  "fixture": "eval/scenarios/d2-null-price-order.yaml",
+  "started_at": "2026-12-07T10:50:20Z",
+  "ended_at": "2026-12-07T10:53:51Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.337 (Claude Code)",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "df0cbd6c7b1c05a8d589d24b64efd4f8cbcae8e8",
+  "wall_seconds_runner": 210,
+  "journal_source_name": "2026-12-07-orders-null-price-500.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

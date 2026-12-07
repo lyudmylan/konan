@@ -49,9 +49,10 @@ Protocol, limits, all four rounds and the false-fail tables:
 
 Each number of this section was measured with the parallel lenses in the first round. Since 2026-12-06
 the main session makes the triage alone, and the parallel lenses start only when the judge does not
-validate the conclusion. No round of the benchmark has measured that procedure yet. Its journal clock
-ends before the write of the journal, so a later round compares the clock of the runner, not the clock of
-the journals.
+validate the conclusion. One round of ten runs on `claude-fable-5-2` measured that procedure on
+2026-12-07, one run for each scenario: [eval/BENCHMARK.md](eval/BENCHMARK.md), "The light default
+investigation". It is no part of the table of this section. Its journal clock ends before the write of
+the journal, so that round compares the clock of the runner, not the clock of the journals.
 
 The table is one round of four. The whole benchmark record is 240 headless investigations in the blind
 mode of the runner, in four rounds, on four Claude models: Fable 5, Opus 5, Sonnet 5 and Fable 5.2
