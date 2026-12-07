@@ -38,6 +38,9 @@ The dates and the effort levels are the ones that the section of each round stat
 - `light-1-konan`: 10 runs on `claude-fable-5-2`, the first measure of the procedure of 2026-12-06
   ("The light default investigation" below). It is no round of the benchmark: one repetition, and it is
   read beside the two sides of the method comparison.
+- `smoke-158-konan`, `smoke-158-plain` and `smoke-158-noside`: four runs on `claude-haiku-5-5`, a test
+  of the manual permission mode of 2026-12-07. They say nothing on the quality or the cost of an
+  investigation.
 - `smoke-156-konan-b`: two runs on `claude-haiku-5-5`, a test of the procedure of 2026-12-06. They say
   nothing on the quality or the cost of an investigation. `smoke-156-konan` is the first attempt: its two
   sessions ended with no journal, because the harness refused the first command of the allow list.

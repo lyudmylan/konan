@@ -13,7 +13,9 @@ factory.
    recorded and not compared, as the version of the harness is.
 2. `.claude/settings.json`: add the allow entry `Edit(/journals/20*.md)`; remove the entries
    `Bash(git add journals/:*)` and `Bash(git commit -m:*)`.
-3. `hooks/boundary.py`: the shape of `git add` takes no path that holds `..`.
+3. `hooks/boundary.py`: the shape of `git add` takes no path that holds `..`. After the reading of the
+   built change: each of the three shapes is one command for the shell (the words on one line, plain
+   characters in a path, no backslash in the double-quoted text of a commit).
 4. `scripts/check-journal.py`: the validator gets a registry that refuses each reference to another
    document; `main` ends with the status 2 and a line `error:` for such a schema. `eval/score.py` builds
    its journal validator with the same function.
@@ -46,6 +48,7 @@ factory.
 - `eval/README.md`
 - `eval/runs/smoke-158-konan/` (new)
 - `eval/runs/smoke-158-plain/` (new)
+- `eval/runs/smoke-158-noside/` (new)
 - `intents/boundary-self-guard.md`
 - `plans/boundary-self-guard.md`
 
@@ -53,6 +56,7 @@ factory.
 
 - `hooks/tests.py`, `test_git_shapes_stay_in_journals` (new)
 - `hooks/tests.py`, `test_settings_lists_are_pinned` (new)
+- `hooks/tests.py`, `test_shapes_are_one_command_for_the_shell` (new)
 - `eval/tests.py`, `test_runner_session_mode_is_manual` (new)
 - `eval/tests.py`, `test_check_journal_fetches_no_remote_reference` (new)
 - `eval/tests.py`, `test_runner_records_effort_and_version` and `test_runner_passes_the_allow_entries`:

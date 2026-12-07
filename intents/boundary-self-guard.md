@@ -142,10 +142,12 @@ of the product is a model call against a running lab. The sessions of check 8 sh
    backslash and a second command behind it; a file command by a subagent.
    (b) Not refused: a write and an edit of a journal; `git add` of that journal and `git commit -m` in
    the shapes of the hook; a probe; the journal check.
-   (c) Three investigations of the eval runner end with a journal: the healthy baseline and the latency
-   scenario on the konan side (run id `smoke-158-konan`) and the healthy baseline on the plain side (run
-   id `smoke-158-plain`). No write of a journal is refused in them, and the working copy that the runner
-   keeps holds no change outside `journals/` and the ignored folders.
+   (c) Four investigations of the eval runner end with a journal: the healthy baseline and the latency
+   scenario on the konan side (run id `smoke-158-konan`), the healthy baseline on the plain side (run
+   id `smoke-158-plain`), and the healthy baseline in a round without a side (run id
+   `smoke-158-noside`), where the working copy is a worktree and the session loads the files of the
+   operator. No write of a journal is refused in them, and the working copy that the runner keeps holds
+   no change outside `journals/` and the ignored folders.
    who: the author of the change request runs the sessions, counts with a command, and writes the counts
    into the change request. Not automatic: each session is a model call, and (c) needs a running lab.
 9. Each property that the goal needs has a test: an agent that is not the author reads the built change

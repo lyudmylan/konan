@@ -1,0 +1,1 @@
+{"run_id": "smoke-158-noside", "model": "claude-haiku-5-5", "scenario": "healthy-baseline", "rep": 1, "status": "ok", "session_id": "94f28d39-dc9d-4717-b7cf-c84e629c6402", "num_turns": 7, "duration_ms": 100138, "tokens_total": 2456161, "total_cost_usd": 0.167167445, "quota_error": false}
