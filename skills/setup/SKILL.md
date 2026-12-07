@@ -17,7 +17,9 @@ Run the checks; report a single table of pass/fail:
 
 - `claude --version` — any current version (this session running proves it).
 - `git --version` — 2.x.
-- `uv --version` — needed by the lab and the eval scorer. Missing → tell the
+- `uv --version` — needed by the lab, the eval scorer and the check of a journal
+  (`scripts/check-journal.py`, which every investigation runs; its two packages come
+  with the first run of the scorer in step 5). Missing → tell the
   operator exactly: `brew install uv` (macOS) or the installer at
   https://docs.astral.sh/uv/getting-started/installation/ — and stop.
 - `python3 --version` — 3.11+ (the boundary hook and scorer use it).

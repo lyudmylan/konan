@@ -15,7 +15,8 @@ Per (fixture, repetition):
   1. Lab — `setup.lab: fresh` restarts faultline (clean logs and counters), from the
      run's worktree so `lab/` is the worktree's.
   2. Stage — executes the fixture's `setup.stage` list (eval-side, operator surface).
-  3. Investigate — `claude -p --model <m> [--effort <level>] --permission-mode acceptEdits` in
+  3. Investigate — `claude -p --model <m> [--effort <level>] --permission-mode acceptEdits`,
+     with the allow entries of the settings of the working copy as `--allowedTools` (#156), in
      a detached git worktree of HEAD under a neutral temporary name (neither `eval` nor the
      run id in the path the model sees), whose `journals/` is emptied (no incident memory, no
      ground truth), with `KONAN_EVAL_BLIND=1` so the boundary hook denies `gh`, reads under
@@ -290,14 +291,29 @@ EFFORT_LEVELS = ("low", "medium", "high", "xhigh", "max")
 EFFORT_UNSET = "unset"   # no --effort: the settings and the environment of the operator decided
 
 
-def session_command(claude, model, effort, prompt, isolated=False):
+def allow_entries(wt):
+    """The pre-approved surface of a session: the entries of `permissions.allow` in the settings of
+    the working copy, in their order. No settings file, or no such list: no entry."""
+    settings = Path(wt) / ".claude" / "settings.json"
+    if not settings.is_file():
+        return []
+    return list((json.loads(settings.read_text()).get("permissions") or {}).get("allow") or [])
+
+
+def session_command(claude, model, effort, prompt, isolated=False, allowed=()):
     """Pure: the command of one headless investigation. `--effort` only when a level is given.
-    `isolated` (a run with a side, #146): the session reads the settings of the working copy only."""
+    `isolated` (a run with a side, #146): the session reads the settings of the working copy only.
+    `allowed` (#156): the allow entries of the working copy, one argument each. The working copy is
+    a new folder that no person trusted, and the harness (2.1.337) ignores the allow entries of the
+    settings file of such a folder; an entry of the command line applies. The option takes each
+    argument up to the next option, so it stands before `--permission-mode` and the prompt stays last."""
     cmd = [claude, "-p", "--model", model]
     if effort:
         cmd += ["--effort", effort]
     if isolated:
         cmd += ["--setting-sources", "project"]
+    if allowed:
+        cmd += ["--allowedTools", *allowed]
     return cmd + ["--permission-mode", "acceptEdits", "--output-format", "json", prompt]
 
 
@@ -556,7 +572,8 @@ def main():
             t0 = time.time()
             timed_out = False
             try:
-                p = subprocess.run(session_command(claude, a.model, a.effort, prompt, isolated=bool(a.side)),
+                p = subprocess.run(session_command(claude, a.model, a.effort, prompt, isolated=bool(a.side),
+                                                   allowed=allow_entries(wt)),
                                    cwd=wt, env=session_env, stdin=subprocess.DEVNULL, capture_output=True,
                                    text=True, timeout=a.timeout_min * 60)
                 out_text, rc_code, err_text = p.stdout, p.returncode, p.stderr

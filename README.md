@@ -14,7 +14,9 @@ konan is scored by a deterministic eval harness against seeded faults before any
 is made about it. The committed scorecard: [eval/scorecard.md](eval/scorecard.md).
 The real-stack receipt: [the blind D1 investigation through Grafana Cloud queries only](journals/2026-11-08-products-3-division-by-zero.md),
 scored 1/1 in [its scorecard](eval/runs/2026-11-blind-grafana/scorecard.md); the lab's files were out of
-bounds and the evidence plane was the adapter's.
+bounds and the evidence plane was the adapter's. Each result of this page is a result of the procedure of
+before 2026-12-06, with the parallel lenses in the first round of every investigation; the section of the
+benchmark table says what changed.
 
 | Corpus v1 (5 scenarios) | Result |
 |---|---|
@@ -44,6 +46,12 @@ three difficulty tiers, N = 3, one small lab - on the corpus corrected after ben
 Protocol, limits, all four rounds and the false-fail tables:
 [eval/BENCHMARK.md](eval/BENCHMARK.md); generated table:
 [eval/BENCHMARK-results.md](eval/BENCHMARK-results.md).
+
+Each number of this section was measured with the parallel lenses in the first round. Since 2026-12-06
+the main session makes the triage alone, and the parallel lenses start only when the judge does not
+validate the conclusion. No round of the benchmark has measured that procedure yet. Its journal clock
+ends before the write of the journal, so a later round compares the clock of the runner, not the clock of
+the journals.
 
 The table is one round of four. The whole benchmark record is 240 headless investigations in the blind
 mode of the runner, in four rounds, on four Claude models: Fable 5, Opus 5, Sonnet 5 and Fable 5.2
@@ -97,10 +105,12 @@ and is described in the protocol.
 Pictures first: [docs/architecture.md](docs/architecture.md) — the system and its
 boundaries, the investigation loop, the on-call trigger path.
 
-- **Skills carry the methodology** — baseline before judgment, discipline-parallel
-  triage lenses blind to each other, hypothesis deep-dives tasked to confirm *and*
-  refute, an adversarial judge whose job is to refute. The loop is readable markdown
-  under [skills/](skills/README.md).
+- **Skills carry the methodology** — baseline before judgment, one triage sweep by the
+  main session over each discipline, hypothesis deep-dives tasked to confirm *and*
+  refute, an adversarial judge in every investigation whose job is to refute. When the
+  judge does not validate the conclusion, a second round starts the discipline lenses in
+  parallel, blind to each other. One command checks the journal against the schema after
+  the write. The loop is readable markdown under [skills/](skills/README.md).
 - **The harness carries the loop** — triggers, parallelism, and scheduling are Claude
   Code primitives. No orchestration code exists in this repo.
 - **Detection is not konan's job** — an observability stack (or a human) delivers a

@@ -1,0 +1,42 @@
+{
+  "session_id": "7bd0c2a0-699b-4829-97d8-cdd0f323a302",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 5,
+  "duration_ms": 10388,
+  "duration_api_ms": 10005,
+  "total_cost_usd": 0.0062854,
+  "tokens_total": 59256,
+  "model_usage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 4,
+      "outputTokens": 2108,
+      "cacheReadInputTokens": 32620,
+      "cacheCreationInputTokens": 24524,
+      "costUSD": 0.0062854
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "printenv KONAN_ADAPTER"
+    }
+  ],
+  "result_tail": "s/investigate/SKILL.md` and `report-contract.md`.\n\n**What's blocked:** Per the skill, the adapter document decides what I may probe. An empty `KONAN_ADAPTER` means the lab (`docs/lab.md`), but an error is not the same as empty output, so I won't assume the lab contract. I also won't work around the refusal with another command to read the variable.\n\n**To continue:** approve `printenv KONAN_ADAPTER` (run alone), or tell me the surface contract to use. Then I'll read the contract and the three lens files under `lenses/`, run the baseline and triage sweep, and write the journal under `journals/`.",
+  "run_id": "smoke-156-konan",
+  "model": "claude-haiku-5-5",
+  "scenario": "healthy-baseline",
+  "rep": 1,
+  "fixture": "eval/scenarios/healthy-baseline.yaml",
+  "started_at": "2026-12-06T19:35:48Z",
+  "ended_at": "2026-12-06T19:35:59Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.337 (Claude Code)",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "426ca45e6eec8b460dde1ab8f44e3c843b0241f9",
+  "wall_seconds_runner": 11,
+  "status": "no-journal",
+  "quota_error": false
+}

@@ -1364,6 +1364,126 @@ def test_compare_table_counts_each_side():
     assert len(head.strip().strip("|").split("|")) == 13, head
 
 
+def test_runner_passes_the_allow_entries():
+    # Check 10 of intents/light-default.md: the command of a session carries each allow entry of the
+    # settings of the working copy, in their order. The option takes each argument up to the next option,
+    # so the entries stand before `--permission-mode` and the prompt stays the last argument.
+    settings = json.loads((EVAL.parent / ".claude/settings.json").read_text())
+    entries = runner.allow_entries(EVAL.parent)
+    assert entries == settings["permissions"]["allow"] and len(entries) > 5, entries
+    cmd = runner.session_command("claude", "m", "high", "p", isolated=True, allowed=entries)
+    first = cmd.index("--allowedTools") + 1
+    assert cmd[first:first + len(entries)] == entries, cmd
+    assert cmd[first + len(entries):] == ["--permission-mode", "acceptEdits", "--output-format", "json", "p"], cmd
+    assert "--allowedTools" not in runner.session_command("claude", "m", "high", "p")
+    with tempfile.TemporaryDirectory() as tmp:
+        assert runner.allow_entries(tmp) == []
+        (Path(tmp) / ".claude").mkdir()
+        (Path(tmp) / ".claude/settings.json").write_text('{"hooks": {}}')
+        assert runner.allow_entries(tmp) == []
+    assert "allowed=allow_entries(wt)" in (EVAL / "run.py").read_text()
+    # The entry of the journal check has the form that the harness matches against a file name that
+    # follows `journals/` directly: a star with no colon before it.
+    assert "Bash(scripts/check-journal.py journals/*)" in entries
+    # The plain side keeps the settings file, so its sessions get the same entries.
+    assert ".claude/settings.json" in runner.PLAIN_KEEP
+
+
+# --- the check of a journal as a command (scripts/check-journal.py) - the pins of intents/light-default.md
+def _check_journal_output(path):
+    """Run the command on one file: its status, and the text of each violation that it printed."""
+    import contextlib
+    import io
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        status = score.journal_check.main([str(path)], any_folder=True)
+    lines = out.getvalue().splitlines()
+    return status, [line[len("violation: "):] for line in lines if line.startswith("violation: ")], lines
+
+
+def test_check_journal_reports_each_violation():
+    # Check 1: a valid journal ends with 0. A journal with four violations gets each one in one pass
+    # and another status: a field outside the schema, a reference that names no evidence entry, a root
+    # cause on a hypothesis that is not validated, and a wall clock that is not `concluded` minus
+    # `started`, with the expected number. A file that is no journal ends with 2.
+    def journal(core):
+        f = tempfile.NamedTemporaryFile("w", suffix=".md", delete=False)
+        f.write("---\n" + yaml.safe_dump(core, sort_keys=False) + "---\n\n# t\n")
+        f.close()
+        return f.name
+
+    status, found, lines = _check_journal_output(journal(base_core_v2()))
+    assert status == 0 and not found and lines[0].startswith("ok: "), lines
+
+    core = base_core_v2()
+    core["notes"] = "a field that the schema does not know"
+    core["hypotheses"][0]["evidence_for"] = ["E1", "E9"]
+    core["hypotheses"][0]["state"] = "inconclusive"
+    core["usage"]["wall_clock_seconds"] = 599
+    status, found, lines = _check_journal_output(journal(core))
+    assert status == 1, lines
+    assert any("notes" in v for v in found), found                                  # the schema
+    assert "H1 cites unknown E9" in found, found                                      # a reference
+    assert "root_cause hypothesis H1 is not validated" in found, found                # the root cause
+    assert "wall_clock_seconds 599 != concluded - started (600)" in found, found      # the wall clock
+    assert lines[-1].startswith(f"{len(found)} violations in "), lines
+
+    # A machine core of the wrong types stops the referential layer: the schema violations are printed
+    # all the same, with one line that says why the second layer did not run.
+    core = base_core_v2()
+    core["evidence"] = ["E1"]
+    status, found, lines = _check_journal_output(journal(core))
+    assert status == 1 and any(v.startswith("evidence/0") for v in found), lines
+    assert found[-1].startswith("the referential checks could not run"), found
+
+    for text in ("no fences\n", "---\nkonan_journal: 99\n---\nbody\n"):
+        f = tempfile.NamedTemporaryFile("w", suffix=".md", delete=False)
+        f.write(text)
+        f.close()
+        status, found, lines = _check_journal_output(f.name)
+        assert status == 2 and not found and lines[0].startswith("unreadable: "), lines
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()):
+        assert score.journal_check.main([]) == 2                                      # no file named
+    # The command itself reads a file of `journals/` only: a path that leaves the folder is refused
+    # with the usage line, and a journal of the folder is checked.
+    repo = EVAL.parent
+    inside = sorted((repo / "journals").glob("*.md"))[0]
+    for outside in (repo / "journals" / ".." / "README.md", repo / "README.md", Path(f.name)):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            assert score.journal_check.main([str(outside)]) == 2, outside
+        assert out.getvalue().startswith("usage: "), (outside, out.getvalue())
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        score.journal_check.main([str(inside)])
+    assert not out.getvalue().startswith("usage: "), out.getvalue()
+
+
+def test_check_journal_agrees_with_the_scorer():
+    # Check 2: the scorer and the command use the same code. The scorer holds no check of its own, and
+    # for each journal of the two valid rounds of the method comparison the violations that the command
+    # prints are the format violations of the scorer, in the same order.
+    source = (EVAL / "score.py").read_text()
+    assert "def referential_violations" not in source and "iter_errors(core)" not in source
+    assert score.referential_violations is score.journal_check.referential_violations
+    seen = 0
+    for run_dir in ("method-1-konan", "method-1-plain-b"):
+        for path in sorted((EVAL / "runs" / run_dir).glob("*/*.md")):
+            fx = score.load_fixture(EVAL / "scenarios" / (re.sub(r"-r\d+$", "", path.stem) + ".yaml"), FV)
+            try:
+                core = score.load_journal(str(path))
+            except score.JournalUnreadable:
+                assert _check_journal_output(path)[0] == 2, path
+                continue
+            status, found, _ = _check_journal_output(path)
+            assert found == score.score_pair(fx, core, JV)["citation_errors"], path
+            assert status == (1 if found else 0), path
+            seen += 1
+    assert seen == 20, seen
+
+
 if __name__ == "__main__":
     run()
     for t in (test_runner_envelope_meta_sums_whole_run_tokens,
@@ -1388,3 +1508,7 @@ if __name__ == "__main__":
               test_compare_table_counts_each_side):
         t()
     print("OK: 5 comparison pins hold")
+    for t in (test_check_journal_reports_each_violation, test_check_journal_agrees_with_the_scorer,
+              test_runner_passes_the_allow_entries):
+        t()
+    print("OK: 3 light default pins hold")

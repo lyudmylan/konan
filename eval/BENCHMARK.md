@@ -35,6 +35,30 @@ The dates and the effort levels are the ones that the section of each round stat
   which 10 are not valid. It compares the method, and it is no round of the benchmark. Its four smoke runs
   on `claude-haiku-5-5` say nothing on the quality of an investigation.
 - `2026-08-18-smoke` and `smoke-78`: one run each, a test of the runner.
+- `smoke-156-konan-b`: two runs on `claude-haiku-5-5`, a test of the procedure of 2026-12-06. They say
+  nothing on the quality or the cost of an investigation. `smoke-156-konan` is the first attempt: its two
+  sessions ended with no journal, because the harness refused the first command of the allow list.
+
+On 2026-12-06 the default procedure of an investigation changed (`intents/light-default.md`). The main
+session makes the triage sweep itself, the judge runs in every investigation, and the parallel lenses
+start only in a second round, when the judge does not validate the conclusion. Each round of this record,
+and the konan side of the method comparison, ran before that date,
+with the parallel lenses in the first round. A round after that date names its commit, and its numbers do
+not continue the numbers of the earlier rounds. The clock of a journal changed too: `concluded` is now the
+stamp before the write of the journal, and no stamp follows the write, so the journal clock leaves out
+the write and the check. Some sessions of before took a second stamp after the write. A comparison across
+that date uses the clock of the runner around the session, as the method comparison does. The first
+measure of the new procedure is one round of ten runs on `claude-fable-5-2` under the conditions of
+`method-1-konan`. Its rule is fixed before the round: with 9 or 10 of 10 on "verdict and cause right" the
+new procedure stays the default, and with less the parallel lenses return to the first round. One fault
+is read apart from that rule: a healthy system that the journal calls `inconclusive`, because the judge
+did not validate the claim of no incident. One smoke run on `claude-haiku-5-5` showed it.
+
+Since the same date the runner gives the allow entries of the settings of the working copy to each
+session on the command line (`claude --allowedTools`). The working copy of a round is a new folder that
+no person trusted, and the harness of version 2.1.337 ignores the allow entries of the settings file of
+such a folder. The entries and their order are the ones of the settings file, so the pre-approved surface
+of a session is the same as in the rounds before. The deny entries and the boundary hook did not change.
 
 ## The question
 

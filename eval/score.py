@@ -29,6 +29,7 @@ Exit codes: 0 = all scenarios passed; 1 = scored, with failures (a failed pair a
 2 = broken harness input.
 """
 import argparse
+import importlib.util
 import json
 import re
 import sys
@@ -40,8 +41,23 @@ from jsonschema import Draft202012Validator
 
 EVAL_DIR = Path(__file__).resolve().parent
 FIXTURE_SCHEMA = EVAL_DIR / "fixture.schema.json"
-JOURNAL_SCHEMA = EVAL_DIR.parent / "skills" / "investigate" / "journal.schema.json"
-JOURNAL_VERSIONS = (1, 2)
+
+
+def _load_journal_check():
+    """The checks of a journal (the schema and the referential rules of the report contract) live in
+    `scripts/check-journal.py`, the command that an investigation runs after the write of its journal.
+    The scorer imports them from there, so the command and the scorer cannot differ. The name of the
+    file holds a hyphen, so it is loaded by its path."""
+    spec = importlib.util.spec_from_file_location("check_journal", EVAL_DIR.parent / "scripts" / "check-journal.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+journal_check = _load_journal_check()
+JOURNAL_SCHEMA = journal_check.JOURNAL_SCHEMA
+JOURNAL_VERSIONS = journal_check.JOURNAL_VERSIONS
+referential_violations = journal_check.referential_violations
 CAUSE_IDS = frozenset(json.loads(JOURNAL_SCHEMA.read_text())["$defs"]["cause"]["enum"])
 
 
@@ -52,10 +68,6 @@ class InputError(Exception):
 class JournalUnreadable(InputError):
     """The journal file cannot be read as a journal: a failed pair, not a broken harness.
     `main` turns it into a row; other callers that catch InputError still see it."""
-
-
-def _first_line(e):
-    return (str(e).strip().splitlines() or [type(e).__name__])[0]
 
 
 def load_fixture(path, validator):
@@ -81,19 +93,6 @@ def load_fixture(path, validator):
     return fx
 
 
-class _StrTimestampLoader(yaml.SafeLoader):
-    """SafeLoader minus the implicit timestamp resolver: an RFC3339 stamp written
-    unquoted (as the contract's own example does) stays the string it is, so the
-    schema's `type: string, format: date-time` judges the text — not PyYAML's
-    datetime conversion. Quoted stamps were always strings; now both forms are."""
-
-
-_StrTimestampLoader.yaml_implicit_resolvers = {
-    first: [(tag, rx) for tag, rx in resolvers if tag != "tag:yaml.org,2002:timestamp"]
-    for first, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
-}
-
-
 def load_journal(path):
     """Parse frontmatter into the machine core. Raises JournalUnreadable (an
     InputError) when the text is not a journal: not valid UTF-8 (a file cut inside
@@ -106,68 +105,16 @@ def load_journal(path):
         raise JournalUnreadable("text is not valid UTF-8")
     except OSError as e:
         raise InputError(f"journal {path}: unreadable ({e})")
-    if not text.startswith("---\n") or "\n---\n" not in text:
-        raise JournalUnreadable("no frontmatter fences (missing or unclosed)")
     try:
-        core = yaml.load(text.split("\n---\n", 1)[0][4:], Loader=_StrTimestampLoader)
-    except yaml.YAMLError as e:
-        raise JournalUnreadable(f"frontmatter is not YAML: {_first_line(e)}")
-    if not isinstance(core, dict):
-        raise JournalUnreadable("frontmatter is not a mapping")
+        core = journal_check.read_core(text)
+    except journal_check.Unreadable as e:
+        raise JournalUnreadable(str(e))
     if core.get("konan_journal") not in JOURNAL_VERSIONS:
         raise InputError(
             f"journal {path}: contract version {core.get('konan_journal')!r} "
             f"(this scorer knows {' and '.join(map(str, JOURNAL_VERSIONS))})"
         )
     return core
-
-
-def referential_violations(core):
-    """The scorer's enforcement layer per the report contract: reference
-    resolution and consistency that JSON Schema shape-checking cannot see."""
-    out = []
-    evidence = core.get("evidence") or []
-    hypotheses = core.get("hypotheses") or []
-    eids = [e.get("id") for e in evidence]
-    hids = [h.get("id") for h in hypotheses]
-    if len(set(eids)) != len(eids):
-        out.append("duplicate evidence ids")
-    if len(set(hids)) != len(hids):
-        out.append("duplicate hypothesis ids")
-    known = set(eids)
-    for h in hypotheses:
-        for ref in (h.get("evidence_for") or []) + (h.get("evidence_against") or []):
-            if ref not in known:
-                out.append(f"{h.get('id')} cites unknown {ref}")
-    for lf in core.get("latent_findings") or []:
-        for ref in lf.get("evidence") or []:
-            if ref not in known:
-                out.append(f"latent finding cites unknown {ref}")
-    rc = core.get("root_cause")
-    if rc:
-        states = {h.get("id"): h.get("state") for h in hypotheses}
-        if rc.get("hypothesis") not in states:
-            out.append(f"root_cause names unknown {rc.get('hypothesis')}")
-        elif states[rc.get("hypothesis")] != "validated":
-            out.append(f"root_cause hypothesis {rc.get('hypothesis')} is not validated")
-    inv = core.get("investigation") or {}
-    try:
-        wall = int(
-            (
-                datetime.fromisoformat(str(inv.get("concluded")))
-                - datetime.fromisoformat(str(inv.get("started")))
-            ).total_seconds()
-        )
-        if wall < 0:
-            out.append("concluded precedes started")
-        elif (core.get("usage") or {}).get("wall_clock_seconds") != wall:
-            out.append(
-                f"wall_clock_seconds {(core.get('usage') or {}).get('wall_clock_seconds')} "
-                f"!= concluded - started ({wall})"
-            )
-    except (TypeError, ValueError):
-        out.append("timestamps not ISO 8601")
-    return out
 
 
 def claim_surface(core):
@@ -185,10 +132,7 @@ def claim_surface(core):
 
 def score_pair(fixture, core, journal_validator):
     expected = fixture["expected"]
-    schema_errors = [
-        f"{'/'.join(map(str, e.absolute_path)) or '<root>'}: {e.message}"
-        for e in journal_validator.iter_errors(core)
-    ]
+    schema_errors = journal_check.schema_violations(core, journal_validator)
     ref_errors = referential_violations(core)
     citations_ok = not schema_errors and not ref_errors
 
