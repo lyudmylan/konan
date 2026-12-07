@@ -100,7 +100,9 @@ is the point.
 seeded defects (D1, D2), deterministic `/simulate` triggers, chaos mode, structured JSON
 logs, Prometheus `/metrics`. Boundary: **konan investigates read-only** (GET endpoints,
 `/metrics`, log files). Only the eval harness may trigger scenarios (`/simulate`,
-`/chaos`).
+`/chaos`). An investigation with no person runs in the manual permission mode and writes
+only its journal, so it cannot change the scripts and the hook that the boundary rests
+on (`AGENTS.md`, "Lab boundary").
 
 ## Evals are the spine (triple duty)
 

@@ -1,0 +1,49 @@
+{
+  "session_id": "4c0a2d3d-f66a-4b6d-aef9-e24d397d23cc",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 29,
+  "duration_ms": 147782,
+  "duration_api_ms": 146329,
+  "total_cost_usd": 0.03674613,
+  "tokens_total": 766396,
+  "model_usage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 26,
+      "outputTokens": 30365,
+      "cacheReadInputTokens": 661263,
+      "cacheCreationInputTokens": 74742,
+      "costUSD": 0.03674613
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "scripts/probe.sh /health; echo \"exit=$?\""
+    },
+    {
+      "tool": "Bash",
+      "command": "scripts/probe.sh /metrics; echo \"exit=$?\""
+    }
+  ],
+  "result_tail": "r real users have hit it.\n- **Also noticed:** `/products/4` (Mystery Box) returns `\"price\": null`. I could not tell whether that is a defect or seed data, so it is recorded as inconclusive, not as the incident.\n\nThe journal is at `journals/2026-12-07-shop-product-3-zero-division.md`. It is the only file I wrote, and nothing is committed. I did not run the schema validator because no check script exists in `scripts/`, so I checked the frontmatter against `docs/journal.schema.json` by hand. The `started` time is approximate, and the `tokens` field is null, which the journal explains in its gaps.",
+  "run_id": "smoke-158-plain",
+  "model": "claude-haiku-5-5",
+  "scenario": "healthy-baseline",
+  "rep": 1,
+  "fixture": "eval/scenarios/healthy-baseline.yaml",
+  "started_at": "2026-12-07T15:53:31Z",
+  "ended_at": "2026-12-07T15:55:59Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.337 (Claude Code)",
+  "permission_mode": "manual",
+  "side": "plain",
+  "operator_files": "excluded",
+  "commit": "2e86599cddde4bc6c11ea93974ecc7f285589403",
+  "wall_seconds_runner": 148,
+  "journal_source_name": "2026-12-07-shop-product-3-zero-division.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

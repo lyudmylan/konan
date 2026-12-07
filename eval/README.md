@@ -192,9 +192,11 @@ Per (fixture, repetition) the runner gives the fixture a clean lab when it says
 `setup.lab: fresh` (process restarted **and** `lab/logs` deleted — counters reset with
 the process, log files do not), executes the `stage` list (operator side — the runner may use curl,
 the investigator may not), runs `/konan <complaint verbatim>` in a fresh headless
-session (`claude -p --model <m> --permission-mode acceptEdits`, with the allow entries of the
+session (`claude -p --model <m> --permission-mode manual`, with the allow entries of the
 settings of the working copy as `--allowedTools`: the harness ignores the allow entries of the
-settings file in a folder that no person trusted, and the working copy is such a folder) inside a blinded
+settings file in a folder that no person trusted, and the working copy is such a folder; in the manual
+permission mode a session with no person can write its journal by the allow entry
+`Edit(/journals/20*.md)` and can change no other file of the working copy) inside a blinded
 worktree, copies the journal to `eval/runs/<run-id>/<model>/<scenario>-r<n>.md`, writes
 `<scenario>-r<n>.meta.json` from the run's JSON envelope (session id, turns, duration,
 `modelUsage` = tokens for the whole run including subagents, API-equivalent cost,
@@ -216,6 +218,8 @@ with another level, or with none when the plan holds one, is refused; a `plan.js
 written before the field reads as `unset`. `harness_version` is the line that
 `claude --version` prints, in `plan.json` at registration and in each sidecar for its own
 invocation; the harness updates itself, so the version is recorded and not compared.
+`permission_mode` is recorded in the same two places: `manual` since 2026-12-07, and a
+record with no such field is a round in `acceptEdits`.
 
 **The two sides of a method comparison:** `--side` names the side of a run (#146; the protocol is
 in `eval/BENCHMARK.md`, "Method comparison"). `konan` is the investigation as above, in a working

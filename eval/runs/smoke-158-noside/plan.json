@@ -1,0 +1,14 @@
+{
+  "run_id": "smoke-158-noside",
+  "fixtures": [
+    "healthy-baseline"
+  ],
+  "repeat": 1,
+  "effort": "high",
+  "side": "konan",
+  "operator_files": "loaded",
+  "harness_version": "2.1.337 (Claude Code)",
+  "permission_mode": "manual",
+  "commit": "95a1601bc650719a17b36bfcf002294e829f7b0b",
+  "registered_at": "2026-12-07T16:05:10Z"
+}

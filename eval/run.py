@@ -15,7 +15,7 @@ Per (fixture, repetition):
   1. Lab — `setup.lab: fresh` restarts faultline (clean logs and counters), from the
      run's worktree so `lab/` is the worktree's.
   2. Stage — executes the fixture's `setup.stage` list (eval-side, operator surface).
-  3. Investigate — `claude -p --model <m> [--effort <level>] --permission-mode acceptEdits`,
+  3. Investigate — `claude -p --model <m> [--effort <level>] --permission-mode manual`,
      with the allow entries of the settings of the working copy as `--allowedTools` (#156), in
      a detached git worktree of HEAD under a neutral temporary name (neither `eval` nor the
      run id in the path the model sees), whose `journals/` is emptied (no incident memory, no
@@ -300,6 +300,14 @@ def allow_entries(wt):
     return list((json.loads(settings.read_text()).get("permissions") or {}).get("allow") or [])
 
 
+# The permission mode of a session (#158). In the manual mode the harness asks a person for each edit
+# of a file and for each file command, and a session with no person gets a refusal. The one write that
+# an investigation needs, its journal, comes from an allow entry of the settings. Each round before
+# 2026-12-07 ran in the mode that accepts each edit of the working folder; a plan or a sidecar with no
+# field `permission_mode` is such a round.
+SESSION_MODE = "manual"
+
+
 def session_command(claude, model, effort, prompt, isolated=False, allowed=()):
     """Pure: the command of one headless investigation. `--effort` only when a level is given.
     `isolated` (a run with a side, #146): the session reads the settings of the working copy only.
@@ -314,7 +322,7 @@ def session_command(claude, model, effort, prompt, isolated=False, allowed=()):
         cmd += ["--setting-sources", "project"]
     if allowed:
         cmd += ["--allowedTools", *allowed]
-    return cmd + ["--permission-mode", "acceptEdits", "--output-format", "json", prompt]
+    return cmd + ["--permission-mode", SESSION_MODE, "--output-format", "json", prompt]
 
 
 def harness_version(claude):
@@ -330,8 +338,9 @@ def harness_version(claude):
 
 
 def invocation_record(effort, version):
-    """Pure: the two fields that every sidecar of an invocation carries (#110)."""
-    return {"effort": effort or EFFORT_UNSET, "harness_version": version}
+    """Pure: the fields that every sidecar of an invocation carries: the effort level and the version
+    of the harness (#110), and the permission mode of the session (#158)."""
+    return {"effort": effort or EFFORT_UNSET, "harness_version": version, "permission_mode": SESSION_MODE}
 
 
 OPERATOR_FILES = ("loaded", "excluded")
@@ -430,7 +439,8 @@ def register_plan(out, fixture_ids, repeat, dry_run=False, effort=None, harness=
     none, is another plan; a plan file without the fields reads as the konan side with the files of
     the operator loaded. The version of the harness is recorded and not compared: the harness updates
     itself between batches, and each sidecar carries the version of its own invocation. The commit
-    of the repository is recorded in the same way (#146)."""
+    of the repository is recorded in the same way (#146), and so is the permission mode of the
+    sessions (#158)."""
     out = Path(out)
     want = {"fixtures": sorted(fixture_ids), "repeat": int(repeat), "effort": effort or EFFORT_UNSET,
             **side_record(side)}
@@ -454,8 +464,8 @@ def register_plan(out, fixture_ids, repeat, dry_run=False, effort=None, harness=
                      f"{want['side']} with those files {want['operator_files']}. Use another --run-id for "
                      f"another side.")
         return have
-    plan = {"run_id": out.name, **want, "harness_version": harness, "commit": commit,
-            "registered_at": now_iso()}
+    plan = {"run_id": out.name, **want, "harness_version": harness, "permission_mode": SESSION_MODE,
+            "commit": commit, "registered_at": now_iso()}
     if not dry_run:
         out.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(plan, indent=2) + "\n")

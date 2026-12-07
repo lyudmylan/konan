@@ -21,9 +21,13 @@ The eval scorer imports the functions of this file, so the command and the score
 differ on these checks. The command writes no file of the repo. It runs with `uv`, which
 fetches the two packages on the first use and keeps them in its own cache.
 
+The validator fetches nothing: it gets a registry that refuses each reference to another
+document. A schema file that refers to an address of the network ends the command with
+one line that starts with `error:`, and the validator opens no connection.
+
 Exit codes: 0 = no violation; 1 = one violation or more; 2 = the file is not a journal
-(no frontmatter, not YAML, an unknown contract version), or the call names no file or a
-file outside `journals/`.
+(no frontmatter, not YAML, an unknown contract version), the call names no file or a
+file outside `journals/`, or the schema refers to another document.
 """
 import json
 import sys
@@ -32,6 +36,8 @@ from pathlib import Path
 
 import yaml
 from jsonschema import Draft202012Validator
+from referencing import Registry
+from referencing.exceptions import NoSuchResource, Unresolvable
 
 JOURNAL_SCHEMA = Path(__file__).resolve().parent.parent / "skills" / "investigate" / "journal.schema.json"
 JOURNAL_VERSIONS = (1, 2)
@@ -74,8 +80,16 @@ def read_core(text):
     return core
 
 
-def journal_validator():
-    return Draft202012Validator(json.loads(JOURNAL_SCHEMA.read_text()))
+def _refuse(uri):
+    """The retrieval of the registry: no reference to another document is fetched, from the network
+    or from a file. The schema of the journal is one document."""
+    raise NoSuchResource(ref=uri)
+
+
+def journal_validator(schema=None):
+    """The validator of the journal schema, or of `schema` for a test. It fetches nothing."""
+    schema = json.loads(JOURNAL_SCHEMA.read_text()) if schema is None else schema
+    return Draft202012Validator(schema, registry=Registry(retrieve=_refuse))
 
 
 def schema_violations(core, validator):
@@ -172,7 +186,11 @@ def main(argv=None, any_folder=False):
         print(f"unreadable: {path}: contract version {core.get('konan_journal')!r} "
               f"(the contract knows {' and '.join(map(str, JOURNAL_VERSIONS))})")
         return 2
-    found = violations(core, journal_validator())
+    try:
+        found = violations(core, journal_validator())
+    except Unresolvable as e:
+        print(f"error: the schema refers to another document, and the check fetches nothing: {_first_line(e)}")
+        return 2
     if not found:
         print(f"ok: {path}: the schema and the referential checks pass")
         return 0

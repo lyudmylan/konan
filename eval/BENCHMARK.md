@@ -38,6 +38,9 @@ The dates and the effort levels are the ones that the section of each round stat
 - `light-1-konan`: 10 runs on `claude-fable-5-2`, the first measure of the procedure of 2026-12-06
   ("The light default investigation" below). It is no round of the benchmark: one repetition, and it is
   read beside the two sides of the method comparison.
+- `smoke-158-konan`, `smoke-158-plain` and `smoke-158-noside`: four runs on `claude-haiku-5-5`, a test
+  of the manual permission mode of 2026-12-07. They say nothing on the quality or the cost of an
+  investigation.
 - `smoke-156-konan-b`: two runs on `claude-haiku-5-5`, a test of the procedure of 2026-12-06. They say
   nothing on the quality or the cost of an investigation. `smoke-156-konan` is the first attempt: its two
   sessions ended with no journal, because the harness refused the first command of the allow list.
@@ -62,6 +65,18 @@ session on the command line (`claude --allowedTools`). The working copy of a rou
 no person trusted, and the harness of version 2.1.337 ignores the allow entries of the settings file of
 such a folder. The entries and their order are the ones of the settings file, so the pre-approved surface
 of a session is the same as in the rounds before. The deny entries and the boundary hook did not change.
+
+Since 2026-12-07 the runner starts each session in the manual permission mode
+(`--permission-mode manual`), and no longer in `acceptEdits` (`intents/boundary-self-guard.md`). In
+`acceptEdits` the harness accepts each edit of a file of the working copy and the file commands of the
+shell with no person, also a change of the probe script and of the boundary hook. In the manual mode a
+session with no person gets a refusal for them. The one write of an investigation, its journal, comes
+from the allow entry `Edit(/journals/20*.md)` of the settings. Each round of this record, the method
+comparison and the round `light-1-konan` ran in `acceptEdits`. In the 30 sessions of the method
+comparison and of `light-1-konan`, each write of an edit tool inside the working copy was a journal, and
+no session ran a file command of the shell, so the change of the mode takes nothing from what those
+sessions did. The plan of a round and each sidecar record the mode in the field `permission_mode`; a
+record with no such field is a round in `acceptEdits`.
 
 ## The question
 
@@ -128,7 +143,9 @@ Coverage and the classes this lab cannot exercise: `eval/README.md`.
    best-of.
 4. **Fixed inputs.** The fixture's `complaint` verbatim through `/konan`; the skill's
    default budget (one triage round, at most 3 deep-dives per round, at most 2 rounds);
-   `--permission-mode acceptEdits`; no other prompt text.
+   `--permission-mode acceptEdits` in each round of this record, and
+   `--permission-mode manual` since 2026-12-07 ("The rounds of the record"); no other
+   prompt text.
 5. **Blinding and contamination control.** Fresh worktree per benchmark id with
    `journals/` emptied (no incident memory), on one commit with no parent and reset before
    each investigation, so that the session context names no removed journal and no commit

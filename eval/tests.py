@@ -859,7 +859,7 @@ def test_runner_records_effort_and_version():
     cmd = runner.session_command("claude", "m", "high", "/konan x")
     assert cmd[cmd.index("--effort") + 1] == "high" and cmd[-1] == "/konan x", cmd
     assert runner.session_command("claude", "m", None, "/konan x") == [
-        "claude", "-p", "--model", "m", "--permission-mode", "acceptEdits", "--output-format", "json", "/konan x"]
+        "claude", "-p", "--model", "m", "--permission-mode", "manual", "--output-format", "json", "/konan x"]
     assert runner.EFFORT_LEVELS == ("low", "medium", "high", "xhigh", "max")
     with tempfile.TemporaryDirectory() as tmp:
         stub = Path(tmp) / "harness"
@@ -873,8 +873,10 @@ def test_runner_records_effort_and_version():
         assert plan["effort"] == "high" and plan["harness_version"] == "9.9.9 (stub harness)", plan
         runner.register_plan(Path(tmp) / "without", SCENARIO_IDS, 3, harness=version)
         assert json.loads((Path(tmp) / "without" / "plan.json").read_text())["effort"] == "unset"
-    assert runner.invocation_record("high", "9.9.9") == {"effort": "high", "harness_version": "9.9.9"}
-    assert runner.invocation_record(None, None) == {"effort": "unset", "harness_version": None}
+    assert runner.invocation_record("high", "9.9.9") == {
+        "effort": "high", "harness_version": "9.9.9", "permission_mode": "manual"}
+    assert runner.invocation_record(None, None) == {
+        "effort": "unset", "harness_version": None, "permission_mode": "manual"}
     src = (EVAL / "run.py").read_text()
     assert src.count('"-p", "--model"') == 1, "one place builds the command of a session"
 
@@ -1374,7 +1376,7 @@ def test_runner_passes_the_allow_entries():
     cmd = runner.session_command("claude", "m", "high", "p", isolated=True, allowed=entries)
     first = cmd.index("--allowedTools") + 1
     assert cmd[first:first + len(entries)] == entries, cmd
-    assert cmd[first + len(entries):] == ["--permission-mode", "acceptEdits", "--output-format", "json", "p"], cmd
+    assert cmd[first + len(entries):] == ["--permission-mode", "manual", "--output-format", "json", "p"], cmd
     assert "--allowedTools" not in runner.session_command("claude", "m", "high", "p")
     with tempfile.TemporaryDirectory() as tmp:
         assert runner.allow_entries(tmp) == []
@@ -1387,6 +1389,85 @@ def test_runner_passes_the_allow_entries():
     assert "Bash(scripts/check-journal.py journals/*)" in entries
     # The plain side keeps the settings file, so its sessions get the same entries.
     assert ".claude/settings.json" in runner.PLAIN_KEEP
+
+
+def test_runner_session_mode_is_manual():
+    # Check 1 of intents/boundary-self-guard.md: a session of the runner starts in the manual permission
+    # mode, where the harness asks a person for each edit of a file and for each file command. The mode
+    # that accepts each edit of the working folder is named nowhere in the runner. The one write of an
+    # investigation, its journal, comes from an allow entry of the settings, which the command carries.
+    for isolated in (False, True):
+        cmd = runner.session_command("claude", "m", "high", "p", isolated=isolated,
+                                     allowed=runner.allow_entries(EVAL.parent))
+        assert cmd[cmd.index("--permission-mode") + 1] == "manual", cmd
+        assert cmd.count("--permission-mode") == 1 and "Edit(/journals/20*.md)" in cmd, cmd
+    assert runner.SESSION_MODE == "manual"
+    assert "acceptEdits" not in (EVAL / "run.py").read_text()
+    # The plan of a round and each sidecar record the mode; a record without the field is a round of
+    # before this change.
+    assert runner.invocation_record("high", "9.9.9")["permission_mode"] == "manual"
+    with tempfile.TemporaryDirectory() as tmp:
+        runner.register_plan(Path(tmp) / "round", SCENARIO_IDS, 1, effort="high", side="konan")
+        assert json.loads((Path(tmp) / "round" / "plan.json").read_text())["permission_mode"] == "manual"
+    assert "**invocation_record(a.effort, version)" in (EVAL / "run.py").read_text()
+
+
+def test_check_journal_fetches_no_remote_reference():
+    # Check 4 of intents/boundary-self-guard.md: the validator of the journal check gets a registry that
+    # refuses each reference to another document. With a schema that refers to an address of the network
+    # the command ends with the status 2 and a line that starts with `error:`, and no connection is tried.
+    # Without the registry the validator tries one: the first assertion below shows it.
+    import contextlib
+    import io
+    import socket
+    from jsonschema import Draft202012Validator
+    check = score.journal_check
+    schema = {"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object",
+              "properties": {"konan_journal": {"$ref": "http://127.0.0.1:9/other.json"}}}
+    tried = []
+    real_connect = socket.socket.connect
+
+    def refuse(self, address):
+        tried.append(address)
+        raise OSError("the test opens no connection")
+
+    socket.socket.connect = refuse
+    try:
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            try:
+                list(Draft202012Validator(schema).iter_errors({"konan_journal": 2}))
+            except Exception:
+                pass
+        assert tried, "a validator with no registry tries the address: the hole that the registry closes"
+        tried.clear()
+        try:
+            check.schema_violations({"konan_journal": 2}, check.journal_validator(schema))
+            raise AssertionError("a reference to another document must not resolve")
+        except check.Unresolvable:
+            pass
+        assert not tried, tried
+        # The command itself: a schema file with such a reference ends with 2 and one `error:` line.
+        real_schema = check.JOURNAL_SCHEMA
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "journal.schema.json"
+            bad.write_text(json.dumps(schema))
+            journal = Path(tmp) / "2026-12-07-x.md"
+            journal.write_text("---\nkonan_journal: 2\n---\nbody\n")
+            check.JOURNAL_SCHEMA = bad
+            out = io.StringIO()
+            try:
+                with contextlib.redirect_stdout(out):
+                    status = check.main([str(journal)], any_folder=True)
+            finally:
+                check.JOURNAL_SCHEMA = real_schema
+        assert status == 2 and out.getvalue().startswith("error: "), (status, out.getvalue())
+        assert not tried, tried
+    finally:
+        socket.socket.connect = real_connect
+    # The schema of the repo is one document: the real validator reads a journal with no reference out.
+    assert check.schema_violations(base_core_v2(), check.journal_validator()) == []
 
 
 # --- the check of a journal as a command (scripts/check-journal.py) - the pins of intents/light-default.md
@@ -1512,3 +1593,6 @@ if __name__ == "__main__":
               test_runner_passes_the_allow_entries):
         t()
     print("OK: 3 light default pins hold")
+    for t in (test_runner_session_mode_is_manual, test_check_journal_fetches_no_remote_reference):
+        t()
+    print("OK: 2 pins of the manual mode hold")
