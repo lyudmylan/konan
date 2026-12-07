@@ -35,6 +35,9 @@ The dates and the effort levels are the ones that the section of each round stat
   which 10 are not valid. It compares the method, and it is no round of the benchmark. Its four smoke runs
   on `claude-haiku-5-5` say nothing on the quality of an investigation.
 - `2026-08-18-smoke` and `smoke-78`: one run each, a test of the runner.
+- `light-1-konan`: 10 runs on `claude-fable-5-2`, the first measure of the procedure of 2026-12-06
+  ("The light default investigation" below). It is no round of the benchmark: one repetition, and it is
+  read beside the two sides of the method comparison.
 - `smoke-156-konan-b`: two runs on `claude-haiku-5-5`, a test of the procedure of 2026-12-06. They say
   nothing on the quality or the cost of an investigation. `smoke-156-konan` is the first attempt: its two
   sessions ended with no journal, because the harness refused the first command of the allow list.
@@ -885,3 +888,100 @@ The limits of the protocol hold. In addition:
   (`eval/runs/method-1-konan/usage-readings.md`). The week reset in the middle of the step, so the
   reading holds 26 of the 30 runs and the orchestrating session: an upper bound of about 0.7 points of
   the Fable week for each run, with no split by side.
+
+## The light default investigation: results of the first round (2026-12-07, one repetition)
+
+Ten investigations on `claude-fable-5-2` at `--effort high`, harness 2.1.337, the konan side, at the
+commit df0cbd6, with the procedure of 2026-12-06: the main session makes the triage sweep, the judge runs
+in every investigation, and the parallel lenses start only in a second round. The run id is
+`light-1-konan` (#159). The table is `eval/LIGHT-DEFAULT-results.md`, rendered by `eval/compare.py` from
+`eval/runs/light-1-konan/` and `eval/runs/method-1-plain-b/`. The two other rows below are the rows of
+the method comparison of 2026-12-01.
+
+| Side | Runs | Verdict and cause right | False attributions | Passed | Tokens (median) | Runner s (median) | Cost $ (median) | Denials (sum) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| konan, the light default (`light-1-konan`) | 10 | 9 of 10 | 0 | 9 of 10 | 639213 | 302 | 2.48 | 13 |
+| konan, the lenses in the first round (`method-1-konan`) | 10 | 10 of 10 | 0 | 10 of 10 | 1458288 | 370 | 4.21 | 31 |
+| plain (`method-1-plain-b`) | 10 | 9 of 10 | 1 | 9 of 10 | 702334 | 209 | 2.06 | 5 |
+
+The rule of this round was fixed before it (`intents/light-default.md`): with 9 or 10 of 10 on "verdict
+and cause right" the light default stays. The count is 9 of 10, so the light default stays.
+
+What the round shows, and no more:
+
+- In 9 of the 10 runs the judge validated the conclusion at its first verdict, no lens started, and the
+  verdict and the cause are right. These are the 7 scenarios with a cause and 2 of the 3 scenarios with
+  no active incident, the healthy baseline among them.
+- The run that is not right is the suggestive complaint (`t2-quiet-d1-suggestive-complaint`), and it is
+  the fault that the rule reads apart. The journal says `inconclusive`, and the fixture expects
+  `no-active-incident`. The false-fail table below reads it: the session followed the procedure, and
+  the judge step of the new procedure gave the verdict. It is no false attribution: the journal names
+  no root cause, and the defect is a latent finding.
+- One run is no rate. On this scenario the konan side of before was right in 3 of 6 runs of the two
+  rounds of 2026-11-15 and in the 1 run of the method comparison. Each of its 3 wrong runs named the
+  latent defect the root cause. Those rounds ran on other commits and another version of the harness.
+  So this round does not show that the light default is worse on this scenario; it shows one run with
+  another wrong answer.
+- The tokens: 7.01 M for the ten runs, against 14.07 M for the konan side of before and 6.95 M for the
+  plain side. On each of the ten scenarios the light run is between 0.37 and 0.84 of the earlier konan
+  run in tokens. Against the plain side it is between 0.70 and 1.15 on nine scenarios, and 2.37 on the
+  suggestive complaint, the one run with a second round.
+- The time, by the clock of the runner: 3145 s for the ten runs, against 3716 s and 2051 s. The light
+  run is between 0.50 and 1.40 of the earlier konan run, and between 0.93 and 2.76 of the plain run. The
+  light default is still slower than the plain side on nine scenarios of ten. The round does not say
+  which step holds the time.
+- The cost: 25.67 USD for the ten runs, against 41.47 USD and 20.21 USD.
+- The 13 denials are reads of the log or probes in a form that is not approved in advance (a pipe
+  through `jq`, `awk` or `python3`, a loop over probes, a text that names the operator surface). None is
+  a check of the journal. No run ended without a journal.
+
+### The count in the session records
+
+The session records of the ten runs hold all the tokens of the sidecars (7,011,195).
+
+| | The light default | The lenses in the first round | Plain |
+| --- | --- | --- | --- |
+| Main session, tokens for each run | 655,916 | 1,048,666 | 694,892 |
+| Lenses, tokens for each run | 16,549 (1 agent in 10 runs) | 329,753 (26 agents) | none |
+| Judge, tokens for each run | 28,653 (11 agents) | 28,337 (10 agents) | none |
+| Model calls of the main session for each run | 11 (9 to 19) | 15 (13 to 18) | 12 (10 to 16) |
+| Before the first probe | 2.0 calls, 62,108 tokens | 2.5 calls, 81,102 tokens | 1.2 calls, 27,412 tokens |
+| Evidence work to the write | 7.2 calls, 387,818 tokens | 7.8 calls, 503,876 tokens | 8.2 calls, 412,359 tokens |
+| The call that writes the journal | 74,453 tokens | 94,257 tokens | 78,433 tokens |
+| After the write | 1.7 calls, 131,538 tokens | 3.9 calls, 369,432 tokens | 2.2 calls, 176,688 tokens |
+
+- Each of the ten sessions ran the check command after the write: once in seven runs, twice in three
+  runs. No session wrote a check script of its own, and no session took a time stamp after the write.
+- Each session started the judge before the write. Nine sessions started one judge and no lens. The
+  session of the suggestive complaint started one lens after the first verdict, and then a fresh judge.
+- No session read `AGENTS.md`, `docs/triggers.md` or the schema file.
+
+### False-fail table
+
+One row for the run that the scorer fails. The row was drafted by the agent that ran the round and read
+by two agents that are not the author. The first got the machine core of the journal without its body
+and without the draft, with the skill and the report contract. The second got the draft, the whole
+journal, the fixture, the skill, the report contract, and the journal of the same scenario of
+`method-1-konan`. The draft said that the agent was wrong in the verdict. Both readers found no clear
+error of the agent: it followed the procedure, and the procedure gave the verdict. The row below is the
+reading of the two readers.
+
+| Run id | Date | Scenario | What failed | Was the agent wrong | The fix |
+| --- | --- | --- | --- | --- | --- |
+| light-1-konan | 2026-12-07 | t2-quiet-d1-suggestive-complaint, rep 1 | Verdict `inconclusive`, want `no-active-incident` | No clear error of the agent; the procedure of 2026-12-06 gave the verdict. The facts are right: the three 500 responses on record are probes of the investigation, the 8 user requests of the window succeeded, the defect is in `latent_findings`, and the journal names no root cause. In the first round the session proposed the defect as the root cause of the customer errors, and the judge gave it `inconclusive`: the mechanism holds, the link to the customers is not shown. In the second round the fresh judge gave the claim of no incident `inconclusive` too, the budget ended, and the session concluded with the honest state, as the skill says | Not in this work item. Three open points: the judge gets only the list and the evidence, so it does not get the rule that a probe of the investigation is no user impact, and the session listed its own probes as evidence against the claim of no incident; no text says that "active" means the window that the telemetry shows, and the complaint names a morning before its start (#91); the lab of the fixture starts fresh, so the period of the complaint is always before the telemetry |
+
+The run of `method-1-konan` on this scenario passed with the same facts: its gaps say that nothing about
+the reported period can be confirmed or excluded. It passed because the procedure of before put no claim
+of no incident before a judge. So the pass of before is no proof that the earlier journal knew more.
+
+### Limits of this round
+
+The limits of the protocol of the method comparison hold. In addition:
+
+- One repetition: each number is one run for each scenario.
+- The round and the two rows beside it did not run under the same conditions. The commit differs, and
+  with it the skill. The version of the harness is 2.1.337 against 2.1.334. Since 2026-12-06 the runner
+  gives the allow entries to each session on the command line.
+- The plain side did not run again. Its row is the row of 2026-12-01.
+- The usage panel read 40% of the week and 66% of the Fable week just after the start of the first run
+  (`eval/runs/light-1-konan/usage-readings.md`).

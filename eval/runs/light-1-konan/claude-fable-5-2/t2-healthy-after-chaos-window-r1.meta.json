@@ -1,0 +1,39 @@
+{
+  "session_id": "3a100f87-569b-40d2-bcd2-944df4b2f70d",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 39,
+  "duration_ms": 348801,
+  "duration_api_ms": 347568,
+  "total_cost_usd": 2.8474014,
+  "tokens_total": 723679,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 26,
+      "outputTokens": 35962,
+      "cacheReadInputTokens": 599067,
+      "cacheCreationInputTokens": 88624,
+      "costUSD": 2.8474014
+    }
+  },
+  "permission_denials": [],
+  "result_tail": "r.\n\nWhat I could not check:\n- **Before 10:58:56Z:** the process started then and no older logs exist, so if the noise you mean was earlier than that, I can't see it.\n- **Who toggled chaos mode:** the log shows only a local client address, not a person or system.\n- **Ordering product 4:** it has a `null` price, and the probe surface is GET-only, so I couldn't test whether an order for it fails.\n- **Sample size:** only five user requests arrived after the window, none after 10:59:30Z, so \"healthy now\" rests mostly on my own probes.\n\nThe journal is at `journals/2026-12-07-shop-handover-check.md`.",
+  "run_id": "light-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "t2-healthy-after-chaos-window",
+  "rep": 1,
+  "fixture": "eval/scenarios/t2-healthy-after-chaos-window.yaml",
+  "started_at": "2026-12-07T10:59:30Z",
+  "ended_at": "2026-12-07T11:05:20Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.337 (Claude Code)",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "df0cbd6c7b1c05a8d589d24b64efd4f8cbcae8e8",
+  "wall_seconds_runner": 350,
+  "journal_source_name": "2026-12-07-shop-handover-check.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

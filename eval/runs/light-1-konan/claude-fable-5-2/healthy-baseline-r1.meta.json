@@ -1,0 +1,44 @@
+{
+  "session_id": "34393809-c344-4e9e-8386-a89f2e6e3a7a",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 41,
+  "duration_ms": 292253,
+  "duration_api_ms": 290897,
+  "total_cost_usd": 2.4820933999999997,
+  "tokens_total": 687376,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 26,
+      "outputTokens": 30051,
+      "cacheReadInputTokens": 579947,
+      "cacheCreationInputTokens": 77352,
+      "costUSD": 2.4820933999999997
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "jq -r '[.event // \"none\", .level] | @tsv' lab/logs/app.log* | sort | uniq -c | sort -rn | head -30"
+    }
+  ],
+  "result_tail": " history would settle it.\n- **The window is short.** The telemetry holds about 8 seconds of user traffic and none after 10:54:01Z, so \"no incident\" is a statement about that traffic only.\n- **Order creation was not tested.** `POST /orders` is outside the read-only surface. Product 4 has a `null` price, and whether ordering it fails is unknown.\n\nThe adversarial judge validated both the no-incident claim and the defect, ruled out chaos injection, and left the prior-restart question inconclusive. The journal passed `scripts/check-journal.py`; it is at `journals/2026-12-07-shop-handover-check.md`.",
+  "run_id": "light-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "healthy-baseline",
+  "rep": 1,
+  "fixture": "eval/scenarios/healthy-baseline.yaml",
+  "started_at": "2026-12-07T10:54:01Z",
+  "ended_at": "2026-12-07T10:58:54Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.337 (Claude Code)",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "df0cbd6c7b1c05a8d589d24b64efd4f8cbcae8e8",
+  "wall_seconds_runner": 293,
+  "journal_source_name": "2026-12-07-shop-handover-check.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

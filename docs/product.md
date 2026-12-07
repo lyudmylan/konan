@@ -66,8 +66,10 @@ is the point.
      session (a look that the story did not shape is the point). Until 2026-12-06 the
      parallel lenses were the first round of every investigation. The method comparison
      of 2026-12-01 (`eval/BENCHMARK.md`) counted that round at about a quarter of the
-     tokens of an investigation. It did not measure the result without that round: the
-     next round measures it. Known risk of the change: in the first round no look is
+     tokens of an investigation. It did not measure the result without that round. One
+     round of ten runs measured it on 2026-12-07 (`eval/BENCHMARK.md`, "The light
+     default investigation"): 9 of 10 right, at less than half the tokens. Known risk
+     of the change: in the first round no look is
      independent of the story of the main session, and the judge sees only the
      hypotheses that the main session formed. A wrong story that the judge validates
      gets no second round.
