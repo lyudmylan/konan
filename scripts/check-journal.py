@@ -21,9 +21,9 @@ The eval scorer imports the functions of this file, so the command and the score
 differ on these checks. The command writes no file of the repo. It runs with `uv`, which
 fetches the two packages on the first use and keeps them in its own cache.
 
-The command fetches nothing: the validator gets a registry that refuses each reference
-to another document. A schema file that refers to an address of the network ends the
-command with one line that starts with `error:`, and no connection is opened.
+The validator fetches nothing: it gets a registry that refuses each reference to another
+document. A schema file that refers to an address of the network ends the command with
+one line that starts with `error:`, and the validator opens no connection.
 
 Exit codes: 0 = no violation; 1 = one violation or more; 2 = the file is not a journal
 (no frontmatter, not YAML, an unknown contract version), the call names no file or a

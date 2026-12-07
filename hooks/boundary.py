@@ -131,11 +131,21 @@ def blind_path_violation(tool_name: str, tool_input: dict) -> bool:
 
 
 # --- allow: exact pre-approved shapes (no chaining, no subshells) --------------------
-RE_ALLOW_PROBE = re.compile(r"^\s*(?:\./)?scripts/probe\.sh\s+/[^\s;&|<>`$()]*\s*$")
-# A path of `git add` stays in journals/: a path that holds `..` is no pre-approved shape (#158).
-RE_ALLOW_GIT_ADD = re.compile(r"^\s*git\s+add\s+(?:journals/(?![^\s]*\.\.)[^\s;&|<>`$()]+\s*)+$")
+# A decision `allow` of the hook carries a command past the prompt of the harness, so a shape is
+# pre-approved only when the shell reads it as the one command that the pattern names (#158):
+# - the words of a shape stand on one line (a space or a tab between them, never a line break);
+# - the path of a probe and the name of a journal are plain characters (no quote, no brace, no
+#   glob star, no backslash);
+# - a path of `git add` is a file directly in journals/, with no `..`;
+# - the text of a commit in double quotes holds no backslash: `\"` would end the pattern's
+#   quoted text at another place than the shell's.
+_GAP = r"[ \t]+"
+_PAD = r"[ \t]*"
+RE_ALLOW_PROBE = re.compile(r"^" + _PAD + r"(?:\./)?scripts/probe\.sh" + _GAP + r"/[A-Za-z0-9_./?=:,+@-]*" + _PAD + r"$")
+RE_ALLOW_GIT_ADD = re.compile(
+    r"^" + _PAD + r"git" + _GAP + r"add(?:" + _GAP + r"journals/(?!\S*\.\.)[A-Za-z0-9_.-]+)+" + _PAD + r"$")
 RE_ALLOW_GIT_COMMIT = re.compile(
-    r"^\s*git\s+commit(?:\s+-m\s+(?:\"[^\"`$]*\"|'[^']*'))+\s*$", re.S
+    r"^" + _PAD + r"git" + _GAP + r"commit(?:" + _GAP + r"-m" + _GAP + r"(?:\"[^\"`$\\]*\"|'[^']*'))+" + _PAD + r"$"
 )
 
 

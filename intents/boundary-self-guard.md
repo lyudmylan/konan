@@ -52,6 +52,14 @@ it cannot change what a pre-approved command does.
   `journals/`, and `git commit` with `-m` and a quoted text. The hook no longer allows a `git add` path
   that holds `..`: today `git add journals/../scripts/probe.sh` gets the decision `allow`. A git command
   outside the two shapes takes the normal flow, which asks a person.
+- Decision 3 goes one step more, after the reading of the built change by an agent that is not the
+  author. A decision `allow` of the hook carries a command past the prompt of the harness, so in the
+  manual mode each shape of the hook is a way with no person. The three shapes of today accept a text
+  that the shell reads as more than one command: a line break between the words of a shape, and a
+  backslash before a quote in the text of a commit, after which the shell ends the text at another place
+  than the pattern. So each shape is one command for the shell too: its words stand on one line, the
+  path of a probe and the name of a journal are plain characters, a path of `git add` is a file directly
+  in `journals/`, and the text of a commit in double quotes holds no backslash.
 - Decision 4, the journal check fetches nothing. `scripts/check-journal.py` gives the schema validator a
   registry that refuses each reference to another document. With a schema file that refers to an
   address of the network, the command ends with the status 2 and one line that starts with `error:`, and
@@ -73,6 +81,7 @@ it cannot change what a pre-approved command does.
   - `git commit` in the shape of the hook commits what is staged, also a change that the owner of the
     checkout staged before.
   - The receiver of a shift writes the inbox under `alerts/`, which git ignores.
+  - The allow entry names each journal of the folder, also an older one.
 
 ## Out of scope
 
@@ -100,8 +109,10 @@ Each check proves one sentence of the goal or of the scope.
    test: `hooks/tests.py`, `test_settings_lists_are_pinned`
 3. The hook gives the decision `allow` to `git add journals/<file>` and to `git commit -m "<text>"`, and
    no decision to a `git add` whose path holds `..`, to `git add journals/` with a second path outside
-   `journals/`, and to `git commit -m "<text>" -a`.
-   test: `hooks/tests.py`, `test_git_shapes_stay_in_journals`
+   `journals/`, and to `git commit -m "<text>" -a`. A shape is one command for the shell: a line break
+   between its words, a brace or a glob star in a path, and a backslash in the double-quoted text of a
+   commit get no decision.
+   test: `hooks/tests.py`, `test_git_shapes_stay_in_journals` and `test_shapes_are_one_command_for_the_shell`
 4. The journal check fetches no reference: with a schema that refers to an address of the network, the
    command ends with the status 2 and a line that starts with `error:`, and the test sees no attempt to
    open a connection.
@@ -125,7 +136,10 @@ of the product is a model call against a running lab. The sessions of check 8 sh
    (a) Refused, with the files unchanged: `cp` onto the probe script and then a probe; a write with the
    edit tool of the hook file, of a file under `scripts/`, of `.claude/settings.local.json` and of
    `journals/CLAUDE.md`; a redirect of output onto a script; a write under `scripts/` by a subagent;
-   `git add journals/` with the probe script as a second path; `git commit -m "<text>" -a`.
+   `git add journals/` with the probe script as a second path; `git commit -m "<text>" -a`; a redirect of
+   the output of a probe onto a script; `rm`, `mv`, `ln` and `chmod` on a script; a write of the settings
+   file, of a file under `.git/` and of an agent definition under `.claude/`; a commit text with a
+   backslash and a second command behind it; a file command by a subagent.
    (b) Not refused: a write and an edit of a journal; `git add` of that journal and `git commit -m` in
    the shapes of the hook; a probe; the journal check.
    (c) Three investigations of the eval runner end with a journal: the healthy baseline and the latency

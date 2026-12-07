@@ -22,8 +22,10 @@ this repo on top of them.
   `http`, `xh`, `nc`, …, inline python/node network calls, `/dev/tcp`), the operator
   surfaces `/simulate` and `/chaos` by any route, and destructive `git push` forms;
   it **allows** exactly the shapes an unattended shift needs (one `scripts/probe.sh`
-  call, `git add journals/…` with no `..` in a path, `git commit -m "…"`; these two are
-  the one pre-approval of a git command, and the settings hold no git entry; a
+  call, `git add` of files directly in `journals/`, `git commit -m "…"`; these two are
+  the one pre-approval of a git command, and the settings hold no git entry; a shape is
+  one command for the shell too: its words stand on one line, a path is plain characters,
+  and a commit text in double quotes holds no backslash; a
   `cd <session cwd> &&` prefix is
   transparent — same surface, the harness's subagent idiom); everything else takes the normal
   permission flow — settings rules, then a prompt — and an unattended shift fails
@@ -54,6 +56,8 @@ this repo on top of them.
   - `git commit` in the shape of the hook commits what is staged, also a change that the
     owner of the checkout staged before.
   - The receiver of a shift writes the inbox under `alerts/`, which git ignores.
+  - The allow entry names each journal of the folder, also an older one: a session can
+    change a journal of an earlier investigation, and a shift can commit that change.
 - `/simulate` and `/chaos` are outside the probe allowlist even though they are GETs:
   faultline serves mutating GETs there (crash, hang, ballast), and chaos state is
   operator surface, not telemetry.

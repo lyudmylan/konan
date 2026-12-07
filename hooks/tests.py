@@ -113,6 +113,45 @@ def test_git_shapes_stay_in_journals():
         assert boundary.decide(cmd)[0] is FLOW, cmd
 
 
+def test_shapes_are_one_command_for_the_shell():
+    # A decision `allow` carries a command past the prompt of the harness, so a pre-approved shape is one
+    # command for the shell too (intents/boundary-self-guard.md, decision 3). The words of a shape stand
+    # on one line; the path of a probe and the name of a journal are plain characters; the text of a
+    # commit in double quotes holds no backslash, because the shell ends that text at another place.
+    one_command = (
+        "scripts/probe.sh /health",
+        "  ./scripts/probe.sh\t/orders?limit=5  ",
+        "scripts/probe.sh /products/3\n",                       # a line break at the end is no second command
+        "git add journals/2026-12-07-x.md",
+        'git commit -m "journal: a text with words, a comma; and a semicolon"',
+        'git commit -m "first line\nsecond line of the same text"',   # a line break inside the quotes is text
+        "git commit -m 'journal: single quotes, with a \\ backslash'",
+    )
+    for cmd in one_command:
+        assert boundary.decide(cmd)[0] == ALLOW, cmd
+    more_than_one = (
+        "scripts/probe.sh\n/usr/bin/true",                      # a line break between the words: two commands
+        "scripts/probe.sh /health\nls",
+        "scripts/probe.sh /{health,metrics}",                   # a brace: the shell makes two arguments
+        "scripts/probe.sh /prod*",                              # a glob star
+        "scripts/probe.sh /health'x'",
+        'scripts/probe.sh /health"x"',
+        "scripts/probe.sh /health\\ x",
+        "scripts/probe.sh /~root",
+        "git add\njournals/2026-12-07-x.md",
+        "git add journals/2026-12-07-x.md\nls",
+        "git add journals/sub/2026-12-07-x.md",                 # a file directly in journals/, no folder below
+        "git add journals/*.md",
+        "git add journals/'x y'.md",
+        "git commit\n-m \"journal\"",
+        'git commit -m "a\\" -m "b; ls #"',                     # `\\"` does not end the text for the shell
+        'git commit -m "a\\\\" -m "b"',
+        'git commit -m "journal"\nls',
+    )
+    for cmd in more_than_one:
+        assert boundary.decide(cmd)[0] is FLOW, cmd
+
+
 def test_settings_lists_are_pinned():
     # Check 2 of intents/boundary-self-guard.md: the allow list and the deny list of the settings, entry
     # by entry. A change of either list is a decision of the grade of the specification (AGENTS.md), so
@@ -129,8 +168,24 @@ def test_settings_lists_are_pinned():
         "Bash(scripts/check-journal.py journals/*)",
         "Edit(/journals/20*.md)",
     ], allow
-    assert len([e for e in allow if e.startswith("mcp__grafana__")]) == 15, allow
+    assert [e for e in allow if e.startswith("mcp__grafana__")] == ["mcp__grafana__" + name for name in (
+        "query_prometheus", "query_prometheus_histogram", "list_prometheus_metric_names",
+        "list_prometheus_metric_metadata", "list_prometheus_label_names", "list_prometheus_label_values",
+        "query_loki_logs", "query_loki_stats", "query_loki_patterns", "list_loki_label_names",
+        "list_loki_label_values", "analyze_loki_labels", "list_datasources", "get_datasource",
+        "check_datasources_health")], allow
     assert not [e for e in allow if "git" in e], allow
+    # The settings hold the two lists and the registration of the hook, and no other key: no default
+    # permission mode and no additional folder.
+    assert sorted(settings) == ["hooks", "permissions"], sorted(settings)
+    assert sorted(settings["permissions"]) == ["allow", "deny"], sorted(settings["permissions"])
+    registered = settings["hooks"]
+    assert sorted(registered) == ["PreToolUse"], sorted(registered)
+    command = 'python3 "$CLAUDE_PROJECT_DIR"/hooks/boundary.py'
+    assert [(m["matcher"], [(h["type"], h["command"]) for h in m["hooks"]]) for m in registered["PreToolUse"]] == [
+        ("Bash", [("command", command)]),
+        ("Read|Grep|Glob|Edit|Write|MultiEdit|NotebookEdit", [("command", command)]),
+    ], registered
     assert [e for e in allow if e.split("(")[0] in ("Edit", "Write", "MultiEdit", "NotebookEdit")] == \
         ["Edit(/journals/20*.md)"], allow
     assert deny == [
