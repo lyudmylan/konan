@@ -68,8 +68,8 @@ is the point.
      of 2026-12-01 (`eval/BENCHMARK.md`) counted that round at about a quarter of the
      tokens of an investigation. It did not measure the result without that round. One
      round of ten runs measured it on 2026-12-07 (`eval/BENCHMARK.md`, "The light
-     default investigation"): 9 of 10 right, at less than half the tokens. Known risk
-     of the change: in the first round no look is
+     default investigation"): 9 of 10 right, at less than half the tokens of the
+     procedure with the lenses in the first round. Known risk of the change: in the first round no look is
      independent of the story of the main session, and the judge sees only the
      hypotheses that the main session formed. A wrong story that the judge validates
      gets no second round.

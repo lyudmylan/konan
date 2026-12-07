@@ -61,17 +61,20 @@ Each check proves one sentence of the goal or of the scope.
    command: `git diff --quiet origin/main -- skills hooks eval/scenarios eval/score.py eval/run.py eval/compare.py scripts .claude`
 6. The quality checks and the contract checks pass.
    command: `charter-gate quality --contract charter.toml && charter-check all charter.toml`
+7. The README, the product document and the list of the rounds of the record name the round, and the
+   results section states the decision by the rule.
+   command: `grep -qF 'ten runs on `claude-fable-5-2` measured that procedure' README.md && grep -qF 'round of ten runs measured it on 2026-12-07' docs/product.md && grep -qF -- '- `light-1-konan`: 10 runs on `claude-fable-5-2`' eval/BENCHMARK.md && grep -qF 'The count is 9 of 10, so the light default stays.' eval/BENCHMARK.md`
 
 This work item changes no behaviour of the product. It records a measure.
 
 ## Manual checks
 
-7. The count in the session records of the results section is the count of the records: the tokens of
+8. The count in the session records of the results section is the count of the records: the tokens of
    the main session, of the lenses and of the judge, the calls of each phase, the runs of the check
    command, the starts of the judge and of the lenses. who: the author of the change request counts
    them with a command and writes them into the protocol. Not automatic: the session records are on the
    computer of the operator, outside the repository.
-8. The row of the false-fail table for the one run that the scorer fails: what failed, whether the
+9. The row of the false-fail table for the one run that the scorer fails: what failed, whether the
    agent was wrong, and the fix. drafted by the agent, reviewed by an agent that is not the author,
    confirmed by the leader with the merge. Each reading that stays open is in the change request under
    `## Disagreements`. Not automatic: whether a verdict is wrong for its facts is a reading.

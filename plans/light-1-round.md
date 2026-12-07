@@ -1,7 +1,7 @@
 # Plan: the first round of the light default investigation (#159)
 
-Intent: `intents/light-1-round.md`, checks 1 to 6 (automatic). The author of the change request does the
-manual check 7, and two agents that are not the author read the row of check 8.
+Intent: `intents/light-1-round.md`, checks 1 to 7 (automatic). The author of the change request does the
+manual check 8, and two agents that are not the author read the row of check 9.
 The intent, the plan, and the change are in one change request; the merge of the leader approves the three.
 
 ## Steps
