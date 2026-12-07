@@ -333,7 +333,7 @@ def main(argv=None):
 
     try:
         fixture_validator = Draft202012Validator(json.loads(FIXTURE_SCHEMA.read_text()))
-        journal_validator = Draft202012Validator(json.loads(JOURNAL_SCHEMA.read_text()))
+        journal_validator = journal_check.journal_validator()
         rows = []
         for f, j in args.pair:
             fx = load_fixture(f, fixture_validator)

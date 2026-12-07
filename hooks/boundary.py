@@ -10,7 +10,9 @@ one of three decisions:
           (/simulate, /chaos) by any route other than scripts/scenario.sh, or a
           destructive git push form (--force, -f, --force-with-lease, --delete, :ref).
   allow — exactly the pre-approved shapes an unattended shift needs: a single
-          scripts/probe.sh call, `git add journals/…`, `git commit -m "…"`.
+          scripts/probe.sh call, `git add journals/…` (no `..` in a path),
+          `git commit -m "…"`. These two git shapes are the one pre-approval of a git
+          command: the settings hold no git entry.
   (none) — everything else takes the normal permission flow: settings rules, then a
           prompt; an unattended shift fails closed on a prompt (docs: AGENTS.md).
 
@@ -130,7 +132,8 @@ def blind_path_violation(tool_name: str, tool_input: dict) -> bool:
 
 # --- allow: exact pre-approved shapes (no chaining, no subshells) --------------------
 RE_ALLOW_PROBE = re.compile(r"^\s*(?:\./)?scripts/probe\.sh\s+/[^\s;&|<>`$()]*\s*$")
-RE_ALLOW_GIT_ADD = re.compile(r"^\s*git\s+add\s+(?:journals/[^\s;&|<>`$()]+\s*)+$")
+# A path of `git add` stays in journals/: a path that holds `..` is no pre-approved shape (#158).
+RE_ALLOW_GIT_ADD = re.compile(r"^\s*git\s+add\s+(?:journals/(?![^\s]*\.\.)[^\s;&|<>`$()]+\s*)+$")
 RE_ALLOW_GIT_COMMIT = re.compile(
     r"^\s*git\s+commit(?:\s+-m\s+(?:\"[^\"`$]*\"|'[^']*'))+\s*$", re.S
 )

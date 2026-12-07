@@ -22,7 +22,9 @@ this repo on top of them.
   `http`, `xh`, `nc`, …, inline python/node network calls, `/dev/tcp`), the operator
   surfaces `/simulate` and `/chaos` by any route, and destructive `git push` forms;
   it **allows** exactly the shapes an unattended shift needs (one `scripts/probe.sh`
-  call, `git add journals/…`, `git commit -m "…"`; a `cd <session cwd> &&` prefix is
+  call, `git add journals/…` with no `..` in a path, `git commit -m "…"`; these two are
+  the one pre-approval of a git command, and the settings hold no git entry; a
+  `cd <session cwd> &&` prefix is
   transparent — same surface, the harness's subagent idiom); everything else takes the normal
   permission flow — settings rules, then a prompt — and an unattended shift fails
   closed on a prompt. The settings `allow`/`deny` lists stay as the belt (deny rules
@@ -36,6 +38,22 @@ this repo on top of them.
   a konan workspace (a checkout of this repo, or a directory at or below the marker file
   `.konan-workspace`) and is silent elsewhere; the scope is defined once, in the README
   section "Install as a plugin".
+- An investigation with no person runs in the manual permission mode
+  (`--permission-mode manual`; the eval runner starts each session so). In that mode the
+  harness asks a person for each edit of a file and for each file command of the shell,
+  and a session with no person gets a refusal. The one write that an investigation needs
+  comes from one allow entry of the settings, `Edit(/journals/20*.md)`: a journal, by
+  its name. The reason: a mode that accepts edits (`acceptEdits`, `auto`,
+  `bypassPermissions`) accepts a change of each file of the working folder with no
+  person, also of the probe script and of the hook, and the next pre-approved command
+  then runs the changed file. What stays open:
+  - A session that a person starts in a mode that accepts edits is outside this rule,
+    because the person chose the mode.
+  - The settings of the account of the operator can hold a wider allow list. A round of
+    the eval with a side does not load them; a round without a side and a shift do.
+  - `git commit` in the shape of the hook commits what is staged, also a change that the
+    owner of the checkout staged before.
+  - The receiver of a shift writes the inbox under `alerts/`, which git ignores.
 - `/simulate` and `/chaos` are outside the probe allowlist even though they are GETs:
   faultline serves mutating GETs there (crash, hang, ballast), and chaos state is
   operator surface, not telemetry.
@@ -52,9 +70,11 @@ this repo on top of them.
 
 - Issue-driven: one branch per issue; the PR body links `Closes #N`. Every change to a
   source file goes this way, also a small one: the contract locks it.
-- Unattended shift writes: an on-call session (`/oncall`) may write `journals/` and
-  git-commit them on the current branch — those two forms are narrowly allowlisted in
-  settings so an unattended investigation never blocks on a prompt. The shift may also
+- Unattended shift writes: an on-call session (`/oncall`) may write a journal and
+  git-commit it on the current branch. The write comes from the allow entry
+  `Edit(/journals/20*.md)` of the settings, and the two git commands come from the two
+  exact shapes of the hook, so an unattended investigation never blocks on a prompt for
+  them. The shift may also
   start the alert receiver: `scripts/receive.py` is allowlisted in its exact form, with
   no argument, and the token file `alerts/receiver-token` is on the deny list for
   reads. Pushing stays human. Widening any of these entries is SPEC-grade, like

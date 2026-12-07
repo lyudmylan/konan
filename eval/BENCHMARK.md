@@ -63,6 +63,18 @@ no person trusted, and the harness of version 2.1.337 ignores the allow entries 
 such a folder. The entries and their order are the ones of the settings file, so the pre-approved surface
 of a session is the same as in the rounds before. The deny entries and the boundary hook did not change.
 
+Since 2026-12-07 the runner starts each session in the manual permission mode
+(`--permission-mode manual`), and no longer in `acceptEdits` (`intents/boundary-self-guard.md`). In
+`acceptEdits` the harness accepts each edit of a file of the working copy and the file commands of the
+shell with no person, also a change of the probe script and of the boundary hook. In the manual mode a
+session with no person gets a refusal for them. The one write of an investigation, its journal, comes
+from the allow entry `Edit(/journals/20*.md)` of the settings. Each round of this record, the method
+comparison and the round `light-1-konan` ran in `acceptEdits`. In the 30 sessions of the method
+comparison and of `light-1-konan`, each write of an edit tool inside the working copy was a journal, and
+no session ran a file command of the shell, so the change of the mode takes nothing from what those
+sessions did. The plan of a round and each sidecar record the mode in the field `permission_mode`; a
+record with no such field is a round in `acceptEdits`.
+
 ## The question
 
 With the methodology (skills) held constant, how well does each model investigate —
@@ -128,7 +140,9 @@ Coverage and the classes this lab cannot exercise: `eval/README.md`.
    best-of.
 4. **Fixed inputs.** The fixture's `complaint` verbatim through `/konan`; the skill's
    default budget (one triage round, at most 3 deep-dives per round, at most 2 rounds);
-   `--permission-mode acceptEdits`; no other prompt text.
+   `--permission-mode acceptEdits` in each round of this record, and
+   `--permission-mode manual` since 2026-12-07 ("The rounds of the record"); no other
+   prompt text.
 5. **Blinding and contamination control.** Fresh worktree per benchmark id with
    `journals/` emptied (no incident memory), on one commit with no parent and reset before
    each investigation, so that the session context names no removed journal and no commit

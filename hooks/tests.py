@@ -94,6 +94,60 @@ PINS = [
 ]
 
 
+def test_git_shapes_stay_in_journals():
+    # Check 3 of intents/boundary-self-guard.md: the two exact shapes of the hook are the one pre-approval
+    # of a git command. A path of `git add` stays in journals/, and a commit takes `-m` and a quoted text.
+    for cmd in ("git add journals/2026-12-07-x.md",
+                "git add journals/2026-12-07-x.md journals/2026-12-07-y.md",
+                'git commit -m "journal: 2026-12-07 x"'):
+        assert boundary.decide(cmd)[0] == ALLOW, cmd
+    for cmd in ("git add journals/../scripts/probe.sh",                       # leaves the folder
+                "git add journals/x.md journals/a/../../scripts/probe.sh",
+                "git add journals/ scripts/probe.sh",                         # a second path outside
+                "git add journals/",
+                "git add journals",
+                'git commit -m "journal" -a',
+                'git commit -m "journal" --amend',
+                'git commit -m "journal" -- scripts/probe.sh',
+                'git commit -a -m "journal"'):
+        assert boundary.decide(cmd)[0] is FLOW, cmd
+
+
+def test_settings_lists_are_pinned():
+    # Check 2 of intents/boundary-self-guard.md: the allow list and the deny list of the settings, entry
+    # by entry. A change of either list is a decision of the grade of the specification (AGENTS.md), so
+    # this pin fails on each one. The one file permission is the journal of an investigation; the
+    # settings hold no git entry, because the two shapes of the hook are the pre-approval of git.
+    settings = json.loads((HERE.parent / ".claude" / "settings.json").read_text())
+    allow, deny = settings["permissions"]["allow"], settings["permissions"]["deny"]
+    assert [e for e in allow if not e.startswith("mcp__grafana__")] == [
+        "Bash(scripts/probe.sh:*)",
+        "Bash(./scripts/probe.sh:*)",
+        "Bash(printenv KONAN_ADAPTER)",
+        "Bash(scripts/receive.py)",
+        "Bash(./scripts/receive.py)",
+        "Bash(scripts/check-journal.py journals/*)",
+        "Edit(/journals/20*.md)",
+    ], allow
+    assert len([e for e in allow if e.startswith("mcp__grafana__")]) == 15, allow
+    assert not [e for e in allow if "git" in e], allow
+    assert [e for e in allow if e.split("(")[0] in ("Edit", "Write", "MultiEdit", "NotebookEdit")] == \
+        ["Edit(/journals/20*.md)"], allow
+    assert deny == [
+        "Read(./alerts/receiver-token)",
+        "Read(/alerts/receiver-token)",
+        "Bash(curl:*)",
+        "Bash(wget:*)",
+        "Bash(http:*)",
+        "Bash(xh:*)",
+        "Bash(nc:*)",
+        "Bash(git push --force:*)",
+        "Bash(git push -f:*)",
+        "Bash(git push --force-with-lease:*)",
+        "Bash(git push --delete:*)",
+    ], deny
+
+
 def test_decision_table():
     failures = []
     for cmd, expected in PINS:
