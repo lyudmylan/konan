@@ -67,7 +67,18 @@ usage:
 
 Field notes:
 
-- **`verdict`** is the incident-level conclusion. `no-active-incident` is a legitimate
+- **`verdict`** is the incident-level conclusion.
+
+  A complaint can name a time that the telemetry does not cover; that time is a gap.
+  When the complaint names such a time, the probes of the paths that users requested get
+  answers, the telemetry holds user requests and each succeeds without an error or a
+  slowness, and the only defect that matches the symptom of the complaint is one that no
+  user request hit, the verdict is `no-active-incident` or `inconclusive`: the defect is a
+  latent finding, and the journal names no root cause. A service that does not answer, an
+  error or a slowness of a user request, and a cause that is still in place are never this
+  case; this paragraph does not decide them.
+
+  `no-active-incident` is a legitimate
   verdict and still requires evidence — the checks performed are the citations. Latent
   findings ride along without changing the verdict.
 - **`hypotheses`** is the complete list considered seriously enough to test, including

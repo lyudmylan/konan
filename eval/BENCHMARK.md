@@ -78,6 +78,14 @@ no session ran a file command of the shell, so the change of the mode takes noth
 sessions did. The plan of a round and each sidecar record the mode in the field `permission_mode`; a
 record with no such field is a round in `acceptEdits`.
 
+Since 2026-12-08 the expected verdict of a fixture is one verdict or the list of `no-active-incident` and
+`inconclusive` (#91, `intents/verdict-notes.md`): the report contract allows both for a complaint about a
+time that the telemetry does not cover, and the scorer accepts a journal whose verdict is a member of the
+list. `eval/bench.py` and `eval/compare.py` score again from the fixtures of the day, so a table of an
+earlier round that is made again after the fixture `t2-quiet-d1-suggestive-complaint` gets the list
+(#169) scores that scenario by the new fixture: a journal with `inconclusive` there passes the verdict.
+The committed scorecards stay as they ran.
+
 ## The question
 
 With the methodology (skills) held constant, how well does each model investigate —

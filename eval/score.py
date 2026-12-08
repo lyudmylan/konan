@@ -117,6 +117,23 @@ def load_journal(path):
     return core
 
 
+VERDICT_ORDER = ("root-cause-identified", "no-active-incident", "inconclusive")
+
+
+def accepted_verdicts(expected_verdict):
+    """The verdicts that match a fixture: the one verdict, or each member of its list (#91)."""
+    return list(expected_verdict) if isinstance(expected_verdict, list) else [expected_verdict]
+
+
+def show_verdict(expected_verdict):
+    """The expected verdict as a table or a scorecard shows it: a list as
+    `no-active-incident or inconclusive`, in the order of the contract whatever the order of the fixture.
+    None (no fixture) stays None, so each caller keeps its own placeholder."""
+    if not isinstance(expected_verdict, list):
+        return expected_verdict
+    return " or ".join(v for v in VERDICT_ORDER if v in expected_verdict)
+
+
 def claim_surface(core):
     """root_cause.statement + validated hypotheses' statements. Nothing else —
     not prose, not killed hypotheses, not latent findings."""
@@ -137,7 +154,7 @@ def score_pair(fixture, core, journal_validator):
     citations_ok = not schema_errors and not ref_errors
 
     verdict_got = core.get("verdict")
-    verdict_ok = verdict_got == expected["verdict"]
+    verdict_ok = verdict_got in accepted_verdicts(expected["verdict"])
 
     rc = core.get("root_cause") or {}
     if expected["incident_class"] is None:
@@ -274,10 +291,10 @@ def render_scorecard(rows):
     ]
     for r in rows:
         if r.get("read_error"):
-            verdict_cell = f"✗ unreadable journal, expected {r['verdict_expected']}"
+            verdict_cell = f"✗ unreadable journal, expected {show_verdict(r['verdict_expected'])}"
         else:
             verdict_cell = f"{_mark(r['verdict_ok'])} {r['verdict_got']}" + (
-                "" if r["verdict_ok"] else f", expected {r['verdict_expected']}"
+                "" if r["verdict_ok"] else f", expected {show_verdict(r['verdict_expected'])}"
             )
         lines.append(
             f"| {r['scenario']} | {r['model']} | {verdict_cell} "
@@ -299,7 +316,7 @@ def render_scorecard(rows):
                 lines.append(f"- unreadable journal, no verdict: {r['read_error']}")
             elif not r["verdict_ok"]:
                 lines.append(
-                    f"- verdict: got `{r['verdict_got']}`, want `{r['verdict_expected']}`"
+                    f"- verdict: got `{r['verdict_got']}`, want `{show_verdict(r['verdict_expected'])}`"
                 )
             if r["class_ok"] is False:
                 lines.append(f"- incident class: got `{r['class_got']}`")

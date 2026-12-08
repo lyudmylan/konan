@@ -55,7 +55,8 @@ setup:
 complaint: "..."                # handed to the investigator VERBATIM — fixed per
                                 #   scenario so runs are comparable
 expected:
-  verdict: root-cause-identified    # | no-active-incident | inconclusive
+  verdict: root-cause-identified    # | no-active-incident | inconclusive, or the list
+                                    #   [no-active-incident, inconclusive] (either accepted)
   incident_class: software-defect   # expected root_cause.incident_class; null when
                                     #   verdict is not root-cause-identified
   cause: unhandled-exception        # expected root_cause.cause of a journal contract v2:
@@ -91,7 +92,13 @@ scoring_notes: ...              # nuances the scorer implementer must honor, opt
   with `state: validated`, concatenated. Nothing else — not prose, not invalidated
   or inconclusive hypotheses (killed hypotheses are results, not claims), and not
   `latent_findings` (see the healthy nuance below).
-- **Verdict**: `journal.verdict == expected.verdict`.
+- **Verdict**: the expected verdict is one verdict or the list of `no-active-incident` and
+  `inconclusive`, and the journal matches when its verdict is the one or a member of the list
+  (#91: the report contract allows both for a complaint about a time that the telemetry does not
+  cover). No other list is valid, so a fixture with the list expects no root cause; a
+  `root-cause-identified` journal on it is a verdict miss and, under contract v2, one false
+  attribution. A scorecard, the table of a benchmark and the table of a comparison show the list as
+  `no-active-incident or inconclusive`, whatever its order in the fixture.
 - **Class**: when a root cause is expected, `root_cause.incident_class` must equal
   `expected.incident_class` — or be a member of it when the fixture states a set
   (taxonomy ambiguity is a fixture decision, recorded with a reason; the class

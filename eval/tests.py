@@ -1565,6 +1565,139 @@ def test_check_journal_agrees_with_the_scorer():
     assert seen == 20, seen
 
 
+# --- the list of expected verdicts (#91, intents/verdict-notes.md) ----------------------------
+TWO = ["no-active-incident", "inconclusive"]
+SHOWN_TWO = "no-active-incident or inconclusive"
+
+
+def _list_fx(order=TWO):
+    fx = base_fx("no-active-incident")
+    fx["expected"]["verdict"] = list(order)
+    return fx
+
+
+def test_expected_verdict_list():
+    # Check 2: a member of the list passes the verdict, a verdict out of the list fails it, and a
+    # root-cause journal on a fixture with a list is a verdict miss and one false attribution.
+    for order in (TWO, TWO[::-1]):
+        fx = _list_fx(order)
+        assert not list(FV.iter_errors(fx))
+        for verdict in TWO:
+            for core in (base_core(verdict), base_core_v2(verdict)):
+                r = score.score_pair(fx, core, JV)
+                assert r["verdict_ok"] and r["passed"] and not r["false_attributions"], r
+        r = score.score_pair(fx, base_core_v2(), JV)
+        assert not r["verdict_ok"] and not r["passed"], r
+        assert r["false_attributions"] == ["cause:unhandled-exception"], r
+    # A verdict out of the list, on a fixture whose one verdict is the other kind.
+    fx = base_fx("no-active-incident")
+    r = score.score_pair(fx, base_core_v2("inconclusive"), JV)
+    assert not r["verdict_ok"] and not r["passed"], r
+    # One verdict matches as before.
+    r = score.score_pair(fx, base_core_v2("no-active-incident"), JV)
+    assert r["verdict_ok"] and r["passed"], r
+    # The helper: a list is accepted member by member, and one verdict is a list of one.
+    assert score.accepted_verdicts(TWO) == TWO and score.accepted_verdicts("inconclusive") == ["inconclusive"]
+
+
+def test_fixture_schema_verdict_list():
+    # Check 3: the list of the two verdicts in each order is valid; a list with root-cause-identified, a
+    # list of one, a list with a verdict two times, and a list with a class or a cause are refused.
+    for order in (TWO, TWO[::-1]):
+        assert not list(FV.iter_errors(_list_fx(order))), order
+    for bad in (["root-cause-identified", "no-active-incident"], ["inconclusive", "root-cause-identified"],
+                ["no-active-incident"], ["inconclusive"], ["inconclusive", "inconclusive"],
+                ["no-active-incident", "no-active-incident"], TWO + ["root-cause-identified"], []):
+        assert list(FV.iter_errors(_list_fx(bad))), bad
+    for field, value in (("incident_class", "software-defect"), ("incident_class", ["software-defect"]),
+                         ("cause", "unhandled-exception")):
+        fx = _list_fx()
+        fx["expected"][field] = value
+        assert list(FV.iter_errors(fx)), (field, value)
+    # The scorer refuses such a fixture as broken input.
+    with tempfile.TemporaryDirectory() as tmp:
+        fx = _list_fx()
+        fx["expected"]["cause"] = "unhandled-exception"
+        path = Path(tmp) / "fx.yaml"
+        path.write_text(yaml.safe_dump(fx))
+        try:
+            score.load_fixture(path, FV)
+            raise AssertionError("a list with a cause was accepted")
+        except score.InputError as e:
+            assert "schema-invalid" in str(e), e
+
+
+def test_verdict_list_display():
+    # Check 4: each place shows a list as `no-active-incident or inconclusive`, for each order of the
+    # fixture: the three places of a scorecard, the table of a benchmark and the table of a comparison.
+    assert score.show_verdict("inconclusive") == "inconclusive" and score.show_verdict(None) is None
+    for order in (TWO, TWO[::-1]):
+        assert score.show_verdict(order) == SHOWN_TWO
+        fx = _list_fx(order)
+        miss = score.score_pair(fx, base_core_v2(), JV)
+        unreadable = score.failed_pair(fx, "/x/test-model/j.md", "frontmatter is not YAML")
+        card = score.render_scorecard([miss, unreadable])
+        assert f"| test-scenario | test-model | ✗ root-cause-identified, expected {SHOWN_TWO} |" in card, card
+        assert f"| ✗ unreadable journal, expected {SHOWN_TWO} |" in card, card
+        assert f"- verdict: got `root-cause-identified`, want `{SHOWN_TWO}`" in card, card
+        assert "['" not in card, card
+        # The table of a benchmark and the table of a comparison: a run directory of one journal on a
+        # fixture with a list, made from a journal of the suggestive complaint in the second round on
+        # claude-fable-5-2. The fixture of the list replaces the live one in memory; no file changes.
+        trap = "t2-quiet-d1-suggestive-complaint"
+        live_fx = score.load_fixture(EVAL / "scenarios" / f"{trap}.yaml", FV)
+        live_fx["expected"]["verdict"] = list(order)
+        live = bench.load_fixtures
+        try:
+            bench.load_fixtures = lambda *a, **k: {**live(*a, **k), trap: live_fx}
+            with tempfile.TemporaryDirectory() as tmp:
+                k = _side_dir(tmp, "list-konan", "konan", [(trap, 1, None)])
+                p = _side_dir(tmp, "list-plain", "plain", [(trap, 1, None)])
+                md_b = bench.build([k])[3]
+                md_c = compare.build([k], [p])[1]
+        finally:
+            bench.load_fixtures = live
+        row_b = next(l for l in md_b.splitlines() if l.startswith("| list-konan |"))
+        assert f"| {SHOWN_TWO} |" in row_b, row_b
+        row_c = next(l for l in md_c.splitlines() if l.startswith(f"| {trap} |"))
+        assert row_c.split("|")[3].strip() == SHOWN_TWO, row_c
+
+
+def test_light_round_scores_as_before():
+    # Check 5: each journal of light-1-konan, scored with the fixtures of this branch, renders the
+    # committed scorecard of that round (each line but the line of the generation time).
+    run_dir = EVAL / "runs/light-1-konan"
+    rows = []
+    for path in sorted(run_dir.glob("*/*.md")):
+        sid = re.sub(r"-r\d+$", "", path.stem)
+        fx = score.load_fixture(EVAL / "scenarios" / f"{sid}.yaml", FV)
+        rows.append({**score.score_pair(fx, score.load_journal(str(path)), JV),
+                     "journal_path": score.shown_path(path)})
+    assert len(rows) == 10, len(rows)
+    drop = lambda text: [l for l in text.splitlines() if not l.startswith("Generated ")]
+    want = drop((run_dir / "scorecard.md").read_text())
+    got = drop(score.render_scorecard(rows))
+    assert got == want, "\n".join(l for l in got if l not in want)
+
+
+def test_report_contract_holds_the_paragraph():
+    # Check 1, as the command of the intent reads it: the field note on `verdict`, one line.
+    text = (EVAL.parent / "skills/investigate/report-contract.md").read_text()
+    note = re.search(r"(?ms)^- \*\*`verdict`\*\*.*?^- \*\*`hypotheses`\*\*", text).group(0)
+    note = re.sub(r" +", " ", note.replace("\n", " "))
+    for sentence in (
+        "A complaint can name a time that the telemetry does not cover; that time is a gap.",
+        "When the complaint names such a time, the probes of the paths that users requested get answers, the "
+        "telemetry holds user requests and each succeeds without an error or a slowness, and the only defect "
+        "that matches the symptom of the complaint is one that no user request hit, the verdict is "
+        "`no-active-incident` or `inconclusive`: the defect is a latent finding, and the journal names no root "
+        "cause.",
+        "A service that does not answer, an error or a slowness of a user request, and a cause that is still in "
+        "place are never this case; this paragraph does not decide them.",
+    ):
+        assert sentence in note, sentence
+
+
 if __name__ == "__main__":
     run()
     for t in (test_runner_envelope_meta_sums_whole_run_tokens,
@@ -1596,3 +1729,7 @@ if __name__ == "__main__":
     for t in (test_runner_session_mode_is_manual, test_check_journal_fetches_no_remote_reference):
         t()
     print("OK: 2 pins of the manual mode hold")
+    for t in (test_expected_verdict_list, test_fixture_schema_verdict_list, test_verdict_list_display,
+              test_light_round_scores_as_before, test_report_contract_holds_the_paragraph):
+        t()
+    print("OK: 5 pins of the list of verdicts hold")

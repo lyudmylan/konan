@@ -224,7 +224,7 @@ def render(rows, by_side):
             rs = sorted((r for r in of[side] if r["scenario"] == sid), key=lambda r: (r["run"], r["rep"] or 0))
             cell[side] = (f"{sum(1 for r in rs if r['ids_right'])} of {len(rs)}",
                           ", ".join(r["verdict_got"] or "none" for r in rs) or "none")
-        expected = next((r["verdict_expected"] for r in rows if r["scenario"] == sid), None)
+        expected = bench.score.show_verdict(next((r["verdict_expected"] for r in rows if r["scenario"] == sid), None))
         out.append(f"| {sid} | {bench.tier_of(sid or '')} | {expected or 'none'} | {cell['konan'][0]} | "
                    f"{cell['plain'][0]} | {bench._cell(cell['konan'][1])} | {bench._cell(cell['plain'][1])} |")
     out += ["", "## Runs with no score", ""]
