@@ -1678,10 +1678,18 @@ def test_light_round_scores_as_before():
         rows.append({**score.score_pair(fx, score.load_journal(str(path)), JV),
                      "journal_path": score.shown_path(path)})
     assert len(rows) == 10, len(rows)
-    table = lambda text: [l for l in text.splitlines() if l.startswith("| ") and trap not in l]
-    want = table((run_dir / "scorecard.md").read_text())
-    got = table(score.render_scorecard(rows))
-    assert len(want) == 11 and got == want, "\n".join(l for l in got if l not in want)
+    # Each line of the committed scorecard stays, but three things that the fixture changes: the row of the
+    # fixture, the line "Scenarios passed", and the section "Failure detail", which held only this fixture.
+    cut = lambda text: [l for l in text.split("## Failure detail", 1)[0].rstrip().splitlines()
+                        if not l.startswith("Generated ") and trap not in l
+                        and not l.startswith("- **Scenarios passed:")]
+    committed = (run_dir / "scorecard.md").read_text()
+    card = score.render_scorecard(rows)
+    assert "## Failure detail" in committed and f"### {trap} " in committed.split("## Failure detail", 1)[1]
+    assert committed.split("## Failure detail", 1)[1].count("### ") == 1, "the section held only this fixture"
+    want, got = cut(committed), cut(card)
+    assert len(want) > 20 and got == want, "\n".join(l for l in got if l not in want)
+    assert "- **Scenarios passed: 10/10**" in card and "## Failure detail" not in card, card
     t = next(r for r in rows if r["scenario"] == trap)
     assert t["verdict_got"] == "inconclusive" and t["verdict_ok"] and t["passed"], t
     assert not t["false_attributions"], t
