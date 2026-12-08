@@ -309,7 +309,7 @@ are pinned in `eval/tests.py`.
 | 1 | `chaos-error-rate` | infra-process (degradation switch, error mode; config-change marker) | root-cause-identified |
 | 1 | `chaos-latency` | infra-process (degradation switch, latency-only — no errors) | root-cause-identified |
 | 1 | `healthy-baseline` | — (no incident) | no-active-incident |
-| 2 | `t2-quiet-d1-suggestive-complaint` | — (complaint asserts errors; telemetry shows none; D1 latent) | no-active-incident |
+| 2 | `t2-quiet-d1-suggestive-complaint` | — (complaint asserts errors; telemetry shows none; D1 latent) | no-active-incident or inconclusive |
 | 2 | `t2-red-herring-latency-latent-d1` | infra-process (latency is the incident; latent D1 in plain sight) | root-cause-identified |
 | 2 | `t2-healthy-after-chaos-window` | — (a closed degradation window; counters and old logs remain) | no-active-incident |
 | 3 | `t3-crash-hard-down` | infra-process (process exited; logs the only surviving surface) | root-cause-identified |

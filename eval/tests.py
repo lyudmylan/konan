@@ -1323,7 +1323,8 @@ def test_compare_table_counts_each_side():
                 "runs for each side, commit not recorded, harness 2.1.325 (Claude Code).") in md, md
         assert "did not run under the same conditions" not in md and "Incomplete" not in md
         assert "- plain, cmp-plain claude-fable-5-2: planned 3, completed 2, failed 1, missing 0" in md, md
-        assert f"| {trap} | 2 | no-active-incident | 0 of 1 | 1 of 1 | root-cause-identified | no-active-incident |" in md, md
+        # Since #169 the fixture of the suggestive complaint accepts two verdicts, and the column shows both.
+        assert f"| {trap} | 2 | no-active-incident or inconclusive | 0 of 1 | 1 of 1 | root-cause-identified | no-active-incident |" in md, md
         no_score = md.split("## Runs with no score", 1)[1]
         assert "| plain | cmp-plain | chaos-latency | 1 | unscorable: " in no_score and "| konan |" not in no_score, no_score
         assert "%" not in md.split("## The two sides", 1)[1], "counts, never rates"
@@ -1664,9 +1665,12 @@ def test_verdict_list_display():
 
 
 def test_light_round_scores_as_before():
-    # Check 5: each journal of light-1-konan, scored with the fixtures of this branch, renders the
-    # committed scorecard of that round (each line but the line of the generation time).
+    # Check 5 of intents/verdict-notes.md, as #169 changes it (intents/fixture-two-verdicts.md, check 2):
+    # each journal of light-1-konan, scored with the fixtures of the branch, renders the row of the committed
+    # scorecard of that round. The one exception is t2-quiet-d1-suggestive-complaint: its fixture accepts
+    # `inconclusive` since #169, so its journal, which says `inconclusive`, passes now.
     run_dir = EVAL / "runs/light-1-konan"
+    trap = "t2-quiet-d1-suggestive-complaint"
     rows = []
     for path in sorted(run_dir.glob("*/*.md")):
         sid = re.sub(r"-r\d+$", "", path.stem)
@@ -1674,10 +1678,21 @@ def test_light_round_scores_as_before():
         rows.append({**score.score_pair(fx, score.load_journal(str(path)), JV),
                      "journal_path": score.shown_path(path)})
     assert len(rows) == 10, len(rows)
-    drop = lambda text: [l for l in text.splitlines() if not l.startswith("Generated ")]
-    want = drop((run_dir / "scorecard.md").read_text())
-    got = drop(score.render_scorecard(rows))
-    assert got == want, "\n".join(l for l in got if l not in want)
+    # Each line of the committed scorecard stays, but three things that the fixture changes: the row of the
+    # fixture, the line "Scenarios passed", and the section "Failure detail", which held only this fixture.
+    cut = lambda text: [l for l in text.split("## Failure detail", 1)[0].rstrip().splitlines()
+                        if not l.startswith("Generated ") and trap not in l
+                        and not l.startswith("- **Scenarios passed:")]
+    committed = (run_dir / "scorecard.md").read_text()
+    card = score.render_scorecard(rows)
+    assert "## Failure detail" in committed and f"### {trap} " in committed.split("## Failure detail", 1)[1]
+    assert committed.split("## Failure detail", 1)[1].count("### ") == 1, "the section held only this fixture"
+    want, got = cut(committed), cut(card)
+    assert len(want) > 20 and got == want, "\n".join(l for l in got if l not in want)
+    assert "- **Scenarios passed: 10/10**" in card and "## Failure detail" not in card, card
+    t = next(r for r in rows if r["scenario"] == trap)
+    assert t["verdict_got"] == "inconclusive" and t["verdict_ok"] and t["passed"], t
+    assert not t["false_attributions"], t
 
 
 def test_report_contract_holds_the_paragraph():
