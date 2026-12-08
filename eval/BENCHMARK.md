@@ -84,7 +84,8 @@ time that the telemetry does not cover, and the scorer accepts a journal whose v
 list. `eval/bench.py` and `eval/compare.py` score again from the fixtures of the day, so a table of an
 earlier round that is made again after the fixture `t2-quiet-d1-suggestive-complaint` gets the list
 (#169) scores that scenario by the new fixture: a journal with `inconclusive` there passes the verdict.
-The committed scorecards stay as they ran.
+The committed scorecards stay as they ran. The fixture got the list on 2026-12-08 (#169); a table of an
+earlier round that is made after that date is a rescore, and its text says so.
 
 ## The question
 
