@@ -67,8 +67,9 @@ Each command is the one of Charter 0.3.57.
    command: `git diff --quiet origin/main...HEAD -- .github/workflows/tests.yml .github/workflows/run.yml .github/workflows/milestone.yml AGENTS.md intents/_template.md plans/_template.md`
 6. The workflow of the reviewer of intents holds the step that reads the first report and the two new log
    lines, the second step of each reviewer workflow starts also after a first run that ended as failed, and
-   the step of the merge of the verdict tries four times.
-   command: `grep -qF 'Check the report of the first try' .github/workflows/review-intents.yml && grep -qF 'the second try of the reviewer left no record' .github/workflows/review-intents.yml && grep -qF 'the command close ended with the code' .github/workflows/review-intents.yml && grep -qF '!cancelled() && steps.first.outputs.second' .github/workflows/review-intents.yml && grep -qF '!cancelled() && steps.first.outputs.second' .github/workflows/review-code.yml && grep -qF '[ "$TRY" -ge 4 ]' .github/workflows/verdict.yml`
+   the step of the merge of the verdict tries four times and names the commit that the verdict read. No tier
+   of the contract has the approver `agent`.
+   command: `grep -qF 'Check the report of the first try' .github/workflows/review-intents.yml && grep -qF 'the second try of the reviewer left no record' .github/workflows/review-intents.yml && grep -qF 'the command close ended with the code' .github/workflows/review-intents.yml && grep -qF '!cancelled() && steps.first.outputs.second' .github/workflows/review-intents.yml && grep -qF '!cancelled() && steps.first.outputs.second' .github/workflows/review-code.yml && grep -qF '[ "$TRY" -ge 4 ]' .github/workflows/verdict.yml && grep -qF -- '--match-head-commit "$PR_SHA"' .github/workflows/verdict.yml && ! grep -q '^approver = "agent"' charter.toml`
 7. The two tries of the reviewer of intents have the same limits: the workflow holds two lines of each of
    the four flags, and the two lines of a flag are the same line.
    command: `for f in max-turns permission-mode allowedTools disallowedTools; do [ "$(grep -c -F -- "--$f" .github/workflows/review-intents.yml)" = 2 ] && [ "$(grep -F -- "--$f" .github/workflows/review-intents.yml | sort -u | grep -c .)" = 1 ] || exit 1; done`
