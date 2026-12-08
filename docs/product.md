@@ -79,7 +79,8 @@ is the point.
   3. **Judge — non-deterministic, adversarial.** Judges cited evidence only; verdicts
      are validated / invalidated / inconclusive, plus "what evidence would settle it",
      which seeds the next round. Its job is to refute, not to bless. The judge runs in
-     every investigation, also for a conclusion of no incident.
+     every investigation, also for a conclusion of no incident. The judge runs at the
+     effort `medium`.
   4. **Terminate** on confident conclusion, evidence exhausted, or budget hit.
 - **Lenses are data.** Discipline lenses (devops, DBA, software, …) ship as markdown
   agent definitions; a team extends the taxonomy without touching konan.
