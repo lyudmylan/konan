@@ -305,7 +305,7 @@ def render(rows, table, run_names, cov=None):
             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for r in sorted(rows, key=lambda r: (r["tier"], r["scenario"] or "", r["model"], r["rep"] or 0)):
         out.append(f"| {r['run']} | {r['model']} | {r['scenario']} | {r['tier']} | {r['rep']} | {_cell(r['status'])} | "
-                   f"{r['verdict_got'] or '—'} | {r['verdict_expected'] or '—'} | {'✓' if r['passed'] else '✗'} | "
+                   f"{r['verdict_got'] or '—'} | {score.show_verdict(r['verdict_expected']) or '—'} | {'✓' if r['passed'] else '✗'} | "
                    f"{'—' if r['rc_hit'] is None else ('✓' if r['rc_hit'] else '✗')} | {r['false_attr']} | "
                    f"{'✓' if r['citations_ok'] else '✗'} | {_num(r['tokens'])} | {_num(r['duration_s'])} | "
                    f"{_num(r['cost_usd'], '{:.2f}')} | {r['denials']} |")

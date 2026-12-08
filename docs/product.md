@@ -85,7 +85,10 @@ is the point.
   agent definitions; a team extends the taxonomy without touching konan.
 - **Baseline primitive.** Know normal before declaring abnormal: konan argues from the
   diff against a healthy baseline, a hypothesis must predict observable state, and
-  validation probes the prediction. "No incident" is a legitimate conclusion.
+  validation probes the prediction. "No incident" is a legitimate conclusion. The report
+  contract names, under narrow conditions, the verdicts of a complaint about
+  a time that the telemetry does not cover: `no-active-incident` or `inconclusive`, with a
+  matching defect that no user request hit as a latent finding and no root cause.
 - **Judge ≠ scorer.** The in-loop judge is part of the system being measured; the eval
   scorer stays deterministic, or the eval spine measures nothing.
 - Parallelism is harness-native: the orchestrator is the main session running the
