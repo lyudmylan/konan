@@ -45,7 +45,7 @@ investigations shows no worse result.
 - One round measures the change before the merge. The rule of the decision is fixed here, before the
   round. The round: ten investigations on `claude-fable-5-2` at effort `high`, the konan side, the ten
   fixtures, one repetition, from the head commit of the change request of this work item. These are the
-  conditions of `light-1-konan`, with two differences that the plan of the round records: the runner
+  conditions of `light-1-konan`, with two differences that the file `plan.json` of the round records: the runner
   starts each session in the manual permission mode since 2026-12-07, and the version of the harness is
   the one of the day of the round. The scorer counts the passed scenarios and the false attributions.
   `light-1-konan` had 9 of 10 and no false attribution; its one failed scenario is
