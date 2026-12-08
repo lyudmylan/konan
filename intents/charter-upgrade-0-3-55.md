@@ -18,7 +18,8 @@ The repo follows Charter 0.3.55.
 - The workflows `review-intents` and `review-code` under `.github/workflows/`: the files that
   `charter-update` of 0.3.55 writes.
 - The second try of the reviewer of intents has the limits of the first try: the same limit of turns, the
-  same permission mode, the same closed list of tools, and the same list of denied tools. It posts nothing;
+  same permission mode, the same closed list of tools, and the same list of denied tools. That list holds
+  no tool that writes a file and no command that writes to the code host, so the second try posts nothing;
   a later step of the workflow posts the report.
 - The second step of each reviewer workflow starts also when the first run of the reviewer ended as failed,
   and not after a cancel of the workflow.
@@ -63,7 +64,10 @@ Each command is the one of Charter 0.3.55.
 7. The two tries of the reviewer of intents have the same limits: the workflow holds two lines of each of
    the four flags, and the two lines of a flag are the same line.
    command: `for f in max-turns permission-mode allowedTools disallowedTools; do [ "$(grep -c -F -- "--$f" .github/workflows/review-intents.yml)" = 2 ] && [ "$(grep -F -- "--$f" .github/workflows/review-intents.yml | sort -u | grep -c .)" = 1 ] || exit 1; done`
-8. No workflow names an outside action by a tag, and the 17 lines of an outside action name a full commit
+8. The closed list of tools of each try holds no tool that writes a file and no command that writes to the
+   code host.
+   command: `[ "$(grep -F -- '--allowedTools' .github/workflows/review-intents.yml | grep -c -E 'Write|Edit|gh pr comment|gh pr edit|gh pr review|gh issue comment|gh api')" = 0 ]`
+9. No workflow names an outside action by a tag, and the 17 lines of an outside action name a full commit
    with its version.
    command: `[ "$(cat .github/workflows/*.yml | grep -c -E 'uses: [^ ]+@v[0-9]')" = 0 ] && [ "$(cat .github/workflows/*.yml | grep -c -E 'uses: [^ ]+@[0-9a-f]{40} # v[0-9]')" = 17 ]`
 
@@ -71,8 +75,8 @@ This work item does not change the behaviour of the product. The contract names 
 
 ## Manual checks
 
-9. The contract of this branch passes the contract checks of Charter 0.3.53 also, because the verdict of
-   this change request runs with the scripts of the version that the main branch names. who: the author of
-   the change request runs `charter-check all charter.toml` of the tag `charter--v0.3.53` before the merge
-   and writes the result into the change request. Not automatic: the commands of this intent are the ones of
-   0.3.55, and the older scripts are not a part of this repo.
+10. The contract of this branch passes the contract checks of Charter 0.3.53 also, because the verdict of
+    this change request runs with the scripts of the version that the main branch names. who: the author of
+    the change request runs `charter-check all charter.toml` of the tag `charter--v0.3.53` before the merge
+    and writes the result into the change request. Not automatic: the commands of this intent are the ones of
+    0.3.55, and the older scripts are not a part of this repo.

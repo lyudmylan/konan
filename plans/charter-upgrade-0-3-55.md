@@ -1,7 +1,7 @@
 # Plan: this repo moves to Charter 0.3.55 (#165)
 
-Intent: `intents/charter-upgrade-0-3-55.md`, checks 1 to 8 (automatic). The author of the change request
-does the manual check 9 before the merge.
+Intent: `intents/charter-upgrade-0-3-55.md`, checks 1 to 9 (automatic). The author of the change request
+does the manual check 10 before the merge.
 The intent, the plan, and the change are in one change request; the merge of the leader approves the three.
 
 ## Steps
@@ -10,8 +10,8 @@ The intent, the plan, and the change are in one change request; the merge of the
 2. Run `charter-update`. Its output: the workflows `review-intents` and `review-code` are updated, the four
    other workflows and the two templates are the same, and the version line of the contract moves. It names
    no new optional field and no changed paragraph of the rules file.
-3. Run the commands of checks 1 to 8 with the scripts of Charter 0.3.55.
-4. Run `charter-check all charter.toml` with the scripts of the tag `charter--v0.3.53` (check 9), and write
+3. Run the commands of checks 1 to 9 with the scripts of Charter 0.3.55.
+4. Run `charter-check all charter.toml` with the scripts of the tag `charter--v0.3.53` (check 10), and write
    the result into the change request.
 
 ## Files
@@ -24,4 +24,4 @@ The intent, the plan, and the change are in one change request; the merge of the
 
 ## Tests
 
-No new test: the change holds no code of the product. Checks 1 to 8 are commands.
+No new test: the change holds no code of the product. Checks 1 to 9 are commands.
