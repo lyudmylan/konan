@@ -49,8 +49,8 @@ the scorer accepts each verdict that the contract allows for a fixture.
 - Each place that shows the expected verdict shows a list as `no-active-incident or inconclusive`, in this
   order whatever the order of the fixture: in `eval/score.py` the verdict cell of a row, the cell of an
   unreadable journal and the line of the expected verdict in the failure detail; the table of a benchmark
-  (`eval/bench.py`); the table of a comparison (`eval/compare.py`); and the table of the corpus in
-  `eval/README.md`.
+  (`eval/bench.py`); and the table of a comparison (`eval/compare.py`). The table of the corpus in
+  `eval/README.md` is written by hand, and #169 changes its row when it changes the fixture.
 - `eval/README.md`, the semantics of the verdict, says the same as the scorer, in these words: "the
   expected verdict is one verdict or the list of `no-active-incident` and `inconclusive`, and the journal
   matches when its verdict is the one or a member of the list".
@@ -103,14 +103,14 @@ Each check proves one sentence of the goal or of the scope.
 4. Each place of the scope shows a list as `no-active-incident or inconclusive`, for each order of the
    fixture: the three places of a scorecard, the table of a benchmark and the table of a comparison.
    test: `eval/tests.py`, `test_verdict_list_display`
-5. The scorer gives each journal of `eval/runs/light-1-konan`, with the fixtures of this change, the result
+5. The scorer gives each journal of `eval/runs/light-1-konan`, with the fixtures of the main branch, the result
    that the committed scorecard of that round holds.
    test: `eval/tests.py`, `test_light_round_scores_as_before`
 6. The semantics, the product document and the benchmark protocol say what the change says.
    command: `tr '\n' ' ' < eval/README.md | tr -s ' ' | grep -qF 'the expected verdict is one verdict or the list of `no-active-incident` and `inconclusive`, and the journal matches when its verdict is the one or a member of the list' && grep -qi 'a time that the telemetry does not cover' docs/product.md && grep -qi 'committed scorecards stay as they ran' eval/BENCHMARK.md`
 7. The change touches neither the skill text, nor the lens files, nor the journal schema, nor a fixture,
-   nor the hook.
-   command: `git diff --quiet origin/main...HEAD -- skills/investigate/SKILL.md skills/investigate/lenses skills/investigate/journal.schema.json eval/scenarios hooks`
+   nor the hook, nor the folder of a round.
+   command: `git diff --quiet origin/main...HEAD -- skills/investigate/SKILL.md skills/investigate/lenses skills/investigate/journal.schema.json eval/scenarios eval/runs hooks`
 8. The quality checks and the contract checks pass.
    command: `charter-gate quality --contract charter.toml && charter-check all charter.toml`
 
