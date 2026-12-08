@@ -43,7 +43,8 @@ of the intent in a later change request.
 - `eval/tests.py`, `test_verdict_list_display` (check 4): the three places of a scorecard, the table of a
   benchmark and the table of a comparison show `no-active-incident or inconclusive` for each order.
 - `eval/tests.py`, `test_light_round_scores_as_before` (check 5): each journal of
-  `eval/runs/light-1-konan`, scored with the fixtures of the branch, renders the committed scorecard of the
-  round (all lines but the line of generation time).
+  `eval/runs/light-1-konan`, scored with the fixtures of the main branch (the test reads `eval/scenarios`
+  of the checkout, and this change touches no fixture), renders the committed scorecard of the round (all
+  lines but the line of generation time).
 - `eval/tests.py`, `test_report_contract_holds_the_paragraph` (check 1 as a pin): the three sentences of the
   paragraph stand in the field note on `verdict`.
