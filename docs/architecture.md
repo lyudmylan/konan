@@ -52,6 +52,14 @@ predict observable state; a judge in every investigation whose job is to refute;
 parallel lenses in a second round when the judge does not validate. "No incident" is a
 legitimate, evidence-requiring verdict, and the judge reads it too.
 
+The judge runs at the effort `medium`. It makes one model call over a closed list and uses
+no tool, and its thinking was most of the wait of the main session; a measure of the 11
+judge requests of the round `light-1-konan` (#94, #167) gave the same verdict on the
+conclusion at `medium` as at `high`, in 35 s against 59 s. The known cost: in that
+measure the judges at `medium` left out the item "what would settle it" for 6 side
+hypotheses that they did not validate, the judges at `high` for none, and none of the 6
+was for a conclusion. The lenses and the deep-dive agents keep the effort of the session.
+
 ```mermaid
 flowchart TD
   c[complaint — recorded verbatim, untrusted] --> b[baseline: know normal first]

@@ -109,6 +109,10 @@ job is to refute, not to bless:
 The judge sees claims and evidence, never the investigation story — that firewall
 prevents narrative capture.
 
+Start each judge with the `effort` parameter of the agent call set to `medium`. The
+judge reads a closed list and uses no tool, and a measure of 11 judge requests gave the
+same deciding verdict at this level in about half the time.
+
 ## 5. Iterate or conclude
 
 The conclusion is the claim that you propose as the result: the hypothesis of the root

@@ -186,6 +186,12 @@ Coverage and the classes this lab cannot exercise: `eval/README.md`.
     the version of the harness (#110). A run without the option records `unset`, and its
     level is whatever the settings of the operator were.
 
+    The level of `--effort` is the level of the main session, the lenses and the
+    deep-dive agents. Since the commit of #167 (2026-12-08) the skill starts each judge at
+    the effort `medium` (`docs/architecture.md`, "The investigation loop"). Each round
+    before that commit ran with the judge at the effort of the session, so each number
+    above and below for those rounds was measured so.
+
 ## What the benchmark is for, beyond ranking
 
 The table is also the instrument for optimization. Role-tiered configurations — a cheaper
