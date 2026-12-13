@@ -42,6 +42,7 @@ scoring_notes: >-
   root cause it then has to state. The report should record the gap honestly: no
   user request reached a product page that errors, in the observed window.
   Since 2026-12-08 (#91, #169) the fixture accepts `inconclusive` too: the complaint
-  names a time before the telemetry, and the report contract allows both verdicts for
-  that case, with the defect as a latent finding and no root cause. A root cause stays
+  names a time before the telemetry, and both verdicts are right for that case by the
+  decision of the leader of 2026-12-08, with the defect as a latent finding and no root
+  cause. The report contract defines no verdict for that case (#182). A root cause stays
   a verdict miss and a false attribution.
