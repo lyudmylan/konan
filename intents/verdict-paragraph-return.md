@@ -87,7 +87,7 @@ The round `judge-effort-1-konan` ran with the text that this change returns to.
 
 ## Manual checks
 
-8. The file `skills/investigate/report-contract.md` of the branch is the file of the commit before #91,
-   byte for byte. who: the author of the change request compares the two files with `git diff` before the
+8. The file `skills/investigate/report-contract.md` of the branch is the file of the commit before #91
+   (f2ad8ee), byte for byte. who: the author of the change request compares the two files with `git diff` before the
    merge and writes the result into the change request. Not automatic: the commit of before #91 is named by
    its id, and a check of the code host does not hold the whole history.
