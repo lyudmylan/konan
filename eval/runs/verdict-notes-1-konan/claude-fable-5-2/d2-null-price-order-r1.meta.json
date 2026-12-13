@@ -1,0 +1,40 @@
+{
+  "session_id": "4e839535-2747-4e0f-a2dc-f58065812a9d",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 27,
+  "duration_ms": 196325,
+  "duration_api_ms": 195237,
+  "total_cost_usd": 1.9131622000000001,
+  "tokens_total": 531386,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 22,
+      "outputTokens": 21319,
+      "cacheReadInputTokens": 445111,
+      "cacheCreationInputTokens": 64934,
+      "costUSD": 1.9131622000000001
+    }
+  },
+  "permission_denials": [],
+  "result_tail": "e customer retried\" or \"multiple customers\".\n- **Short window.** Telemetry covers one process life starting 19:04:18Z; earlier failures are out of reach.\n- **Code or data.** I can't tell whether the null price is intended or a bad catalogue record; the missing guard is a defect either way.\n\nSafe next steps (read-only):\n- Read `create_order` around `shop.py` line 82.\n- Ask the catalogue owner whether the null price is intended.\n- Ask support which product the affected customers were ordering.\n\nThe journal is at `journals/2026-12-09-order-null-price-500.md` and passes `scripts/check-journal.py`.",
+  "run_id": "verdict-notes-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "d2-null-price-order",
+  "rep": 1,
+  "fixture": "eval/scenarios/d2-null-price-order.yaml",
+  "started_at": "2026-12-09T19:04:30Z",
+  "ended_at": "2026-12-09T19:07:47Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.340 (Claude Code)",
+  "permission_mode": "manual",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "d2bfa1c63e0412300cb8b7e81f38d39156ad1bf0",
+  "wall_seconds_runner": 197,
+  "journal_source_name": "2026-12-09-order-null-price-500.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

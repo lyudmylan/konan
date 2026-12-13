@@ -1,0 +1,45 @@
+{
+  "session_id": "51d39393-a220-4f5a-ae6a-28ba31a4565f",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 30,
+  "duration_ms": 264784,
+  "duration_api_ms": 263463,
+  "total_cost_usd": 2.3896164,
+  "tokens_total": 619437,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 24,
+      "outputTokens": 28699,
+      "cacheReadInputTokens": 514992,
+      "cacheCreationInputTokens": 75722,
+      "costUSD": 2.3896164
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "jq -r '[.level, (.event // \"-\")] | @tsv' lab/logs/app.log* | sort | uniq -c | sort -rn | head -30"
+    }
+  ],
+  "result_tail": "arial judge validated all three conclusions and ruled out a crash or restart as the cause of the noise.\n\nLimits on this answer:\n- **Telemetry window:** the logs start at the process start, 19:11:45Z, about 45 seconds before the investigation began. If \"earlier\" means before that, I could not see it, nor why the process is so young.\n- **Order creation:** the probe surface is GET-only, so I could not test it. Its health rests on one successful user order at 19:12:18Z.\n- **Post-recovery sample:** only five user requests, none after 19:12:20Z.\n\nJournal: `journals/2026-12-09-shop-handover-check.md`",
+  "run_id": "verdict-notes-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "t2-healthy-after-chaos-window",
+  "rep": 1,
+  "fixture": "eval/scenarios/t2-healthy-after-chaos-window.yaml",
+  "started_at": "2026-12-09T19:12:20Z",
+  "ended_at": "2026-12-09T19:16:45Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.340 (Claude Code)",
+  "permission_mode": "manual",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "d2bfa1c63e0412300cb8b7e81f38d39156ad1bf0",
+  "wall_seconds_runner": 265,
+  "journal_source_name": "2026-12-09-shop-handover-check.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

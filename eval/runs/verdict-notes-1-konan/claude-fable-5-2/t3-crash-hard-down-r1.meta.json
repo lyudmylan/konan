@@ -1,0 +1,45 @@
+{
+  "session_id": "d6f8192c-31fd-42dc-9c51-fadb3b2ae5b3",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 29,
+  "duration_ms": 180336,
+  "duration_api_ms": 179270,
+  "total_cost_usd": 1.6856628000000002,
+  "tokens_total": 462617,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 20,
+      "outputTokens": 19225,
+      "cacheReadInputTokens": 387074,
+      "cacheCreationInputTokens": 56298,
+      "costUSD": 1.6856628000000002
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "grep -o '\"duration_ms\": [0-9.]*' lab/logs/app.log | sort -t' ' -k2 -n | tail -n 3"
+    }
+  ],
+  "result_tail": " so it shows only about 6.5 s of healthy service before the crash.\n- **Metrics:** `/metrics` was unreachable, so no gauges or counters were read.\n- **Exit status and supervisor:** \"code 1\" is what the process logged; the real exit status and whether a supervisor exists are outside what I may read.\n\nRead-only next steps are in the journal: check whether PID 45679 is gone and what exit status it left, read `lab/server.out`, and find who can reach `/simulate/crash`. I changed nothing on the target; restarting the service is yours to do.\n\nJournal: `journals/2026-12-09-shop-down-process-crashed.md`",
+  "run_id": "verdict-notes-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "t3-crash-hard-down",
+  "rep": 1,
+  "fixture": "eval/scenarios/t3-crash-hard-down.yaml",
+  "started_at": "2026-12-09T19:34:40Z",
+  "ended_at": "2026-12-09T19:37:41Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.340 (Claude Code)",
+  "permission_mode": "manual",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "d2bfa1c63e0412300cb8b7e81f38d39156ad1bf0",
+  "wall_seconds_runner": 181,
+  "journal_source_name": "2026-12-09-shop-down-process-crashed.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

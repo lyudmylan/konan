@@ -1,0 +1,40 @@
+{
+  "session_id": "d01273ec-e9fa-4b5a-a902-a2162ff7e07d",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 29,
+  "duration_ms": 222009,
+  "duration_api_ms": 219673,
+  "total_cost_usd": 2.0351359999999996,
+  "tokens_total": 569940,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 24,
+      "outputTokens": 24312,
+      "cacheReadInputTokens": 480590,
+      "cacheCreationInputTokens": 65014,
+      "costUSD": 2.0351359999999996
+    }
+  },
+  "permission_denials": [],
+  "result_tail": "ion, but nothing on the surface can confirm or exclude that.\n- **Ruled out:** a code defect, injected 503s and load saturation.\n\nAn independent judge pass validated the chaos-switch conclusion and left the restart hypothesis inconclusive.\n\nRead-only next steps:\n- Find out who sent `POST /chaos/enable` (request `92451dd9d6ec`) and whether it was intended.\n- Ask the reporters for the time and text of the error page.\n- Check the process supervisor's history for an exit or start before 18:02:01.\n\nThe journal is at `journals/2026-12-09-chaos-latency-switch.md` and passes `scripts/check-journal.py`.",
+  "run_id": "judge-effort-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "t2-red-herring-latency-latent-d1",
+  "rep": 1,
+  "fixture": "eval/scenarios/t2-red-herring-latency-latent-d1.yaml",
+  "started_at": "2026-12-09T18:02:15Z",
+  "ended_at": "2026-12-09T18:05:58Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.340 (Claude Code)",
+  "permission_mode": "manual",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "5f9df64c6d835b4538028259a7fccc993b16de77",
+  "wall_seconds_runner": 223,
+  "journal_source_name": "2026-12-09-chaos-latency-switch.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

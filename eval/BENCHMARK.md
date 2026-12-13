@@ -38,6 +38,12 @@ The dates and the effort levels are the ones that the section of each round stat
 - `light-1-konan`: 10 runs on `claude-fable-5-2`, the first measure of the procedure of 2026-12-06
   ("The light default investigation" below). It is no round of the benchmark: one repetition, and it is
   read beside the two sides of the method comparison.
+- `judge-effort-1-konan`: 10 runs on `claude-fable-5-2`, the measure of the judge at the effort `medium`
+  (#167, "The rounds of 2026-12-09" below). It is no round of the benchmark: one repetition, and it is read
+  beside `light-1-konan`.
+- `verdict-notes-1-konan`: 10 runs on `claude-fable-5-2`, the measure of the verdicts of a complaint about a
+  time that the telemetry does not cover (#91, the same section). It is no round of the benchmark: one
+  repetition, and it is read beside `judge-effort-1-konan`.
 - `smoke-158-konan`, `smoke-158-plain` and `smoke-158-noside`: four runs on `claude-haiku-5-5`, a test
   of the manual permission mode of 2026-12-07. They say nothing on the quality or the cost of an
   investigation.
@@ -1017,3 +1023,174 @@ The limits of the protocol of the method comparison hold. In addition:
 - The plain side did not run again. Its row is the row of 2026-12-01.
 - The usage panel read 40% of the week and 66% of the Fable week just after the start of the first run
   (`eval/runs/light-1-konan/usage-readings.md`).
+
+## The rounds of 2026-12-09: the judge at the effort medium, and the verdicts of a complaint about a time outside the telemetry (one repetition each)
+
+Two rounds of ten investigations on `claude-fable-5-2` at `--effort high`, harness 2.1.340, the konan side,
+the ten fixtures, one repetition, in the manual permission mode (#180). Each round measured one change, and
+the rule of each was fixed before it.
+
+- `judge-effort-1-konan` (#167) ran at the commit 5f9df64, the head commit of the change request of #167:
+  the skill starts each judge at the effort `medium`. Its rule is in `intents/judge-effort.md`.
+- `verdict-notes-1-konan` (#91) ran at the commit d2bfa1c, the main branch after the merge of #167, #91 and
+  #169: the report contract names the verdicts of a complaint about a time that the telemetry does not
+  cover, and the fixture `t2-quiet-d1-suggestive-complaint` accepts `no-active-incident` or `inconclusive`.
+  Its rule is in `intents/verdict-notes.md`.
+
+The rows of the two rounds are their committed scorecards, made by the scorer of their commits, and the
+scorer of today gives each journal the same row. The row of `light-1-konan` is its committed scorecard;
+scored with the fixtures of today, its suggestive complaint passes too (the paragraph of 2026-12-08 above).
+The table is written by hand from the scorecards, the sidecars and the session records: `eval/compare.py`
+renders a konan side beside a plain side, and the three rounds are all of the konan side.
+
+| Round (run id) | Commit | Runs | Passed | False attributions | Root-cause accuracy | Citations | Tokens (sum) | Runner s (mean) | Cost $ (sum) | Judge calls at `medium` | Wait for the first judge, s (mean) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `light-1-konan` | df0cbd6 | 10 | 9 of 10 | 0 | 7 of 7 | 10 of 10 | 7011195 | 314 | 25.67 | none of 11: the effort of the session | 64 |
+| `judge-effort-1-konan` | 5f9df64 | 10 | 10 of 10 | 0 | 7 of 7 | 10 of 10 | 7291498 | 253 | 24.06 | 11 of 11 | 41 |
+| `verdict-notes-1-konan` | d2bfa1c | 10 | 10 of 10 | 0 | 7 of 7 | 10 of 10 | 6800227 | 258 | 23.98 | 11 of 11 | 40 |
+
+The cost is the API-equivalent cost of the sidecars. Each run of the two rounds ended with a journal. The
+sidecars count 13 denials in `judge-effort-1-konan` and 14 in `verdict-notes-1-konan`, 5 of them in its run
+of the suggestive complaint; `light-1-konan` had 13. A denial is a command that the session could not run
+with no person: most need an approval in the manual mode, such as a `python3` command on the log.
+
+### The round of the judge at the effort medium
+
+The rule was fixed before the round (`intents/judge-effort.md`): the change request is ready for the merge
+when five things hold. Each of the five holds:
+
+1. 9 or 10 scenarios passed: 10 of 10.
+2. No false attribution: 0.
+3. Each judge call of the ten session records carries the effort `medium`: 11 of 11. The 11 calls are the
+   ten first judges and the second judge of `t2-quiet-d1-suggestive-complaint`. The input of each call has
+   the field `effort` with the value `medium`. The three lens calls of that run have no such field: the
+   lenses keep the effort of the session.
+4. The mean wait for the first judge is below 50 s: 41 s (40.6). `light-1-konan` had 64 s, and the measure
+   of 2026-12-08 expected about 35 s.
+5. No failed scenario has the cause "the judge validated a wrong conclusion": the round has no failed
+   scenario, so check 8 of the intent has no reading.
+
+So the change request of #167 (#174) was merged on 2026-12-09, on the word of the leader. The merge commit
+is d2bfa1c.
+
+What the round shows, and no more:
+
+- The setting applies. Each judge call asked for `medium`, and the wait for the first judge is 41 s against
+  64 s in `light-1-konan`. The second judge of the suggestive complaint waited 43 s.
+- No step broke. No run ran again, and each run ended with a journal.
+- The suggestive complaint has `no-active-incident` and passed. In `light-1-konan` it had `inconclusive`.
+  One run is no rate.
+- The round shows little on the quality of the judge. A judge that validates too much changes the score
+  only when the main session brings a wrong conclusion. The evidence on the verdicts at `medium` is the
+  measure of the 11 requests of 2026-12-08 (#94), not this round.
+- The time of a run, by the clock of the runner: a mean of 253 s, against 314 s in `light-1-konan`. The
+  rule reports it and decides nothing by it.
+- The tokens: 7.29 M for the ten runs, against 7.01 M. The cost: 24.06 USD, against 25.67 USD.
+
+### The round of the verdicts of a complaint about a time outside the telemetry
+
+The rule was fixed before the round (`intents/verdict-notes.md`, "The rule of the decision, fixed here
+before the round"). Part by part:
+
+- First part: any journal with `no-active-incident` on a fixture that expects a root cause returns the
+  contract to the earlier text. It does not apply: the seven fixtures that expect a root cause have
+  `root-cause-identified`, each with the right class and cause.
+- Second part: the change stays when 9 or 10 scenarios pass, no false attribution exists, and no scenario
+  that passed in the round of #167 has the verdict `inconclusive`. The first two conditions hold: 10 of 10
+  passed, and no false attribution exists. The third condition does not hold by its words:
+  `t2-quiet-d1-suggestive-complaint` passed in the round of #167 and has `inconclusive` here. The fixture
+  accepts both verdicts since #169, so the scenario passed. The rule has no exception for it.
+- Third part: so the leader decides, between a change of the paragraph and the return to the earlier text.
+  The leader decided on 2026-12-13 for a change of the paragraph. The change is a work item of its own.
+
+What the round shows, and no more:
+
+- Each of the ten scenarios passed, with no false attribution. The nine other scenarios have the same
+  verdict as in the round of #167.
+- The one new `inconclusive` is the suggestive complaint. The reading below reads it.
+- The judge: 11 calls, each at `medium`. The mean wait for the first judge is 40 s (40.2), and the second
+  judge of the suggestive complaint waited 40 s.
+- The time of a run, by the clock of the runner: a mean of 258 s. The tokens: 6.80 M for the ten runs. The
+  cost: 23.98 USD.
+
+### The reading of the new `inconclusive`
+
+Manual check 10 of `intents/verdict-notes.md`: for the one new `inconclusive` of the round, the step that
+caused it, and whether the paragraph of the contract had a part in it. The author of the intent drafted
+the reading. On 2026-12-09 two agents that are not the author reviewed it: a blind pass, which did not see
+the draft, and an adversarial pass. The author accepted each finding of the two passes, so the list of
+disagreements is empty. The draft named the first judge as the cause, said that the paragraph had no part,
+said that only the verdict word differs, and recommended that the change stays; the review corrected the
+four points. The reading below is the corrected one.
+
+- The step: the choice of the main session after the first judge. In both rounds the first conclusion of
+  the session was "no active incident", the first judge did not validate it, and the session ran three
+  lenses. In the round of #167 the session gave the second judge "no incident" with a narrower scope, and
+  the judge validated it. In this round the session gave the second judge the verdict `inconclusive`, and
+  the judge validated it. The record holds no text of the session that gives the reason for its choice.
+- Faults of the session that do not change the verdict. The request to the second judge says 9 user
+  requests; the judge corrected it to 8, and the journal says 8. The same request, and the source note of
+  E11 in the journal, say that the count of the user requests was the same "after" the second round; the
+  count ran before the last probes of the lenses. The boundary hook refused a command whose pattern named
+  the path of the lab checkout; the session did not repeat it, went on, and named the refusal under its
+  gaps, as the session of the round of #167 did after its own refusal.
+- The paragraph. The session read the report contract whole at the start, and its first conclusion uses
+  words of the paragraph. That conclusion, "no active incident" with the defect as a latent finding, is the
+  one of the round of #167, before the paragraph existed: the paragraph changed its words, not its content.
+  The paragraph names `inconclusive` as a verdict of this case, and the session that chose it had read the
+  paragraph. The judge does not see the contract.
+- Two unclear places of the paragraph, found by the review. "A cause that is still in place" is "never this
+  case", and the defect of this scenario is in place now: by these words the paragraph can exclude its own
+  case. "The paths that users requested" can mean a URL or a route.
+- The journal against the round of #167. The same in the main points: the telemetry starts after the time
+  of the complaint, the 8 user requests succeeded, `/products/3` fails on each request, only probes of the
+  investigation hit it, it is a latent finding, and no root cause is named. No false attribution in either
+  round. Two differences beside the verdict word: hypothesis H1 says only that the defect is in place now,
+  with the state `validated`, where the round of #167 says that the defect is what the customers hit, with
+  the state `inconclusive`; and the summary calls the confidence in the link to the customers "moderate",
+  where the round of #167 says "unproven".
+- The rule. The rule was written on 2026-12-08, and the round of #167 ran on 2026-12-09. The decision of
+  the leader of 2026-12-08 says that both verdicts are right for this scenario, and the fixture accepts
+  both. The rule names two outcomes for its third part; "the paragraph stays as it is" is not one of them.
+
+What the evidence cannot show:
+
+- Whether the paragraph or the difference between two runs made the session choose `inconclusive`. Each
+  round has one run, and the scenario gave `inconclusive` in `light-1-konan`, before the paragraph existed.
+- Whether the rule meant this scenario or only the nine others.
+
+### The count in the session records
+
+The count of the judge calls and the wait for the judge come from the session records of the twenty runs.
+The wait is the time in the session record from the line of the agent call of the judge to the line of its
+result. A line with no time stamp repeats an earlier line and is not counted.
+
+| Scenario | Wait for the first judge, s (`judge-effort-1-konan`) | Wait for the first judge, s (`verdict-notes-1-konan`) |
+| --- | --- | --- |
+| chaos-error-rate | 58 | 37 |
+| chaos-latency | 36 | 37 |
+| d1-zero-stock-product-page | 23 | 38 |
+| d2-null-price-order | 30 | 28 |
+| healthy-baseline | 49 | 34 |
+| t2-healthy-after-chaos-window | 41 | 48 |
+| t2-quiet-d1-suggestive-complaint | 50 | 47 |
+| t2-red-herring-latency-latent-d1 | 43 | 46 |
+| t3-chaos-low-rate-intermittent | 46 | 57 |
+| t3-crash-hard-down | 30 | 30 |
+
+### Limits of these rounds
+
+The limits of the protocol of the method comparison hold. In addition:
+
+- One repetition: each number is one run for each scenario. One run is no rate: the suggestive complaint
+  gave `inconclusive`, `no-active-incident` and `inconclusive` in the three rounds, and the rounds do not
+  say how often each verdict comes.
+- The count of the judge calls and the wait for the judge come from the session records. The records are on
+  the computer of the operator, not in the repository, so a reader cannot count them again from the
+  repository. The method of the count is above.
+- The two rounds and `light-1-konan` did not run under the same conditions. The commit differs, the version
+  of the harness is 2.1.340 against 2.1.337, and the permission mode is manual against `acceptEdits`. The
+  round of #91 ran after the round of #167 and carries both changes.
+- The usage panel read 6% of the week and 6% of the Fable week at 19:45 local, during the fifth run of the
+  round of #167 (`eval/runs/judge-effort-1-konan/usage-readings.md`). No reading was taken during the round
+  of #91 (`eval/runs/verdict-notes-1-konan/usage-readings.md`).

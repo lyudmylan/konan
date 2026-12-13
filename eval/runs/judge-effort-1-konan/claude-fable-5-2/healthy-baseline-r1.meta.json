@@ -1,0 +1,49 @@
+{
+  "session_id": "31907c41-4479-45f5-b5cb-3f5efe8433df",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 40,
+  "duration_ms": 247991,
+  "duration_api_ms": 246474,
+  "total_cost_usd": 2.2161058,
+  "tokens_total": 767468,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 30,
+      "outputTokens": 26540,
+      "cacheReadInputTokens": 672869,
+      "cacheCreationInputTokens": 68029,
+      "costUSD": 2.2161058
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "for p in /products/1 /products/2 /products/3 /products/4 /products/5 /products/999 /orders/1 /orders/2 /orders/999; do echo \"== $p\"; scripts/probe.sh \"$p\" | cut -c1-400; done"
+    },
+    {
+      "tool": "Bash",
+      "command": "jq -r 'select(.event==\"request\") | [(if (.request_id|startswith(\"konan-\")) then \"investigator\" else \"other\" end), .path, (.status|tostring)] | @tsv' lab/logs/app.log | sort | uniq -c; echo \"-- non-INFO or status>=400 lines from non-investigator ids:\"; jq -c 'select(((.request_id // \"\")|startswith(\"konan-\")|not) and ((.level!=\"INFO\") or ((.status // 0) >= 400)))' lab/logs/app.log | wc -l; echo \"-- lifecycle/chaos events:\"; jq -c 'select(.event==\"startup\" or (.event // \"\" | startswith(\"chaos\")) or .event==\"simulated_exception\") | {ts,event,message}' lab/logs/app.log; echo \"-- last non-investigator line:\"; jq -c 'select((.request_id // \"\")|startswith(\"konan-\")|not) | {ts,event,message,request_id}' lab/logs/app.log | tail -n 1; ls lab/logs/"
+    }
+  ],
+  "result_tail": "l a first start from a restart after a failure. The launcher's record for the process before PID 38315 would settle it.\n\nLimits on the verdict:\n\n- **Short window:** it covers about 8 seconds of user traffic and about 65 seconds of process life; no user requests arrived after 17:45:31Z.\n- **Refused query:** the session's boundary hook refused one of my log queries because its text named the chaos event names. I did not retry it. The event count over all log lines and the chaos gauge answer the same question, and both show nothing.\n\nThe journal is at `journals/2026-12-09-handover-check-shop.md`.",
+  "run_id": "judge-effort-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "healthy-baseline",
+  "rep": 1,
+  "fixture": "eval/scenarios/healthy-baseline.yaml",
+  "started_at": "2026-12-09T17:45:31Z",
+  "ended_at": "2026-12-09T17:49:39Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.340 (Claude Code)",
+  "permission_mode": "manual",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "5f9df64c6d835b4538028259a7fccc993b16de77",
+  "wall_seconds_runner": 248,
+  "journal_source_name": "2026-12-09-handover-check-shop.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

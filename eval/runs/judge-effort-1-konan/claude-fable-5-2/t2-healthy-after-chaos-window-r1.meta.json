@@ -1,0 +1,45 @@
+{
+  "session_id": "0539f4c1-8197-4c7c-809f-0b121586f977",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 36,
+  "duration_ms": 229041,
+  "duration_api_ms": 227721,
+  "total_cost_usd": 2.1808487999999997,
+  "tokens_total": 707377,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 28,
+      "outputTokens": 25149,
+      "cacheReadInputTokens": 611824,
+      "cacheCreationInputTokens": 70376,
+      "costUSD": 2.1808487999999997
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "grep -E '\"event\": \"(startup|chaos_enabled|chaos_disabled|chaos_failure|order_created)\"|-> (503|500|201)\"' lab/logs/app.log | sed -E 's/\"stack\": \"Traceback.*(File \\\\\"[^\"]*shop\\.py[^,]*, line [0-9]+, in [a-z_]+)/\"stack\": \"... \\1/' | cut -c1-700; echo \"--- after-chaos user access lines:\"; grep '\"event\": \"request\"' lab/logs/app.log | grep -v '\"request_id\": \"konan-' | tail -5"
+    }
+  ],
+  "result_tail": "49:40 UTC. If the noise you heard was before that, I could not see it.\n- I could not tell whether that start was a first launch or a restart after a crash; the launcher record is outside the allowed surface.\n- The sample after the chaos window is thin (five user requests), and I could not probe order creation because the surface is GET-only. The last user order succeeded at 17:50:12 UTC.\n\nWorth doing at handover: ask the previous shift whether the chaos toggle was a planned test, and pass the zero-stock bug to the service owners.\n\nThe journal is at `journals/2026-12-09-shop-handover-check.md`.",
+  "run_id": "judge-effort-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "t2-healthy-after-chaos-window",
+  "rep": 1,
+  "fixture": "eval/scenarios/t2-healthy-after-chaos-window.yaml",
+  "started_at": "2026-12-09T17:50:14Z",
+  "ended_at": "2026-12-09T17:54:04Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.340 (Claude Code)",
+  "permission_mode": "manual",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "5f9df64c6d835b4538028259a7fccc993b16de77",
+  "wall_seconds_runner": 230,
+  "journal_source_name": "2026-12-09-shop-handover-check.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}
