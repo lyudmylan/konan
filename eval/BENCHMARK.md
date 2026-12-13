@@ -87,11 +87,12 @@ record with no such field is a round in `acceptEdits`.
 Since 2026-12-08 the expected verdict of a fixture is one verdict or the list of `no-active-incident` and
 `inconclusive` (#91, `intents/verdict-notes.md`): both are right for a complaint about a time that the
 telemetry does not cover, by the decision of the leader of 2026-12-08, and the scorer accepts a journal
-whose verdict is a member of the list. `eval/bench.py` and `eval/compare.py` score again from the fixtures of the day, so a table of an
-earlier round that is made again after the fixture `t2-quiet-d1-suggestive-complaint` gets the list
-(#169) scores that scenario by the new fixture: a journal with `inconclusive` there passes the verdict.
-The committed scorecards stay as they ran. The fixture got the list on 2026-12-08 (#169); a table of an
-earlier round that is made after that date is a rescore, and its text says so.
+whose verdict is a member of the list. `eval/bench.py` and `eval/compare.py` score again from the
+fixtures of the day, so a table of an earlier round that is made again after the fixture
+`t2-quiet-d1-suggestive-complaint` gets the list (#169) scores that scenario by the new fixture: a
+journal with `inconclusive` there passes the verdict. The committed scorecards stay as they ran. The
+fixture got the list on 2026-12-08 (#169); a table of an earlier round that is made after that date is a
+rescore, and its text says so.
 
 From 2026-12-08 to 2026-12-13 the report contract held a paragraph on this case (#91). On 2026-12-13 the
 contract returned to the text of before #91 (#182, `intents/verdict-paragraph-return.md`): it defines no
