@@ -167,6 +167,18 @@ Out of scope for v0.2: remediation, the quota-resilience ladder, report contract
 attributions from prose), the cloud on-call routine, external benchmarks,
 team-designated safe checks.
 
+## Status after v0.2
+
+Work on konan is paused from 2026-12-13. No goal is set after v0.2, and no new work item
+starts during the pause. The skills, the plugin, the eval harness and the committed results
+stay as this document describes them. The roadmap below and the open issues stay as they are.
+
+The pause leaves open how much better konan investigates than Claude Code without it. In the
+method comparison of 2026-12-01 on `claude-fable-5-2`, both sides gave the right verdict and
+the right cause on nine of the ten scenarios. They differ on one scenario, with one run for
+each side, and one run is no rate (`eval/BENCHMARK.md`, "Method comparison: results of the
+first step").
+
 ## Roadmap (deliberately unexpanded until close)
 
 - **Quota-exhaustion resilience** (must-solve, post-v0.1): prevent (per-investigation
