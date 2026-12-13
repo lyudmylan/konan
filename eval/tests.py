@@ -1695,22 +1695,17 @@ def test_light_round_scores_as_before():
     assert not t["false_attributions"], t
 
 
-def test_report_contract_holds_the_paragraph():
-    # Check 1, as the command of the intent reads it: the field note on `verdict`, one line.
+def test_report_contract_defines_no_verdict_for_a_gap():
+    # The return of #182: the field note on `verdict` is the text of before #91, and it holds no
+    # paragraph on a complaint about a time that the telemetry does not cover.
     text = (EVAL.parent / "skills/investigate/report-contract.md").read_text()
     note = re.search(r"(?ms)^- \*\*`verdict`\*\*.*?^- \*\*`hypotheses`\*\*", text).group(0)
     note = re.sub(r" +", " ", note.replace("\n", " "))
-    for sentence in (
-        "A complaint can name a time that the telemetry does not cover; that time is a gap.",
-        "When the complaint names such a time, the probes of the paths that users requested get answers, the "
-        "telemetry holds user requests and each succeeds without an error or a slowness, and the only defect "
-        "that matches the symptom of the complaint is one that no user request hit, the verdict is "
-        "`no-active-incident` or `inconclusive`: the defect is a latent finding, and the journal names no root "
-        "cause.",
-        "A service that does not answer, an error or a slowness of a user request, and a cause that is still in "
-        "place are never this case; this paragraph does not decide them.",
-    ):
-        assert sentence in note, sentence
+    assert note.startswith(
+        "- **`verdict`** is the incident-level conclusion. `no-active-incident` is a legitimate verdict "
+        "and still requires evidence"), note[:160]
+    for words in ("does not cover", "that time is a gap", "never this case", "does not decide"):
+        assert words not in note, words
 
 
 if __name__ == "__main__":
@@ -1745,6 +1740,6 @@ if __name__ == "__main__":
         t()
     print("OK: 2 pins of the manual mode hold")
     for t in (test_expected_verdict_list, test_fixture_schema_verdict_list, test_verdict_list_display,
-              test_light_round_scores_as_before, test_report_contract_holds_the_paragraph):
+              test_light_round_scores_as_before, test_report_contract_defines_no_verdict_for_a_gap):
         t()
     print("OK: 5 pins of the list of verdicts hold")

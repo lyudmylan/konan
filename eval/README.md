@@ -94,8 +94,9 @@ scoring_notes: ...              # nuances the scorer implementer must honor, opt
   `latent_findings` (see the healthy nuance below).
 - **Verdict**: the expected verdict is one verdict or the list of `no-active-incident` and
   `inconclusive`, and the journal matches when its verdict is the one or a member of the list
-  (#91: the report contract allows both for a complaint about a time that the telemetry does not
-  cover). No other list is valid, so a fixture with the list expects no root cause; a
+  (#91: both are right for a complaint about a time that the telemetry does not cover, by the
+  decision of the leader of 2026-12-08; the report contract defines no verdict for that case,
+  #182). No other list is valid, so a fixture with the list expects no root cause; a
   `root-cause-identified` journal on it is a verdict miss and, under contract v2, one false
   attribution. A scorecard, the table of a benchmark and the table of a comparison show the list as
   `no-active-incident or inconclusive`, whatever its order in the fixture.

@@ -85,13 +85,19 @@ sessions did. The plan of a round and each sidecar record the mode in the field 
 record with no such field is a round in `acceptEdits`.
 
 Since 2026-12-08 the expected verdict of a fixture is one verdict or the list of `no-active-incident` and
-`inconclusive` (#91, `intents/verdict-notes.md`): the report contract allows both for a complaint about a
-time that the telemetry does not cover, and the scorer accepts a journal whose verdict is a member of the
+`inconclusive` (#91, `intents/verdict-notes.md`): both are right for a complaint about a time that the
+telemetry does not cover, by the decision of the leader of 2026-12-08, and the scorer accepts a journal whose verdict is a member of the
 list. `eval/bench.py` and `eval/compare.py` score again from the fixtures of the day, so a table of an
 earlier round that is made again after the fixture `t2-quiet-d1-suggestive-complaint` gets the list
 (#169) scores that scenario by the new fixture: a journal with `inconclusive` there passes the verdict.
 The committed scorecards stay as they ran. The fixture got the list on 2026-12-08 (#169); a table of an
 earlier round that is made after that date is a rescore, and its text says so.
+
+From 2026-12-08 to 2026-12-13 the report contract held a paragraph on this case (#91). On 2026-12-13 the
+contract returned to the text of before #91 (#182, `intents/verdict-paragraph-return.md`): it defines no
+verdict for a complaint about a time that the telemetry does not cover, and the fixture and the scorer
+still accept both verdicts. The round `verdict-notes-1-konan` ran with the paragraph, and each other round
+ran with the text of before #91.
 
 ## The question
 
@@ -1102,6 +1108,9 @@ before the round"). Part by part:
   accepts both verdicts since #169, so the scenario passed. The rule has no exception for it.
 - Third part: so the leader decides, between a change of the paragraph and the return to the earlier text.
   The leader decided on 2026-12-13 for a change of the paragraph. The change is a work item of its own.
+  Two drafts of new words were then read by an adversarial agent, and each read found a way to a false
+  "no incident" for a fault that the lab cannot show, so no round can test such words. On the same day
+  the leader decided for the other outcome of the rule, the return to the earlier text (#182).
 
 What the round shows, and no more:
 
