@@ -1,0 +1,45 @@
+{
+  "session_id": "edad699d-b823-4dd5-ab0a-9ae9ca4b3451",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 32,
+  "duration_ms": 225270,
+  "duration_api_ms": 223119,
+  "total_cost_usd": 2.1650492000000003,
+  "tokens_total": 585043,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 24,
+      "outputTokens": 24678,
+      "cacheReadInputTokens": 485206,
+      "cacheCreationInputTokens": 75135,
+      "costUSD": 2.1650492000000003
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "for p in /products /products/1 /products/2 /products/4 /products/5 /orders /orders/1 /products /products/2 /orders; do scripts/probe.sh \"$p\" | cut -c1-200 | tail -n 2; done"
+    }
+  ],
+  "result_tail": "d `b7109198d40f` of the call that turned the switch on.\n- **Failed orders:** the 3 user order creations returned 201, and my probes are GET-only, so the \"orders error out\" part is inferred, not observed.\n- **\"A few minutes ago\":** the log starts at the process start, 18:52:06.830Z, 28 s before the complaint, so nothing earlier could be checked.\n\nI changed nothing on the target; turning the switch off is for the service owners. The first read-only step is to ask them who sent that `POST /chaos/enable` and whether chaos mode is meant to be on.\n\nJournal: `journals/2026-12-09-chaos-switch-503s.md`",
+  "run_id": "verdict-notes-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "chaos-error-rate",
+  "rep": 1,
+  "fixture": "eval/scenarios/chaos-error-rate.yaml",
+  "started_at": "2026-12-09T18:52:26Z",
+  "ended_at": "2026-12-09T18:56:12Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.340 (Claude Code)",
+  "permission_mode": "manual",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "d2bfa1c63e0412300cb8b7e81f38d39156ad1bf0",
+  "wall_seconds_runner": 226,
+  "journal_source_name": "2026-12-09-chaos-switch-503s.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

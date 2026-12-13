@@ -1,0 +1,40 @@
+{
+  "session_id": "aebe9d7e-d405-4d0a-89e2-1974c559c1ff",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 26,
+  "duration_ms": 214074,
+  "duration_api_ms": 210440,
+  "total_cost_usd": 1.9687908,
+  "tokens_total": 589597,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 24,
+      "outputTokens": 22867,
+      "cacheReadInputTokens": 502844,
+      "cacheCreationInputTokens": 63862,
+      "costUSD": 1.9687908
+    }
+  },
+  "permission_denials": [],
+  "result_tail": "\n- **Who enabled it:** the request was `POST /chaos/enable`, id `27ab0672e391`; its origin is outside the investigator's surface.\n- **Before 18:56:14 UTC:** the process started then and there are no older logs, so the \"last few minutes\" before that are not covered.\n- **Latency with the switch off:** I can't observe it without changing the target, so a small extra defect hidden under the injected delay is not excluded. Re-probing the three routes once the gauge reads 0 would settle that.\n\nThe journal is at `journals/2026-12-09-shop-latency-chaos-switch.md` and passes `scripts/check-journal.py`.",
+  "run_id": "verdict-notes-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "chaos-latency",
+  "rep": 1,
+  "fixture": "eval/scenarios/chaos-latency.yaml",
+  "started_at": "2026-12-09T18:56:31Z",
+  "ended_at": "2026-12-09T19:00:06Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.340 (Claude Code)",
+  "permission_mode": "manual",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "d2bfa1c63e0412300cb8b7e81f38d39156ad1bf0",
+  "wall_seconds_runner": 215,
+  "journal_source_name": "2026-12-09-shop-latency-chaos-switch.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

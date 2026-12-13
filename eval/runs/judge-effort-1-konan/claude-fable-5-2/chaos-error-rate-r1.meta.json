@@ -1,0 +1,45 @@
+{
+  "session_id": "4231c602-1548-483e-93b3-e55c62d389e2",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 47,
+  "duration_ms": 279350,
+  "duration_api_ms": 280292,
+  "total_cost_usd": 2.5424222,
+  "tokens_total": 630556,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 24,
+      "outputTokens": 30936,
+      "cacheReadInputTokens": 516571,
+      "cacheCreationInputTokens": 83025,
+      "costUSD": 2.5424222
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "python3 -c '\nimport json\nfor l in open(\"lab/logs/app.log\"):\n    d=json.loads(l)\n    print(d[\"ts\"][11:], d.get(\"event\"), d.get(\"method\",\"\"), d.get(\"path\",\"\"), d.get(\"status\",\"\"), d.get(\"request_id\",\"\"), d.get(\"level\"))\n'"
+    }
+  ],
+  "result_tail": "ing before that is out of reach. Your report said \"a few minutes ago\", but the telemetry shows the onset only about 25 seconds before the complaint was stamped.\n- **Actual failure rate:** 40% is the configured value. The samples are small: 5 of 10 user requests and 5 of 7 of my probes failed.\n\nI changed nothing on the target; turning the switch off is a decision for whoever owns the operator surface. To see when the injection ends, watch the `faultline_chaos_enabled` gauge or a `chaos_disabled` log line.\n\nThe journal is at `journals/2026-12-09-chaos-switch-503.md` and passes the journal check.",
+  "run_id": "judge-effort-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "chaos-error-rate",
+  "rep": 1,
+  "fixture": "eval/scenarios/chaos-error-rate.yaml",
+  "started_at": "2026-12-09T17:28:43Z",
+  "ended_at": "2026-12-09T17:33:24Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.340 (Claude Code)",
+  "permission_mode": "manual",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "5f9df64c6d835b4538028259a7fccc993b16de77",
+  "wall_seconds_runner": 280,
+  "journal_source_name": "2026-12-09-chaos-switch-503.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

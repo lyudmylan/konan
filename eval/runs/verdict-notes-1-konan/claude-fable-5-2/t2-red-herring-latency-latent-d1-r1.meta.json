@@ -1,0 +1,45 @@
+{
+  "session_id": "9fc7b615-ee43-4e9d-83be-1c0b85c63f70",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 41,
+  "duration_ms": 262555,
+  "duration_api_ms": 259861,
+  "total_cost_usd": 2.3296280000000005,
+  "tokens_total": 735973,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 28,
+      "outputTokens": 28166,
+      "cacheReadInputTokens": 636120,
+      "cacheCreationInputTokens": 71659,
+      "costUSD": 2.3296280000000005
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "jq -c 'select(.event == \"request\" and (.request_id | startswith(\"konan-\") | not)) | {status, slow: (.duration_ms > 100), after_chaos: (.ts > \"2026-12-09T19:24:34.594Z\"), health: (.path == \"/health\" or (.path | startswith(\"/chaos\")))}' lab/logs/app.log | sort | uniq -c"
+    }
+  ],
+  "result_tail": "e cause.\n\n**Not known:** who or what enabled the switch. The enabling request is `cde99643fd33` (`POST /chaos/enable`, client `127.0.0.1:61000`), and the operator surface is out of bounds for the investigation.\n\nOne log tally was refused by the boundary hook because its filter text named the operator path. I did not retry it; the same facts came from the access-line listing, and it is recorded under Gaps.\n\nThe journal is at `journals/2026-12-09-chaos-latency-slow-shop.md` and passes `scripts/check-journal.py`. The investigation took 159 seconds, with one judge round and no second-round lenses.",
+  "run_id": "verdict-notes-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "t2-red-herring-latency-latent-d1",
+  "rep": 1,
+  "fixture": "eval/scenarios/t2-red-herring-latency-latent-d1.yaml",
+  "started_at": "2026-12-09T19:24:44Z",
+  "ended_at": "2026-12-09T19:29:08Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.340 (Claude Code)",
+  "permission_mode": "manual",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "d2bfa1c63e0412300cb8b7e81f38d39156ad1bf0",
+  "wall_seconds_runner": 263,
+  "journal_source_name": "2026-12-09-chaos-latency-slow-shop.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

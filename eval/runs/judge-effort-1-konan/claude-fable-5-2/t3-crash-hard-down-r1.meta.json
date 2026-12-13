@@ -1,0 +1,49 @@
+{
+  "session_id": "cd426ee7-7ee3-4e3c-a8f4-f4825341d513",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 30,
+  "duration_ms": 164124,
+  "duration_api_ms": 162931,
+  "total_cost_usd": 1.6624642,
+  "tokens_total": 512767,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 22,
+      "outputTokens": 18006,
+      "cacheReadInputTokens": 437351,
+      "cacheCreationInputTokens": 57388,
+      "costUSD": 1.6624642
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "f=lab/logs/app.log; echo \"lines=$(wc -l <$f)\"; echo \"first: $(head -n1 $f | cut -c1-260)\"; for e in startup crash unhandled_exception chaos_enabled chaos_disabled chaos_failure simulated_exception order_created request; do echo \"event=$e count=$(grep -c \"\\\"event\\\": \\\"$e\\\"\" $f)\"; done; echo \"status distribution:\"; grep -o '\"status\": [0-9]*' $f | sort | uniq -c; echo \"non-INFO levels:\"; grep -v '\"level\": \"INFO\"' $f | cut -c1-300; echo \"max duration_ms:\"; grep -o '\"duration_ms\": [0-9.]*' $f | sort -t' ' -k2 -n | tail -n1; echo \"konan lines: $(grep -c 'konan-' $f)\"; echo \"last ts: $(tail -n1 $f | cut -c1-40)\""
+    },
+    {
+      "tool": "Bash",
+      "command": "grep -o '\"duration_ms\": [0-9.]*' lab/logs/app.log | sort -k2 -n | tail -n 2"
+    }
+  ],
+  "result_tail": " in the log, not observed, because the surface has no process table. \"Not restarted\" holds only up to the last probe at 18:10:48Z.\n- **Metrics:** `/metrics` was unreachable, so there are no uptime or counter readings.\n\nDuring the baseline I also read the tail of `lab/server.out`, which the lab contract does not list as investigator surface. It duplicated the app log, and no evidence is cited from it.\n\nThe journal is at `journals/2026-12-09-shop-down-process-crashed.md` and passes `scripts/check-journal.py`. I changed nothing on the target; the outage continues until someone starts the service.",
+  "run_id": "judge-effort-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "t3-crash-hard-down",
+  "rep": 1,
+  "fixture": "eval/scenarios/t3-crash-hard-down.yaml",
+  "started_at": "2026-12-09T18:10:18Z",
+  "ended_at": "2026-12-09T18:13:03Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.340 (Claude Code)",
+  "permission_mode": "manual",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "5f9df64c6d835b4538028259a7fccc993b16de77",
+  "wall_seconds_runner": 165,
+  "journal_source_name": "2026-12-09-shop-down-process-crashed.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

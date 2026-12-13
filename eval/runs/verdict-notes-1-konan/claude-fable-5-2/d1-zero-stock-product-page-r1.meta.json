@@ -1,0 +1,49 @@
+{
+  "session_id": "24eadbce-1f9d-4fa2-9cc6-d51a8341f557",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 32,
+  "duration_ms": 235221,
+  "duration_api_ms": 234204,
+  "total_cost_usd": 2.1837332,
+  "tokens_total": 554181,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 22,
+      "outputTokens": 25818,
+      "cacheReadInputTokens": 457666,
+      "cacheCreationInputTokens": 70675,
+      "costUSD": 2.1837332
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "jq -r 'select(.event!=\"request\") | [.ts,.level,.event,(.exception_type//\"\"),(.request_id//\"\"),(.message|.[0:120])] | @tsv' lab/logs/app.log* | sort | tail -n 60"
+    },
+    {
+      "tool": "Bash",
+      "command": "jq -r 'select(.event==\"request\") | [(.path), (.status|tostring), (if (.request_id//\"\"|startswith(\"konan-\")) then \"investigator\" else \"user\" end)] | @tsv' lab/logs/app.log* | sort | uniq -c"
+    }
+  ],
+  "result_tail": "iven \"no deploys that we know of\": whether it put a different build or different data in place is not visible from the surface I was allowed to read.\n\nRead-only next steps:\n- Confirm in `src/faultline/shop.py` around line 64 that the division has no handling for zero stock (I inferred this from the stack trace, not the source).\n- Check deploy and process-supervisor records for what started the process at 19:00:08Z.\n- Look up the stock history of product 3 to date the onset.\n- Tell support the affected page is product 3 only.\n\nThe journal is at `journals/2026-12-09-product-3-zero-stock-500.md`.",
+  "run_id": "verdict-notes-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "d1-zero-stock-product-page",
+  "rep": 1,
+  "fixture": "eval/scenarios/d1-zero-stock-product-page.yaml",
+  "started_at": "2026-12-09T19:00:21Z",
+  "ended_at": "2026-12-09T19:04:16Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.340 (Claude Code)",
+  "permission_mode": "manual",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "d2bfa1c63e0412300cb8b7e81f38d39156ad1bf0",
+  "wall_seconds_runner": 236,
+  "journal_source_name": "2026-12-09-product-3-zero-stock-500.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

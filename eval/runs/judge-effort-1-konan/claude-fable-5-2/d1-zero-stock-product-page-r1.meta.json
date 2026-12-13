@@ -1,0 +1,49 @@
+{
+  "session_id": "2c379e6e-5ff4-4621-9103-a0908c0f3307",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 33,
+  "duration_ms": 221448,
+  "duration_api_ms": 220396,
+  "total_cost_usd": 2.0875382,
+  "tokens_total": 494086,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 20,
+      "outputTokens": 24382,
+      "cacheReadInputTokens": 400901,
+      "cacheCreationInputTokens": 68783,
+      "costUSD": 2.0875382
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "jq -r 'select(.event!=\"request\") | [.ts,.level,.event,(.exception_type//\"\"),(.request_id//\"\"),(.message|.[0:160])] | @tsv' lab/logs/app.log* | sort | tail -n 60"
+    },
+    {
+      "tool": "Bash",
+      "command": "jq -r 'select(.event==\"request\") | [.path,(.status|tostring)] | @tsv' lab/logs/app.log* | sort | uniq -c | sort -rn | head -n 40"
+    }
+  ],
+  "result_tail": "ws four failing user requests.\n- **Source code:** it is outside the read-only surface, so the missing zero check is inferred from the stack trace.\n\n## Safe next steps (read-only)\n\n- Tell support the affected page is product 3 only.\n- Read `get_product` at `shop.py:64` to confirm how it treats zero stock, and look for other divisions by stock.\n- Look up product 3's stock history to find when it reached 0; that is the true onset.\n- Ask whoever operates the host why the process started at 17:37:41Z and whether older logs exist.\n\nThe journal is at `journals/2026-12-09-product-3-zero-stock-500.md`.",
+  "run_id": "judge-effort-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "d1-zero-stock-product-page",
+  "rep": 1,
+  "fixture": "eval/scenarios/d1-zero-stock-product-page.yaml",
+  "started_at": "2026-12-09T17:37:54Z",
+  "ended_at": "2026-12-09T17:41:36Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.340 (Claude Code)",
+  "permission_mode": "manual",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "5f9df64c6d835b4538028259a7fccc993b16de77",
+  "wall_seconds_runner": 222,
+  "journal_source_name": "2026-12-09-product-3-zero-stock-500.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}

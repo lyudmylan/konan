@@ -1,0 +1,45 @@
+{
+  "session_id": "97c4b47d-4e30-4831-90e6-c54ddc51396a",
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 34,
+  "duration_ms": 225842,
+  "duration_api_ms": 224548,
+  "total_cost_usd": 2.1052818,
+  "tokens_total": 710745,
+  "model_usage": {
+    "claude-fable-5-2": {
+      "inputTokens": 28,
+      "outputTokens": 24549,
+      "cacheReadInputTokens": 619469,
+      "cacheCreationInputTokens": 66699,
+      "costUSD": 2.1052818
+    }
+  },
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "echo '--- unhandled_exception lines'; jq -c 'select(.event==\"unhandled_exception\") | {ts,level,event,request_id,exception_type,message,stack_tail: ((.stack // \"\") | split(\"\\n\") | map(select(length>0)) | .[-4:])}' lab/logs/app.log; echo '--- non-200/201 access lines'; jq -c 'select(.event==\"request\" and (.status>=400)) | {ts,request_id,method,path,status,duration_ms}' lab/logs/app.log; echo '--- non-investigator access lines by path/status'; jq -r 'select(.event==\"request\" and ((.request_id // \"\")|startswith(\"konan-\")|not)) | \"\\(.method) \\(.path) \\(.status)\"' lab/logs/app.log | sort | uniq -c; echo '--- non-investigator max duration_ms'; jq -s '[.[]|select(.event==\"request\" and ((.request_id // \"\")|startswith(\"konan-\")|not))|.duration_ms]|{n:length,max:max}' lab/logs/app.log; echo '--- startup/chaos/sim/WARN+ lines'; jq -c 'select(.event==\"startup\" or ((.event // \"\")|test(\"chaos|simulated\")) or (.level!=\"INFO\")) | {ts,level,event,request_id,message}' lab/logs/app.log; ls lab/logs/"
+    }
+  ],
+  "result_tail": "\n- One log query that filtered on the chaos event names was refused by the boundary hook, and I did not retry it. The absence of those events rests on the event histogram of the whole log and the gauge.\n\n**Suggested follow-ups (read-only)**\n- Ask the outgoing on-call why the process started at 19:07:48Z.\n- Watch `http_exceptions_total{type=\"ZeroDivisionError\"}`: growth beyond 2 without a `konan-` request id is the first real user impact.\n- Hand the stack trace to the owning team.\n\nThe journal passed `scripts/check-journal.py` and is at `journals/2026-12-09-handover-check-zero-stock-latent.md`.",
+  "run_id": "verdict-notes-1-konan",
+  "model": "claude-fable-5-2",
+  "scenario": "healthy-baseline",
+  "rep": 1,
+  "fixture": "eval/scenarios/healthy-baseline.yaml",
+  "started_at": "2026-12-09T19:07:57Z",
+  "ended_at": "2026-12-09T19:11:44Z",
+  "restages": 0,
+  "effort": "high",
+  "harness_version": "2.1.340 (Claude Code)",
+  "permission_mode": "manual",
+  "side": "konan",
+  "operator_files": "excluded",
+  "commit": "d2bfa1c63e0412300cb8b7e81f38d39156ad1bf0",
+  "wall_seconds_runner": 227,
+  "journal_source_name": "2026-12-09-handover-check-zero-stock-latent.md",
+  "tokens_stamped": true,
+  "status": "ok",
+  "quota_error": false
+}
