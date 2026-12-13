@@ -1049,7 +1049,10 @@ renders a konan side beside a plain side, and the three rounds are all of the ko
 | `judge-effort-1-konan` | 5f9df64 | 10 | 10 of 10 | 0 | 7 of 7 | 10 of 10 | 7291498 | 253 | 24.06 | 11 of 11 | 41 |
 | `verdict-notes-1-konan` | d2bfa1c | 10 | 10 of 10 | 0 | 7 of 7 | 10 of 10 | 6800227 | 258 | 23.98 | 11 of 11 | 40 |
 
-The cost is the API-equivalent cost of the sidecars. Each run of the two rounds ended with a journal.
+The cost is the API-equivalent cost of the sidecars. Each run of the two rounds ended with a journal. The
+sidecars count 13 denials in `judge-effort-1-konan` and 14 in `verdict-notes-1-konan`, 5 of them in its run
+of the suggestive complaint; `light-1-konan` had 13. A denial is a command that the session could not run
+with no person: most need an approval in the manual mode, such as a `python3` command on the log.
 
 ### The round of the judge at the effort medium
 
@@ -1128,7 +1131,7 @@ four points. The reading below is the corrected one.
 - Faults of the session that do not change the verdict. The request to the second judge says 9 user
   requests; the judge corrected it to 8, and the journal says 8. The same request, and the source note of
   E11 in the journal, say that the count of the user requests was the same "after" the second round; the
-  count ran before the last probes of the lenses. The boundary hook refused one command, whose pattern named
+  count ran before the last probes of the lenses. The boundary hook refused a command whose pattern named
   the path of the lab checkout; the session did not repeat it, went on, and named the refusal under its
   gaps, as the session of the round of #167 did after its own refusal.
 - The paragraph. The session read the report contract whole at the start, and its first conclusion uses
