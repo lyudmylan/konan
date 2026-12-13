@@ -7,6 +7,10 @@ the rules of the contract with their identifiers. The skills `tracker` and
 before a change request. The rules of the contract hold; this file adds the rules of
 this repo on top of them.
 
+Work on konan is paused from 2026-12-13 (`docs/product.md`, "Status after v0.2"). During the
+pause, start no work item and no move of Charter without the word of the leader. The return
+starts with one move of Charter, with `charter-update`.
+
 ## Lab boundary (hard rule)
 
 - The investigator touches a target only through `scripts/probe.sh` — GET-only,
